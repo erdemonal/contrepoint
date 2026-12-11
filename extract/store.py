@@ -1,5 +1,3 @@
-"""JSONL helpers. Writers replace files atomically and never append duplicate rows."""
-
 from __future__ import annotations
 
 import json

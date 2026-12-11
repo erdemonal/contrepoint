@@ -1,5 +1,3 @@
-"""Wiki definitions for Contrepoint extraction."""
-
 WIKIS = {
     "shaniapedia": {
         "host": "shania-twain.fandom.com",
@@ -18,7 +16,4 @@ WIKIS = {
     },
 }
 
-USER_AGENT = (
-    "ContrepointBot/0.1 "
-    "(EMSE Semantic Web project; contact: dawoodfayad46@gmail.com)"
-)
+USER_AGENT = "ContrepointBot/1.0 (+https://github.com/erdemonal/contrepoint)"

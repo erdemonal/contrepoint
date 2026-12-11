@@ -62,7 +62,7 @@ class MediaWikiClient:
         action = params.pop("action")
         params.setdefault("maxlag", 5)
         if "redirects" in params:
-            raise RuntimeError("redirects must not be sent; redirect pages are kept as themselves")
+            raise RuntimeError("redirects parameter is not allowed")
         last_error: Exception | None = None
         for attempt in range(6):
             self._throttle()

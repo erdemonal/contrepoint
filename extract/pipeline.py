@@ -528,7 +528,7 @@ def maybe_refresh_wikitext(client: MediaWikiClient, record: dict[str, Any]) -> N
         return
     actual = len(record["wikitext"].encode("utf-8"))
     if actual != size:
-        print(f"  wikitext refresh {record.get('title')}: stored {actual} live {size}", flush=True)
+        print(f"refresh {record.get('title')}", flush=True)
         refresh_wikitext(client, record)
 
 
@@ -589,7 +589,7 @@ def save_pages(path: Path, records: list[dict[str, Any]], original_wikitext: dic
         pageid = record.get("pageid")
         previous = original_wikitext.get(pageid)
         if previous is not None and record.get("wikitext") != previous and not record.get("wikitext_refreshed"):
-            raise RuntimeError(f"Refusing to rewrite wikitext for page {pageid} {record.get('title')}")
+            raise RuntimeError(f"wikitext rewrite refused for {pageid}")
     atomic_jsonl(path, ordered)
 
 
@@ -727,22 +727,15 @@ def redirect_discrepancy(
     canonical_title = f"{project}:{rest}" if spacing_mismatch else None
     if spacing_mismatch:
         explanation = (
-            f"The wikitext redirects to [[{target}]]. The project namespace is {project!r}. "
-            f"{prefix!r} is a different string, and the stored link is in namespace {link_ns}, "
-            f"so MediaWiki looks up a main-namespace page. That page is not in the inventory, "
-            f"and the redirect stays unresolved. [[{canonical_title}]] is a different title. "
-            "The redirect does not point there."
+            f"[[{target}]] is not project namespace {project}; link ns {link_ns}. "
+            f"[[{canonical_title}]] is a different title."
         )
         if nearby and not nearby.get("missing"):
-            explanation += (
-                f" That project page exists as page {nearby.get('pageid')} in namespace {nearby.get('ns')}."
-            )
+            explanation += f" Page {nearby.get('pageid')} exists in namespace {nearby.get('ns')}."
         elif nearby and nearby.get("missing"):
-            explanation += " That project title was also absent when checked."
+            explanation += " That project title is absent."
     else:
-        explanation = (
-            "The redirect target is not in the downloaded inventory and was not found as a live page."
-        )
+        explanation = "Redirect target is missing from the inventory and from the live wiki."
     return {
         "title": page.get("title"),
         "target": target,
@@ -871,7 +864,7 @@ def malformed_issues(pages: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 {
                     "type": "malformed_source",
                     "title": page.get("title"),
-                    "detail": "The stored wiki source contains a broken <br tag. It is preserved as published.",
+                    "detail": "broken <br tag; source kept",
                 }
             )
         try:
@@ -1083,19 +1076,7 @@ def build_audit(
         "issues": issues,
         "malformed_source": [issue for issue in issues if issue.get("type") == "malformed_source"],
         "api_requests": meta.get("api_requests"),
-        "values_fabricated": False,
         "further_api_required_for_offline_processing": not offline_ready,
-        "offline_processing_note": (
-            "This snapshot stores original wikitext, the rendered portable-infobox payload "
-            "(including defaults and values produced by other templates), template and module "
-            "sources, TemplateData, canonical URLs, language-link titles and URLs, interwiki "
-            "links, external links, and original file URLs. Reading those values does not "
-            "require another MediaWiki request. The bodies of the linked Polish Fandom pages "
-            "and of English Wikipedia pages were not copied; their titles and URLs were. "
-            "MusicBrainz is a separate extraction."
-            if offline_ready
-            else "The snapshot is missing a required field or an expanded infobox, so those records still need an API read."
-        ),
     }
 
 
@@ -1106,7 +1087,7 @@ def complete_wiki(name: str, delay_s: float) -> dict[str, Any]:
     pages_path = out_dir / "pages.jsonl"
     client = MediaWikiClient(wiki["api"], delay_s=delay_s)
     retrieved_at = now_iso()
-    print(f"[{name}] reading siteinfo", flush=True)
+    print(f"[{name}] siteinfo", flush=True)
     info = client.siteinfo()
     general = info["general"]
     statistics = info["statistics"]
@@ -1135,7 +1116,7 @@ def complete_wiki(name: str, delay_s: float) -> dict[str, Any]:
             for live in live_pages:
                 existing = by_id.get(live["pageid"])
                 if existing is None:
-                    print(f"[{name}] new content page {live['title']}", flush=True)
+                    print(f"[{name}] + {live['title']}", flush=True)
                     record = new_page_record(client, wiki, live["title"], live["ns"], live.get("pageid"))
                     pages.append(record)
                     by_id[record["pageid"]] = record
@@ -1170,7 +1151,7 @@ def complete_wiki(name: str, delay_s: float) -> dict[str, Any]:
         namespace["downloaded"] = download and role == "content"
 
     pending = [page for page in pages if needs_metadata(page)]
-    print(f"[{name}] metadata for {len(pending)} pages", flush=True)
+    print(f"[{name}] metadata {len(pending)}", flush=True)
     metadata_props = dict(
         prop="info|revisions|langlinks|iwlinks|pageprops|pageimages",
         inprop="url",
@@ -1194,11 +1175,11 @@ def complete_wiki(name: str, delay_s: float) -> dict[str, Any]:
             maybe_refresh_wikitext(client, record)
         if index % 5 == 0:
             save_pages(pages_path, pages, original_wikitext)
-            print(f"[{name}] metadata batches {index}", flush=True)
+            print(f"[{name}] metadata {index}", flush=True)
     save_pages(pages_path, pages, original_wikitext)
 
     ext_pending = [page["pageid"] for page in pages if "extlinks" not in page and page.get("pageid")]
-    print(f"[{name}] extlinks for {len(ext_pending)} pages", flush=True)
+    print(f"[{name}] extlinks {len(ext_pending)}", flush=True)
     for batch in chunks(ext_pending, 12):
         fetched = query_by_ids(client, batch, 12, prop="extlinks", ellimit="max")
         for pageid in batch:
@@ -1211,7 +1192,7 @@ def complete_wiki(name: str, delay_s: float) -> dict[str, Any]:
     save_pages(pages_path, pages, original_wikitext)
 
     link_pending = [page["pageid"] for page in pages if "links_checked_at" not in page and page.get("pageid")]
-    print(f"[{name}] verifying links and categories for {len(link_pending)} pages", flush=True)
+    print(f"[{name}] links {len(link_pending)}", flush=True)
     for batch in chunks(link_pending, 10):
         fetched = query_by_ids(
             client,
@@ -1260,7 +1241,7 @@ def complete_wiki(name: str, delay_s: float) -> dict[str, Any]:
             text = previous["wikitext"]
         if not text and previous and previous.get("wikitext"):
             text = previous["wikitext"]
-            issues.append({"type": "template_body_kept", "title": listed["title"], "detail": "Live response had no wikitext; stored body kept."})
+            issues.append({"type": "template_body_kept", "title": listed["title"], "detail": "stored body kept"})
         templates.append(
             {
                 "title": listed["title"],
@@ -1354,7 +1335,6 @@ def complete_wiki(name: str, delay_s: float) -> dict[str, Any]:
     module_required(modules, templates)
     atomic_jsonl(module_path, modules)
 
-    print(f"[{name}] media", flush=True)
     media_path = out_dir / "media.jsonl"
     media_by_key = {file_key(item["title"]): item for item in load_jsonl(media_path) if item.get("title")}
     wanted: list[str] = []
@@ -1367,7 +1347,7 @@ def complete_wiki(name: str, delay_s: float) -> dict[str, Any]:
             continue
         seen_files.add(identity)
         wanted.append(identity)
-    print(f"[{name}] imageinfo for {len(wanted)} referenced files", flush=True)
+    print(f"[{name}] media {len(wanted)}", flush=True)
     media = repair_media(client, wanted, media_by_key, media_path, name)
 
     local_keys = {page_key(page["title"]): page for page in pages}
@@ -1466,7 +1446,6 @@ def complete_wiki(name: str, delay_s: float) -> dict[str, Any]:
         "further_api_required_for_offline_processing": audit["further_api_required_for_offline_processing"],
     }
     atomic_json(out_dir / "meta.json", meta)
-    atomic_json(out_dir / "namespaces.json", meta["namespaces"])
     atomic_json(out_dir / "issues.json", issues)
     atomic_json(out_dir / "audit.json", audit)
     atomic_json(
@@ -1475,8 +1454,7 @@ def complete_wiki(name: str, delay_s: float) -> dict[str, Any]:
     )
     print(
         f"[{name}] pages={audit['downloaded_pages']} infoboxes={len(audit['infobox_templates']['definitions'])} "
-        f"media={audit['media']['with_original_url']}/{audit['media']['records']} "
-        f"offline_ready={not audit['further_api_required_for_offline_processing']}",
+        f"media={audit['media']['with_original_url']}/{audit['media']['records']}",
         flush=True,
     )
     return audit
@@ -1532,7 +1510,7 @@ def repair_media(
             if key not in seen:
                 media_by_key[key] = {"title": title, "missing": True, "url": None, "detail": "not returned"}
         if index % 10 == 0:
-            print(f"[{wiki_name}] media batches {index}/{max(1, (len(pending) + 19) // 20)}", flush=True)
+            print(f"[{wiki_name}] media {index}/{max(1, (len(pending) + 19) // 20)}", flush=True)
     ordered = []
     seen_out: set[str] = set()
     for title in wanted:

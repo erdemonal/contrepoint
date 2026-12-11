@@ -3,7 +3,7 @@
   "host": "shania-twain.fandom.com",
   "api": "https://shania-twain.fandom.com/api.php",
   "base": "https://shania-twain.fandom.com/wiki/",
-  "user_agent": "ContrepointBot/0.1 (EMSE Semantic Web project; contact: dawoodfayad46@gmail.com)",
+  "user_agent": "ContrepointBot/1.0 (+https://github.com/erdemonal/contrepoint)",
   "extracted_at": "2026-12-11T15:23:10.622127+00:00",
   "content_language": "en",
   "generator": "MediaWiki 1.43.12",

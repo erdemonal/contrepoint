@@ -1,11 +1,3 @@
-"""Run the raw-data extraction.
-
-Usage:
-  python -m extract.run
-  python -m extract.run shaniapedia
-  python -m extract.run --delay 0.4
-"""
-
 from __future__ import annotations
 
 import argparse

@@ -3,7 +3,7 @@
   "host": "ayanakamura.fandom.com",
   "api": "https://ayanakamura.fandom.com/api.php",
   "base": "https://ayanakamura.fandom.com/wiki/",
-  "user_agent": "ContrepointBot/0.1 (EMSE Semantic Web project; contact: dawoodfayad46@gmail.com)",
+  "user_agent": "ContrepointBot/1.0 (+https://github.com/erdemonal/contrepoint)",
   "extracted_at": "2026-12-11T15:38:35.450389+00:00",
   "content_language": "en",
   "generator": "MediaWiki 1.43.12",
