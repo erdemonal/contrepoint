@@ -3,7 +3,10 @@
   "host": "blackpink.fandom.com",
   "api": "https://blackpink.fandom.com/api.php",
   "base": "https://blackpink.fandom.com/wiki/",
-  "extracted_at": "2026-12-11T13:32:12.661630+00:00",
+  "user_agent": "ContrepointBot/0.1 (EMSE Semantic Web project; contact: dawoodfayad46@gmail.com)",
+  "extracted_at": "2026-12-11T15:26:05.308321+00:00",
+  "content_language": "en",
+  "generator": "MediaWiki 1.43.12",
   "site_statistics": {
     "pages": 28221,
     "articles": 443,
@@ -14,5 +17,437 @@
     "admins": 6,
     "jobs": 0
   },
-  "main_namespace_pages": 497
+  "live_inventory": {
+    "articles": 443,
+    "pages": 28221,
+    "images": 23175,
+    "content_namespace_counts": {
+      "0": 497,
+      "2900": 0
+    }
+  },
+  "downloaded_by_namespace": {
+    "0": 497
+  },
+  "namespaces": [
+    {
+      "id": -2,
+      "canonical": "Media",
+      "local": "Media",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "virtual",
+      "downloaded": false
+    },
+    {
+      "id": -1,
+      "canonical": "Special",
+      "local": "Special",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "virtual",
+      "downloaded": false
+    },
+    {
+      "id": 0,
+      "canonical": "",
+      "local": "",
+      "content": true,
+      "role": "content",
+      "note": "Encyclopedic content namespace. Every page is stored in pages.jsonl.",
+      "page_count": 497,
+      "pages_probe": "counted",
+      "downloaded": true
+    },
+    {
+      "id": 1,
+      "canonical": "Talk",
+      "local": "Talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "nonempty",
+      "downloaded": false
+    },
+    {
+      "id": 2,
+      "canonical": "User",
+      "local": "User",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "nonempty",
+      "downloaded": false
+    },
+    {
+      "id": 3,
+      "canonical": "User talk",
+      "local": "User talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 4,
+      "canonical": "Project",
+      "local": "BLACKPINK Wiki",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "nonempty",
+      "downloaded": false
+    },
+    {
+      "id": 5,
+      "canonical": "Project talk",
+      "local": "BLACKPINK Wiki talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 6,
+      "canonical": "File",
+      "local": "File",
+      "content": false,
+      "role": "media",
+      "note": "File-page bodies are not copied. Original URLs and metadata are stored in media.jsonl for files referenced by pages or templates.",
+      "page_count": 23175,
+      "pages_probe": "statistics.images",
+      "downloaded": false
+    },
+    {
+      "id": 7,
+      "canonical": "File talk",
+      "local": "File talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 8,
+      "canonical": "MediaWiki",
+      "local": "MediaWiki",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "nonempty",
+      "downloaded": false
+    },
+    {
+      "id": 9,
+      "canonical": "MediaWiki talk",
+      "local": "MediaWiki talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 10,
+      "canonical": "Template",
+      "local": "Template",
+      "content": false,
+      "role": "template",
+      "note": "Infobox definitions, aliases, documentation, and the rest of the template namespace are stored in templates.jsonl.",
+      "page_count": 421,
+      "pages_probe": "counted_later",
+      "downloaded": true
+    },
+    {
+      "id": 11,
+      "canonical": "Template talk",
+      "local": "Template talk",
+      "content": false,
+      "role": "documentation",
+      "note": "Talk pages are not the Fandom documentation convention. /doc subpages in the template or module namespace are stored instead.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 12,
+      "canonical": "Help",
+      "local": "Help",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 13,
+      "canonical": "Help talk",
+      "local": "Help talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "nonempty",
+      "downloaded": false
+    },
+    {
+      "id": 14,
+      "canonical": "Category",
+      "local": "Category",
+      "content": false,
+      "role": "category",
+      "note": "Category membership is stored on each page. Infobox categories are enumerated; category-page wikitext is not a separate article.",
+      "page_count": null,
+      "pages_probe": "nonempty",
+      "downloaded": false
+    },
+    {
+      "id": 15,
+      "canonical": "Category talk",
+      "local": "Category talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "nonempty",
+      "downloaded": false
+    },
+    {
+      "id": 110,
+      "canonical": "Forum",
+      "local": "Forum",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 111,
+      "canonical": "Forum talk",
+      "local": "Forum talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 420,
+      "canonical": "GeoJson",
+      "local": "GeoJson",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 421,
+      "canonical": "GeoJson talk",
+      "local": "GeoJson talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 500,
+      "canonical": "User blog",
+      "local": "User blog",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "nonempty",
+      "downloaded": false
+    },
+    {
+      "id": 501,
+      "canonical": "User blog comment",
+      "local": "User blog comment",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "nonempty",
+      "downloaded": false
+    },
+    {
+      "id": 502,
+      "canonical": "Blog",
+      "local": "Blog",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "nonempty",
+      "downloaded": false
+    },
+    {
+      "id": 503,
+      "canonical": "Blog talk",
+      "local": "Blog talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 828,
+      "canonical": "Module",
+      "local": "Module",
+      "content": false,
+      "role": "module",
+      "note": "Scribunto modules are stored in modules.jsonl. Modules reachable from infoboxes are marked.",
+      "page_count": 0,
+      "pages_probe": "counted_later",
+      "downloaded": true
+    },
+    {
+      "id": 829,
+      "canonical": "Module talk",
+      "local": "Module talk",
+      "content": false,
+      "role": "documentation",
+      "note": "Talk pages are not the Fandom documentation convention. /doc subpages in the template or module namespace are stored instead.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 1200,
+      "canonical": "Message Wall",
+      "local": "Message Wall",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "nonempty",
+      "downloaded": false
+    },
+    {
+      "id": 1201,
+      "canonical": "Thread",
+      "local": "Thread",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "nonempty",
+      "downloaded": false
+    },
+    {
+      "id": 1202,
+      "canonical": "Message Wall Greeting",
+      "local": "Message Wall Greeting",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "nonempty",
+      "downloaded": false
+    },
+    {
+      "id": 1203,
+      "canonical": "Message Wall Greeting Talk",
+      "local": "Message Wall Greeting Talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 2000,
+      "canonical": "Board",
+      "local": "Board",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "nonempty",
+      "downloaded": false
+    },
+    {
+      "id": 2001,
+      "canonical": "Board Thread",
+      "local": "Board Thread",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 2002,
+      "canonical": "Topic",
+      "local": "Topic",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 2900,
+      "canonical": "Map",
+      "local": "Map",
+      "content": true,
+      "role": "content",
+      "note": "Encyclopedic content namespace. Every page is stored in pages.jsonl.",
+      "page_count": 0,
+      "pages_probe": "counted",
+      "downloaded": true
+    },
+    {
+      "id": 2901,
+      "canonical": "Map talk",
+      "local": "Map talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    }
+  ],
+  "infobox_categories": [
+    "Infobox templates"
+  ],
+  "api_requests": 1032,
+  "main_namespace_pages": 497,
+  "audit_summary": {
+    "pages": 497,
+    "redirects": 54,
+    "unresolved_redirects": 2,
+    "infobox_definitions": 29,
+    "further_api_required_for_offline_processing": false
+  }
 }

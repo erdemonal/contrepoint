@@ -1,0 +1,12 @@
+[
+  {
+    "type": "malformed_source",
+    "title": "Beauty And The Beast: A 30th Celebration",
+    "detail": "The stored wiki source contains a broken <br tag. It is preserved as published."
+  },
+  {
+    "type": "malformed_source",
+    "title": "Light Of My Life",
+    "detail": "The stored wiki source contains a broken <br tag. It is preserved as published."
+  }
+]

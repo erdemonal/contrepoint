@@ -1,0 +1,819 @@
+{
+  "wiki": "aya_nakamura",
+  "generated_at": "2026-12-11T15:40:30.453034+00:00",
+  "live": {
+    "articles": 67,
+    "pages": 453,
+    "images": 177,
+    "content_namespace_counts": {
+      "0": 71,
+      "112": 0,
+      "114": 1,
+      "2900": 0
+    }
+  },
+  "downloaded_pages": 72,
+  "downloaded_by_namespace": {
+    "0": 71,
+    "114": 1
+  },
+  "namespace_coverage": [
+    {
+      "id": -2,
+      "canonical": "Media",
+      "local": "Media",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "virtual",
+      "downloaded": false
+    },
+    {
+      "id": -1,
+      "canonical": "Special",
+      "local": "Special",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "virtual",
+      "downloaded": false
+    },
+    {
+      "id": 0,
+      "canonical": "",
+      "local": "",
+      "content": true,
+      "role": "content",
+      "note": "Encyclopedic content namespace. Every page is stored in pages.jsonl.",
+      "page_count": 71,
+      "pages_probe": "counted",
+      "downloaded": true
+    },
+    {
+      "id": 1,
+      "canonical": "Talk",
+      "local": "Talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 2,
+      "canonical": "User",
+      "local": "User",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "nonempty",
+      "downloaded": false
+    },
+    {
+      "id": 3,
+      "canonical": "User talk",
+      "local": "User talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 4,
+      "canonical": "Project",
+      "local": "Aya Nakamura Wiki",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "nonempty",
+      "downloaded": false
+    },
+    {
+      "id": 5,
+      "canonical": "Project talk",
+      "local": "Aya Nakamura Wiki talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 6,
+      "canonical": "File",
+      "local": "File",
+      "content": false,
+      "role": "media",
+      "note": "File-page bodies are not copied. Original URLs and metadata are stored in media.jsonl for files referenced by pages or templates.",
+      "page_count": 177,
+      "pages_probe": "statistics.images",
+      "downloaded": false
+    },
+    {
+      "id": 7,
+      "canonical": "File talk",
+      "local": "File talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 8,
+      "canonical": "MediaWiki",
+      "local": "MediaWiki",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "nonempty",
+      "downloaded": false
+    },
+    {
+      "id": 9,
+      "canonical": "MediaWiki talk",
+      "local": "MediaWiki talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 10,
+      "canonical": "Template",
+      "local": "Template",
+      "content": false,
+      "role": "template",
+      "note": "Infobox definitions, aliases, documentation, and the rest of the template namespace are stored in templates.jsonl.",
+      "page_count": 141,
+      "pages_probe": "counted_later",
+      "downloaded": true
+    },
+    {
+      "id": 11,
+      "canonical": "Template talk",
+      "local": "Template talk",
+      "content": false,
+      "role": "documentation",
+      "note": "Talk pages are not the Fandom documentation convention. /doc subpages in the template or module namespace are stored instead.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 12,
+      "canonical": "Help",
+      "local": "Help",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 13,
+      "canonical": "Help talk",
+      "local": "Help talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 14,
+      "canonical": "Category",
+      "local": "Category",
+      "content": false,
+      "role": "category",
+      "note": "Category membership is stored on each page. Infobox categories are enumerated; category-page wikitext is not a separate article.",
+      "page_count": null,
+      "pages_probe": "nonempty",
+      "downloaded": false
+    },
+    {
+      "id": 15,
+      "canonical": "Category talk",
+      "local": "Category talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 110,
+      "canonical": "Forum",
+      "local": "Forum",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 111,
+      "canonical": "Forum talk",
+      "local": "Forum talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 112,
+      "canonical": "Portal",
+      "local": "Portal",
+      "content": true,
+      "role": "content",
+      "note": "Encyclopedic content namespace. Every page is stored in pages.jsonl.",
+      "page_count": 0,
+      "pages_probe": "counted",
+      "downloaded": true
+    },
+    {
+      "id": 113,
+      "canonical": "Portal talk",
+      "local": "Portal talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 114,
+      "canonical": "Gallery",
+      "local": "Gallery",
+      "content": true,
+      "role": "content",
+      "note": "Encyclopedic content namespace. Every page is stored in pages.jsonl.",
+      "page_count": 1,
+      "pages_probe": "counted",
+      "downloaded": true
+    },
+    {
+      "id": 115,
+      "canonical": "Gallery talk",
+      "local": "Gallery talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 420,
+      "canonical": "GeoJson",
+      "local": "GeoJson",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 421,
+      "canonical": "GeoJson talk",
+      "local": "GeoJson talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 500,
+      "canonical": "User blog",
+      "local": "User blog",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 501,
+      "canonical": "User blog comment",
+      "local": "User blog comment",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 502,
+      "canonical": "Blog",
+      "local": "Blog",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "nonempty",
+      "downloaded": false
+    },
+    {
+      "id": 503,
+      "canonical": "Blog talk",
+      "local": "Blog talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 828,
+      "canonical": "Module",
+      "local": "Module",
+      "content": false,
+      "role": "module",
+      "note": "Scribunto modules are stored in modules.jsonl. Modules reachable from infoboxes are marked.",
+      "page_count": 28,
+      "pages_probe": "counted_later",
+      "downloaded": true
+    },
+    {
+      "id": 829,
+      "canonical": "Module talk",
+      "local": "Module talk",
+      "content": false,
+      "role": "documentation",
+      "note": "Talk pages are not the Fandom documentation convention. /doc subpages in the template or module namespace are stored instead.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 1200,
+      "canonical": "Message Wall",
+      "local": "Message Wall",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 1201,
+      "canonical": "Thread",
+      "local": "Thread",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 1202,
+      "canonical": "Message Wall Greeting",
+      "local": "Message Wall Greeting",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 1203,
+      "canonical": "Message Wall Greeting Talk",
+      "local": "Message Wall Greeting Talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 2000,
+      "canonical": "Board",
+      "local": "Board",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 2001,
+      "canonical": "Board Thread",
+      "local": "Board Thread",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 2002,
+      "canonical": "Topic",
+      "local": "Topic",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    },
+    {
+      "id": 2900,
+      "canonical": "Map",
+      "local": "Map",
+      "content": true,
+      "role": "content",
+      "note": "Encyclopedic content namespace. Every page is stored in pages.jsonl.",
+      "page_count": 0,
+      "pages_probe": "counted",
+      "downloaded": true
+    },
+    {
+      "id": 2901,
+      "canonical": "Map talk",
+      "local": "Map talk",
+      "content": false,
+      "role": "community",
+      "note": "Discussion, user, forum, or project namespace. It is not part of the encyclopedic snapshot.",
+      "page_count": null,
+      "pages_probe": "empty",
+      "downloaded": false
+    }
+  ],
+  "redirects": {
+    "pages": 5,
+    "unresolved": [
+      {
+        "type": "unresolved_redirect",
+        "title": "Dale X Love Therapy",
+        "target": "Dale x Love Therapy",
+        "detail": "The redirect target is not a live page."
+      }
+    ]
+  },
+  "metadata_coverage": {
+    "url": {
+      "pages": 72,
+      "field_present": 72,
+      "field_absent": 0,
+      "nonempty": 72,
+      "empty": 0,
+      "false": 0,
+      "json_null": 0
+    },
+    "canonicalurl": {
+      "pages": 72,
+      "field_present": 72,
+      "field_absent": 0,
+      "nonempty": 72,
+      "empty": 0,
+      "false": 0,
+      "json_null": 0
+    },
+    "extlinks": {
+      "pages": 72,
+      "field_present": 72,
+      "field_absent": 0,
+      "nonempty": 55,
+      "empty": 17,
+      "false": 0,
+      "json_null": 0
+    },
+    "langlinks": {
+      "pages": 72,
+      "field_present": 72,
+      "field_absent": 0,
+      "nonempty": 0,
+      "empty": 72,
+      "false": 0,
+      "json_null": 0
+    },
+    "iwlinks": {
+      "pages": 72,
+      "field_present": 72,
+      "field_absent": 0,
+      "nonempty": 13,
+      "empty": 59,
+      "false": 0,
+      "json_null": 0
+    },
+    "fandomdescription": {
+      "pages": 72,
+      "field_present": 72,
+      "field_absent": 0,
+      "nonempty": 29,
+      "empty": 2,
+      "false": 0,
+      "json_null": 41
+    },
+    "pageimage": {
+      "pages": 72,
+      "field_present": 72,
+      "field_absent": 0,
+      "nonempty": 58,
+      "empty": 0,
+      "false": 0,
+      "json_null": 14,
+      "with_original_url": 58
+    },
+    "expanded_infobox": {
+      "pages": 72,
+      "field_present": 72,
+      "field_absent": 0,
+      "nonempty": 55,
+      "empty": 0,
+      "false": 0,
+      "json_null": 17
+    },
+    "revid": {
+      "pages": 72,
+      "field_present": 72,
+      "field_absent": 0,
+      "nonempty": 72,
+      "empty": 0,
+      "false": 0,
+      "json_null": 0
+    },
+    "revision_timestamp": {
+      "pages": 72,
+      "field_present": 72,
+      "field_absent": 0,
+      "nonempty": 72,
+      "empty": 0,
+      "false": 0,
+      "json_null": 0
+    },
+    "redirect_flag": {
+      "pages": 72,
+      "field_present": 72,
+      "field_absent": 0,
+      "nonempty": 5,
+      "empty": 0,
+      "false": 67,
+      "json_null": 0
+    }
+  },
+  "infobox_templates": {
+    "definitions": [
+      "Template:AyaNakamuraInfobox",
+      "Template:Infobox Album",
+      "Template:Infobox Company/Organization",
+      "Template:Infobox Concert/Tour/Performance",
+      "Template:Infobox Magazine",
+      "Template:Infobox Person",
+      "Template:Infobox Single/Song"
+    ],
+    "aliases": [
+      {
+        "title": "Template:Infobox Company",
+        "target": "Template:Infobox Company/Organization"
+      },
+      {
+        "title": "Template:Infobox Concert",
+        "target": "Template:Infobox Concert/Tour/Performance"
+      },
+      {
+        "title": "Template:Infobox Organization",
+        "target": "Template:Infobox Company/Organization"
+      },
+      {
+        "title": "Template:Infobox Performance",
+        "target": "Template:Infobox Concert/Tour/Performance"
+      },
+      {
+        "title": "Template:Infobox Single",
+        "target": "Template:Infobox Single/Song"
+      },
+      {
+        "title": "Template:Infobox Song",
+        "target": "Template:Infobox Single/Song"
+      },
+      {
+        "title": "Template:Infobox Tour",
+        "target": "Template:Infobox Concert/Tour/Performance"
+      },
+      {
+        "title": "Template:Infobox album",
+        "target": "Template:Infobox Album"
+      },
+      {
+        "title": "Template:Infobox company",
+        "target": "Template:Infobox Company/Organization"
+      },
+      {
+        "title": "Template:Infobox concert",
+        "target": "Template:Infobox Concert/Tour/Performance"
+      },
+      {
+        "title": "Template:Infobox organization",
+        "target": "Template:Infobox Company/Organization"
+      },
+      {
+        "title": "Template:Infobox performance",
+        "target": "Template:Infobox Concert/Tour/Performance"
+      },
+      {
+        "title": "Template:Infobox person",
+        "target": "Template:Infobox Person"
+      },
+      {
+        "title": "Template:Infobox single",
+        "target": "Template:Infobox Single/Song"
+      },
+      {
+        "title": "Template:Infobox song",
+        "target": "Template:Infobox Single/Song"
+      },
+      {
+        "title": "Template:Infobox tour",
+        "target": "Template:Infobox Concert/Tour/Performance"
+      }
+    ],
+    "category_members_that_are_not_infoboxes": [],
+    "pages_invoking_an_infobox": 55,
+    "invocations_without_expanded_payload": []
+  },
+  "template_dependencies": {
+    "stored_templates": 141,
+    "dependency_templates": [
+      "Template:Age",
+      "Template:AlbumOrder",
+      "Template:Birth date and age",
+      "Template:MONTHNAME",
+      "Template:MONTHNUMBER",
+      "Template:SingleOrder",
+      "Template:TourOrder",
+      "Template:TracklistOrder"
+    ],
+    "stored_modules": 28,
+    "modules_required_by_infoboxes": [],
+    "unresolved_template_calls": [
+      "Trivia"
+    ]
+  },
+  "documentation": {
+    "doc_subpages": [
+      "Template:=/doc",
+      "Template:Book/doc",
+      "Template:CC-BY-SA/doc",
+      "Template:Cite web/doc",
+      "Template:Clear/doc",
+      "Template:Cols/doc",
+      "Template:Delete/doc",
+      "Template:Dialogue/doc",
+      "Template:Disambiguation/doc",
+      "Template:Documentation/doc",
+      "Template:Fairuse/doc",
+      "Template:From Wikimedia/doc",
+      "Template:GFDL/doc",
+      "Template:Game/doc",
+      "Template:Hatnote/doc",
+      "Template:LGPL/doc",
+      "Template:LicenseBox/doc",
+      "Template:MIT/doc",
+      "Template:MessageBox/doc",
+      "Template:Namespace/doc",
+      "Template:Nolicense/doc",
+      "Template:Other free/doc",
+      "Template:PD/doc",
+      "Template:Permission/doc",
+      "Template:Quote/doc",
+      "Template:Self/doc",
+      "Template:Space/doc",
+      "Template:Stub/doc",
+      "Template:T/doc",
+      "Template:Tocright/doc",
+      "Template:Topic/doc",
+      "Template:Trim/doc"
+    ],
+    "templates_with_templatedata_params": [
+      "Template:Age",
+      "Template:AlbumOrder",
+      "Template:Birth date",
+      "Template:Birth date and age",
+      "Template:Certification",
+      "Template:Cite Instagram",
+      "Template:Cite X post",
+      "Template:Cite web",
+      "Template:Clear",
+      "Template:Col-begin",
+      "Template:Cols",
+      "Template:CompactTOC",
+      "Template:Date",
+      "Template:Death date and age",
+      "Template:Documentation",
+      "Template:Efn",
+      "Template:Game/doc",
+      "Template:Heading",
+      "Template:Icons",
+      "Template:Icons/SubIcon",
+      "Template:Infobox Album",
+      "Template:Infobox Company/Organization",
+      "Template:Infobox Concert/Tour/Performance",
+      "Template:Infobox Magazine",
+      "Template:Infobox Person",
+      "Template:Infobox Single/Song",
+      "Template:LicenseBox",
+      "Template:Lyrics",
+      "Template:MONTHNAME",
+      "Template:MONTHNUMBER",
+      "Template:Navbar",
+      "Template:Nominated",
+      "Template:Notelist",
+      "Template:Q",
+      "Template:Quote",
+      "Template:Reflist",
+      "Template:Scrollbox",
+      "Template:Shortcut",
+      "Template:SingleOrder",
+      "Template:StructuredQuote",
+      "Template:T",
+      "Template:Tocright",
+      "Template:TourOrder",
+      "Template:TracklistOrder",
+      "Template:Tracks",
+      "Template:Transclude",
+      "Template:Trim",
+      "Template:VTE",
+      "Template:Vtelinks",
+      "Template:Won"
+    ],
+    "infoboxes_without_doc_subpage_noinclude_or_templatedata": []
+  },
+  "media": {
+    "records": 145,
+    "with_original_url": 119,
+    "missing_or_without_url": [
+      "File:JO PARIS 2024 - Le show Aya Nakamura",
+      "File:La performance d'Aya Nakamura à la cérémonie d'ouverture des JO de Paris 2024",
+      "File:Aya Nakamura Performs \"Fly\" Live at Vogue World- Paris",
+      "File:Aya-Nakamura-CR-Fashion-Book-2024-01.jpg",
+      "File:Aya-Nakamura-CR-Fashion-Book-2024-02.jpg",
+      "File:Aya-Nakamura-CR-Fashion-Book-2024-03.jpg",
+      "File:Aya-Nakamura-CR-Fashion-Book-2024-04.jpg",
+      "File:Aya-Nakamura-CR-Fashion-Book-2024-05.jpg",
+      "File:Aya-Nakamura-CR-Fashion-Book-2024-06.jpg",
+      "File:Aya-Nakamura-CR-Fashion-Book-2024-07.jpg",
+      "File:Aya-Nakamura-CR-Fashion-Book-2024-08.jpg",
+      "File:Aya-Nakamura-CR-Fashion-Book-2024-09.jpg",
+      "File:Aya-Nakamura-CR-Fashion-Book-2024-10.jpg",
+      "File:Werenoi (ft. Aya Nakamura) - Chaleur (Visualizer)",
+      "File:Baddies cover.jpg",
+      "File:Désarmer cover.jpg",
+      "File:Kouma A COLORS SHOW cover.jpg",
+      "File:JO PARIS 2024 - Le show Aya Nakamura-2",
+      "File:Aya Nakamura - Djadja - -Victoires2019",
+      "File:Hypé",
+      "File:Nouvelle École - Saison 3 - Teaser Officiel - Aya Nakamura, SDM, SCH - Netflix France",
+      "File:Nouvelle École - Saison 3 - Bande-annonce officielle VF - Netflix France",
+      "File:Aya Nakamura et Whitney - Djadja - Whitney - The Voice 2019 - Final",
+      "File:Aya Nakamura - Medley - Les finalistes - The Voice 2023 - Finale",
+      "File:Image.png",
+      "File:VIP cover.jpg"
+    ],
+    "missing_count": 26
+  },
+  "issues": [
+    {
+      "type": "unresolved_redirect",
+      "title": "Dale X Love Therapy",
+      "target": "Dale x Love Therapy",
+      "detail": "The redirect target is not a live page."
+    }
+  ],
+  "malformed_source": [],
+  "api_requests": 65,
+  "values_fabricated": false,
+  "further_api_required_for_offline_processing": false,
+  "offline_processing_note": "This snapshot stores original wikitext, the rendered portable-infobox payload (including defaults and values produced by other templates), template and module sources, TemplateData, canonical URLs, language-link titles and URLs, interwiki links, external links, and original file URLs. Reading those values does not require another MediaWiki request. The bodies of the linked Polish Fandom pages and of English Wikipedia pages were not copied; their titles and URLs were. MusicBrainz is a separate extraction."
+}
