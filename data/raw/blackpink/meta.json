@@ -1,0 +1,18 @@
+{
+  "wiki": "blackpink",
+  "host": "blackpink.fandom.com",
+  "api": "https://blackpink.fandom.com/api.php",
+  "base": "https://blackpink.fandom.com/wiki/",
+  "extracted_at": "2026-12-11T13:32:12.661630+00:00",
+  "site_statistics": {
+    "pages": 28221,
+    "articles": 443,
+    "edits": 62633,
+    "images": 23175,
+    "users": 45471894,
+    "activeusers": 11,
+    "admins": 6,
+    "jobs": 0
+  },
+  "main_namespace_pages": 497
+}

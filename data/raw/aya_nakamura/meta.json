@@ -1,0 +1,18 @@
+{
+  "wiki": "aya_nakamura",
+  "host": "ayanakamura.fandom.com",
+  "api": "https://ayanakamura.fandom.com/api.php",
+  "base": "https://ayanakamura.fandom.com/wiki/",
+  "extracted_at": "2026-12-11T13:35:51.619478+00:00",
+  "site_statistics": {
+    "pages": 453,
+    "articles": 67,
+    "edits": 1641,
+    "images": 177,
+    "users": 42325021,
+    "activeusers": 1,
+    "admins": 2,
+    "jobs": 0
+  },
+  "main_namespace_pages": 71
+}

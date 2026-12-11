@@ -1,0 +1,18 @@
+{
+  "wiki": "shaniapedia",
+  "host": "shania-twain.fandom.com",
+  "api": "https://shania-twain.fandom.com/api.php",
+  "base": "https://shania-twain.fandom.com/wiki/",
+  "extracted_at": "2026-12-11T13:30:50.243303+00:00",
+  "site_statistics": {
+    "pages": 616,
+    "articles": 197,
+    "edits": 1295,
+    "images": 244,
+    "users": 44126281,
+    "activeusers": 2,
+    "admins": 2,
+    "jobs": 0
+  },
+  "main_namespace_pages": 200
+}
