@@ -3,7 +3,13 @@
     "type": "unresolved_redirect",
     "title": "Action Needed",
     "target": "BLACK PINK Wiki:Action Needed",
-    "detail": "The redirect target is not a live page."
+    "detail": "The wikitext redirects to [[BLACK PINK Wiki:Action Needed]]. The project namespace is 'BLACKPINK Wiki'. 'BLACK PINK Wiki' is a different string, and the stored link is in namespace 0, so MediaWiki looks up a main-namespace page. That page is not in the inventory, and the redirect stays unresolved. [[BLACKPINK Wiki:Action Needed]] is a different title. The redirect does not point there. That project page exists as page 19788 in namespace 4.",
+    "nearby_page": {
+      "title": "BLACKPINK Wiki:Action Needed",
+      "pageid": 19788,
+      "ns": 4,
+      "missing": false
+    }
   },
   {
     "type": "unresolved_redirect",

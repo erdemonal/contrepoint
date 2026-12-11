@@ -1,10 +1,11 @@
-"""MediaWiki API client with a descriptive User-Agent, maxlag, and retries."""
-
 from __future__ import annotations
 
 import time
-from typing import Any, Iterator
+import urllib.parse
+from typing import Any, Callable, Iterator
 
+import mwclient
+import mwclient.errors
 import requests
 
 from .wikis import USER_AGENT
@@ -12,47 +13,86 @@ from .wikis import USER_AGENT
 RETRY_CODES = {"maxlag", "ratelimited", "readonly", "internal_api_error"}
 
 
+def _api_path(api_url: str) -> tuple[str, str, str]:
+    parsed = urllib.parse.urlsplit(api_url)
+    path = parsed.path or "/"
+    if path.endswith("api.php"):
+        path = path[: -len("api.php")] or "/"
+    if not path.endswith("/"):
+        path += "/"
+    return parsed.hostname or "", path, parsed.scheme or "https"
+
+
 class MediaWikiClient:
-    def __init__(self, api_url: str, delay_s: float = 0.4):
+    def __init__(
+        self,
+        api_url: str,
+        delay_s: float = 0.4,
+        site: Any | None = None,
+        sleeper: Callable[[float], None] = time.sleep,
+    ):
         self.api_url = api_url
         self.delay_s = delay_s
-        self.session = requests.Session()
-        self.session.headers.update({"User-Agent": USER_AGENT})
+        self._sleep = sleeper
         self._last_request = 0.0
         self.requests = 0
+        if site is not None:
+            self.site = site
+            return
+        host, path, scheme = _api_path(api_url)
+        self.site = mwclient.Site(
+            host,
+            path=path,
+            scheme=scheme,
+            clients_useragent=USER_AGENT,
+            max_lag=5,
+            max_retries=6,
+            retry_timeout=5,
+            do_init=False,
+            connection_options={"timeout": 180},
+        )
 
     def _throttle(self) -> None:
         elapsed = time.monotonic() - self._last_request
         if elapsed < self.delay_s:
-            time.sleep(self.delay_s - elapsed)
+            self._sleep(self.delay_s - elapsed)
         self._last_request = time.monotonic()
 
     def get(self, **params: Any) -> dict[str, Any]:
-        params.setdefault("format", "json")
+        action = params.pop("action")
         params.setdefault("maxlag", 5)
+        if "redirects" in params:
+            raise RuntimeError("redirects must not be sent; redirect pages are kept as themselves")
         last_error: Exception | None = None
         for attempt in range(6):
             self._throttle()
             try:
-                response = self.session.get(self.api_url, params=params, timeout=180)
                 self.requests += 1
-                if response.status_code in {429, 502, 503, 504}:
-                    time.sleep(5 * (attempt + 1))
-                    continue
-                response.raise_for_status()
-                data = response.json()
-            except (requests.RequestException, ValueError) as exc:
-                last_error = exc
-                time.sleep(3 * (attempt + 1))
-                continue
-            error = data.get("error")
-            if error:
-                code = str(error.get("code", ""))
+                data = self.site.api(action, http_method="POST", **params)
+            except mwclient.errors.APIError as exc:
+                code = str(exc.code or "")
                 if code in RETRY_CODES or "lag" in code:
-                    last_error = RuntimeError(str(error))
-                    time.sleep(5 * (attempt + 1))
+                    last_error = exc
+                    self._sleep(5 * (attempt + 1))
                     continue
-                raise RuntimeError(f"API error: {error}")
+                raise RuntimeError(f"API error: {code} {exc}") from exc
+            except requests.HTTPError as exc:
+                status = exc.response.status_code if exc.response is not None else None
+                if status in {429, 502, 503, 504}:
+                    last_error = exc
+                    self._sleep(5 * (attempt + 1))
+                    continue
+                raise
+            except (
+                requests.RequestException,
+                mwclient.errors.MaximumRetriesExceeded,
+                mwclient.errors.InvalidResponse,
+            ) as exc:
+                last_error = exc
+                self._sleep(3 * (attempt + 1))
+                continue
+            if not isinstance(data, dict):
+                raise RuntimeError(f"API error: response was {type(data).__name__}")
             return data
         raise RuntimeError(f"API failed after retries: {last_error}")
 
@@ -61,7 +101,6 @@ class MediaWikiClient:
         return self.get(**params)
 
     def query_all(self, **params: Any) -> Iterator[dict[str, Any]]:
-        """Yield every continued query response. params must not include action."""
         current = dict(params)
         guard = 0
         while True:
@@ -90,7 +129,6 @@ class MediaWikiClient:
         return list(self.iter_all_pages(namespace))
 
     def parse_page(self, title: str) -> dict[str, Any]:
-        """Return wikitext, templates, links, images, and categories for a page."""
         data = self.get(
             action="parse",
             page=title,

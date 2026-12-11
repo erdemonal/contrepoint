@@ -1,11 +1,3 @@
-"""Complete raw extraction for the three Fandom wikis.
-
-Existing article wikitext is kept. A page is re-downloaded only when its
-live revision size differs from the stored text. New fields are added beside
-the original ones, and a rerun does not replace a stored value with a hole
-left by a failed request.
-"""
-
 from __future__ import annotations
 
 import json
@@ -106,7 +98,6 @@ def chunks(items: list[Any], size: int) -> list[list[Any]]:
 
 
 def page_key(title: str) -> str:
-    """Page identity. Only the first letter is case-folded; the namespace prefix stays."""
     text = re.sub(r"\s+", " ", (title or "").replace("_", " ").strip())
     if not text:
         return ""
@@ -114,7 +105,6 @@ def page_key(title: str) -> str:
 
 
 def title_key(title: str) -> str:
-    """Template identity with the Template: prefix removed."""
     text = (title or "").replace("_", " ").strip()
     if text.lower().startswith("template:"):
         text = text.split(":", 1)[1].strip()
@@ -144,7 +134,6 @@ def order_record(record: dict[str, Any], preferred: tuple[str, ...]) -> dict[str
 
 
 def file_key(name: str) -> str:
-    """MediaWiki file identity. Underscores are spaces, and only the filename's first letter is case-folded."""
     text = re.sub(r"\s+", " ", (name or "").strip().replace("_", " ")).strip()
     lower = text.lower()
     if lower.startswith("file:") or lower.startswith("image:"):
@@ -184,7 +173,6 @@ def referenced_media(pages: list[dict[str, Any]], templates: list[dict[str, Any]
 
 
 def namespace_note(namespace: dict[str, Any]) -> tuple[str, str, bool]:
-    """Return role, note, and whether this pipeline downloads the namespace's pages."""
     canonical = (namespace.get("canonical") or namespace.get("*") or "").lower()
     content = "content" in namespace
     if content:
@@ -270,7 +258,6 @@ def query_ids_resilient(
     issues: list[dict[str, Any]],
     **props: Any,
 ) -> dict[int, dict[str, Any]]:
-    """Split a batch when the API times out on a large response. Parameter errors still abort."""
     if not pageids:
         return {}
     try:
@@ -303,7 +290,6 @@ def query_by_titles(client: MediaWikiClient, titles: list[str], batch_size: int,
 
 
 def api_page_missing(page: dict[str, Any] | None) -> bool:
-    """The API sets missing to an empty string, which is falsy. Test the key."""
     return page is None or "missing" in page
 
 
@@ -350,7 +336,6 @@ def pageimage_record(page: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def apply_metadata(record: dict[str, Any], page: dict[str, Any], retrieved_at: str) -> None:
-    """Fill metadata. A later run must not replace a stored value with a hole."""
     if page.get("fullurl"):
         record["url"] = page["fullurl"]
     if page.get("canonicalurl"):
@@ -394,7 +379,6 @@ def apply_metadata(record: dict[str, Any], page: dict[str, Any], retrieved_at: s
     )
     if iwlinks or "iwlinks" not in record:
         record["iwlinks"] = iwlinks
-    # The API omits pageprops entirely when a page has none. Absence is not "".
     props = page.get("pageprops") or {}
     if "fandomdescription" in props:
         record["fandomdescription"] = props.get("fandomdescription")
@@ -450,7 +434,6 @@ def category_name(item: Any) -> str:
 
 
 def category_identity(item: Any) -> str:
-    """Compare category membership whether or not the Category: prefix is present."""
     name = category_name(item)
     if name.lower().startswith("category:"):
         name = name.split(":", 1)[1].strip()
@@ -458,7 +441,6 @@ def category_identity(item: Any) -> str:
 
 
 def usable_filename(name: str) -> bool:
-    """Skip template-parameter leftovers and documentation placeholders."""
     if not name or "|" in name or any(char in name for char in "{}<>#\n\r"):
         return False
     base = name.split(":", 1)[-1].strip()
@@ -691,6 +673,195 @@ def module_required(modules: list[dict[str, Any]], templates: list[dict[str, Any
         item["required_by_infobox"] = title_key(item["title"]) in needed
 
 
+REQUIRED_PAGE_FIELDS = (
+    "pageid",
+    "title",
+    "ns",
+    "url",
+    "canonicalurl",
+    "wikitext",
+    "extlinks",
+    "langlinks",
+    "iwlinks",
+    "fandomdescription",
+    "pageimage",
+    "expanded_infobox",
+    "revid",
+    "revision_timestamp",
+    "redirect",
+    "redirect_target",
+)
+
+
+def project_namespace_name(namespaces: list[dict[str, Any]] | None) -> str:
+    for namespace in namespaces or []:
+        if namespace.get("id") == 4:
+            return str(namespace.get("local") or namespace.get("*") or "")
+    return ""
+
+
+def _compact_namespace(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.casefold())
+
+
+def stored_link_namespace(page: dict[str, Any], target: str) -> Any:
+    for source in (page.get("links") or [], page.get("links_api") or []):
+        for link in source:
+            if link.get("title") == target:
+                return link.get("ns")
+    return None
+
+
+def redirect_discrepancy(
+    page: dict[str, Any],
+    namespaces: list[dict[str, Any]] | None,
+    nearby: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    target = page.get("redirect_target") or ""
+    project = project_namespace_name(namespaces)
+    prefix, separator, rest = target.partition(":")
+    link_ns = stored_link_namespace(page, target)
+    spacing_mismatch = bool(
+        separator and project and _compact_namespace(prefix) == _compact_namespace(project) and prefix != project
+    )
+    canonical_title = f"{project}:{rest}" if spacing_mismatch else None
+    if spacing_mismatch:
+        explanation = (
+            f"The wikitext redirects to [[{target}]]. The project namespace is {project!r}. "
+            f"{prefix!r} is a different string, and the stored link is in namespace {link_ns}, "
+            f"so MediaWiki looks up a main-namespace page. That page is not in the inventory, "
+            f"and the redirect stays unresolved. [[{canonical_title}]] is a different title. "
+            "The redirect does not point there."
+        )
+        if nearby and not nearby.get("missing"):
+            explanation += (
+                f" That project page exists as page {nearby.get('pageid')} in namespace {nearby.get('ns')}."
+            )
+        elif nearby and nearby.get("missing"):
+            explanation += " That project title was also absent when checked."
+    else:
+        explanation = (
+            "The redirect target is not in the downloaded inventory and was not found as a live page."
+        )
+    return {
+        "title": page.get("title"),
+        "target": target,
+        "stored_link_namespace": link_ns,
+        "project_namespace": project,
+        "namespace_spelling_mismatch": spacing_mismatch,
+        "canonical_project_title": canonical_title,
+        "nearby_page": nearby,
+        "explanation": explanation,
+    }
+
+
+def snapshot_integrity(
+    pages: list[dict[str, Any]],
+    templates: list[dict[str, Any]],
+    modules: list[dict[str, Any]],
+    media: list[dict[str, Any]],
+    meta: dict[str, Any],
+) -> dict[str, Any]:
+    pageids: dict[Any, str] = {}
+    titles: dict[str, Any] = {}
+    duplicate_pageids = []
+    duplicate_titles = []
+    missing_required: dict[str, list[str]] = {}
+    empty_wikitext = []
+    size_mismatches = []
+    for page in pages:
+        pageid = page.get("pageid")
+        title = page.get("title")
+        if pageid in pageids:
+            duplicate_pageids.append(pageid)
+        else:
+            pageids[pageid] = title
+        if title in titles:
+            duplicate_titles.append(title)
+        else:
+            titles[title] = pageid
+        for field in REQUIRED_PAGE_FIELDS:
+            if field not in page:
+                missing_required.setdefault(field, []).append(title)
+        text = page.get("wikitext")
+        if not isinstance(text, str) or text == "":
+            empty_wikitext.append(title)
+        elif page.get("revision_size") is not None and len(text.encode("utf-8")) != page["revision_size"]:
+            size_mismatches.append(title)
+    content_mismatches = []
+    live_counts = (meta.get("live_inventory") or {}).get("content_namespace_counts") or {}
+    downloaded = meta.get("downloaded_by_namespace") or {}
+    for namespace, count in live_counts.items():
+        if str(namespace) in downloaded:
+            stored = downloaded[str(namespace)]
+        elif namespace in downloaded:
+            stored = downloaded[namespace]
+        else:
+            stored = 0
+        if stored != count:
+            content_mismatches.append({"namespace": namespace, "live": count, "downloaded": stored})
+    return {
+        "duplicate_pageids": duplicate_pageids,
+        "duplicate_titles": duplicate_titles,
+        "missing_required_fields": {field: titles[:8] for field, titles in missing_required.items()},
+        "missing_required_field_counts": {field: len(titles) for field, titles in missing_required.items()},
+        "empty_wikitext": empty_wikitext[:8],
+        "empty_wikitext_count": len(empty_wikitext),
+        "wikitext_size_mismatches": size_mismatches[:8],
+        "wikitext_size_mismatch_count": len(size_mismatches),
+        "templates_missing_body": [item.get("title") for item in templates if not item.get("wikitext")][:8],
+        "templates_missing_body_count": sum(1 for item in templates if not item.get("wikitext")),
+        "modules_missing_body": [item.get("title") for item in modules if not item.get("wikitext")][:8],
+        "modules_missing_body_count": sum(1 for item in modules if not item.get("wikitext")),
+        "media_unclassified_count": sum(
+            1 for item in media if not item.get("url") and item.get("missing") is not True
+        ),
+        "content_count_mismatches": content_mismatches,
+    }
+
+
+def integrity_needs_api(integrity: dict[str, Any]) -> bool:
+    return bool(
+        integrity["missing_required_field_counts"]
+        or integrity["empty_wikitext_count"]
+        or integrity["wikitext_size_mismatch_count"]
+        or integrity["templates_missing_body_count"]
+        or integrity["modules_missing_body_count"]
+        or integrity["media_unclassified_count"]
+        or integrity["content_count_mismatches"]
+    )
+
+
+def unresolved_redirect_issue(
+    client: MediaWikiClient | None,
+    page: dict[str, Any],
+    namespaces: list[dict[str, Any]] | None,
+) -> dict[str, Any]:
+    finding = redirect_discrepancy(page, namespaces)
+    nearby = None
+    if client is not None and finding["namespace_spelling_mismatch"] and finding["canonical_project_title"]:
+        data = client.query(titles=finding["canonical_project_title"], prop="info")
+        live_pages = list(data.get("query", {}).get("pages", {}).values())
+        if live_pages:
+            live = live_pages[0]
+            nearby = {
+                "title": live.get("title"),
+                "pageid": live.get("pageid"),
+                "ns": live.get("ns"),
+                "missing": "missing" in live,
+            }
+            finding = redirect_discrepancy(page, namespaces, nearby)
+    issue = {
+        "type": "unresolved_redirect",
+        "title": page.get("title"),
+        "target": page.get("redirect_target"),
+        "detail": finding["explanation"],
+    }
+    if nearby:
+        issue["nearby_page"] = nearby
+    return issue
+
+
 def malformed_issues(pages: list[dict[str, Any]]) -> list[dict[str, Any]]:
     issues: list[dict[str, Any]] = []
     for page in pages:
@@ -787,7 +958,6 @@ def build_audit(
         if page.get("redirect") or redirect_target(page.get("wikitext") or ""):
             continue
         calls = template_calls(page.get("wikitext") or "")
-        # Top-level calls are what authors wrote; dependencies are handled on the template.
         try:
             code = mwparserfromhell.parse(page.get("wikitext") or "")
             top = [re.sub(r"\s+", " ", str(template.name).strip()) for template in code.filter_templates(recursive=False)]
@@ -828,16 +998,31 @@ def build_audit(
         if isinstance(image, dict) and image.get("original_url"):
             image_url_pages += 1
 
-    further = []
+    integrity = snapshot_integrity(pages, templates, modules, media, meta)
+    nearby_by_title = {
+        issue.get("title"): issue.get("nearby_page")
+        for issue in issues
+        if issue.get("type") == "unresolved_redirect" and issue.get("nearby_page")
+    }
+    discrepancies = [
+        redirect_discrepancy(page, meta.get("namespaces"), nearby_by_title.get(page.get("title")))
+        for page in pages
+        if page.get("redirect_resolved") == "unresolved"
+    ]
+    gap_reasons = []
     if missing_expansion:
-        further.append(
-            "Some pages invoke an infobox but have no expanded infobox payload. Those pages need another parse or pageprops request before their default values can be read offline."
+        gap_reasons.append(
+            "Some pages invoke an infobox but have no expanded infobox payload."
         )
-    if unknown_templates:
-        further.append(
-            "Some template calls on pages do not resolve to a stored template. They are parser functions, interwiki templates, or pages missing from the template namespace."
+    if integrity_needs_api(integrity):
+        gap_reasons.append(
+            "A required field, wikitext body, revision size, namespace count, or media record is incomplete."
         )
-    offline_ready = not missing_expansion
+    if integrity["duplicate_pageids"] or integrity["duplicate_titles"]:
+        gap_reasons.append("The snapshot contains duplicate page ids or titles.")
+    offline_ready = not missing_expansion and not integrity_needs_api(integrity) and not (
+        integrity["duplicate_pageids"] or integrity["duplicate_titles"]
+    )
     return {
         "wiki": name,
         "generated_at": now_iso(),
@@ -848,7 +1033,10 @@ def build_audit(
         "redirects": {
             "pages": len(redirects),
             "unresolved": unresolved,
+            "discrepancies": discrepancies,
         },
+        "integrity": integrity,
+        "extraction_gap_reasons": gap_reasons,
         "metadata_coverage": {
             "url": field_coverage("url"),
             "canonicalurl": field_coverage("canonicalurl"),
@@ -906,7 +1094,7 @@ def build_audit(
             "and of English Wikipedia pages were not copied; their titles and URLs were. "
             "MusicBrainz is a separate extraction."
             if offline_ready
-            else "Expanded infobox payloads are missing for some invoking pages, so those pages still need an API read."
+            else "The snapshot is missing a required field or an expanded infobox, so those records still need an API read."
         ),
     }
 
@@ -981,7 +1169,6 @@ def complete_wiki(name: str, delay_s: float) -> dict[str, Any]:
             namespace["downloaded"] = False
         namespace["downloaded"] = download and role == "content"
 
-    # Metadata for content pages.
     pending = [page for page in pages if needs_metadata(page)]
     print(f"[{name}] metadata for {len(pending)} pages", flush=True)
     metadata_props = dict(
@@ -1043,7 +1230,6 @@ def complete_wiki(name: str, delay_s: float) -> dict[str, Any]:
             verify_links(record, page, retrieved_at, issues)
     save_pages(pages_path, pages, original_wikitext)
 
-    # Templates: full namespace, so no infobox is skipped because it is rare.
     print(f"[{name}] templates", flush=True)
     template_pages = client.list_pages(10)
     template_path = out_dir / "templates.jsonl"
@@ -1184,7 +1370,6 @@ def complete_wiki(name: str, delay_s: float) -> dict[str, Any]:
     print(f"[{name}] imageinfo for {len(wanted)} referenced files", flush=True)
     media = repair_media(client, wanted, media_by_key, media_path, name)
 
-    # Redirect targets that are not in the content snapshot.
     local_keys = {page_key(page["title"]): page for page in pages}
     for page in pages:
         target = page.get("redirect_target") or redirect_target(page.get("wikitext") or "")
@@ -1201,7 +1386,7 @@ def complete_wiki(name: str, delay_s: float) -> dict[str, Any]:
             page["redirect_resolved"] = "pending"
         else:
             page["redirect_resolved"] = "unresolved"
-            issues.append({"type": "unresolved_redirect", "title": page.get("title"), "target": None})
+            issues.append(unresolved_redirect_issue(None, page, namespaces))
     pending_targets = sorted({page["redirect_target"] for page in pages if page.get("redirect_resolved") == "pending"})
     if pending_targets:
         looked_up = query_by_titles(client, pending_targets, 20, prop="info")
@@ -1219,12 +1404,7 @@ def complete_wiki(name: str, delay_s: float) -> dict[str, Any]:
                 page.pop("redirect_target_ns", None)
                 page.pop("redirect_target_title", None)
                 issues.append(
-                    {
-                        "type": "unresolved_redirect",
-                        "title": page.get("title"),
-                        "target": page.get("redirect_target"),
-                        "detail": "The redirect target is not a live page.",
-                    }
+                    unresolved_redirect_issue(client, page, namespaces)
                 )
     issues.extend(malformed_issues(pages))
     save_pages(pages_path, pages, original_wikitext)
@@ -1309,7 +1489,6 @@ def repair_media(
     media_path: Path,
     wiki_name: str,
 ) -> list[dict[str, Any]]:
-    """Fetch original file URLs. imageinfo is read from the raw query, not the page merger."""
     pending = [
         title
         for title in wanted
