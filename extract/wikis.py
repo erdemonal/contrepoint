@@ -16,4 +16,4 @@ WIKIS = {
     },
 }
 
-USER_AGENT = "ContrepointBot/1.0 (+https://github.com/erdemonal/contrepoint)"
+USER_AGENT = "Contrepoint/1.0 (+https://github.com/erdemonal/contrepoint)"
