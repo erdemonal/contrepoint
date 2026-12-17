@@ -20,6 +20,22 @@ RAW_DIR = ROOT / "data" / "raw"
 OUT_DIR = RAW_DIR / "musicbrainz"
 API = "https://musicbrainz.org/ws/2"
 MATCH_VERSION = 2
+# Recordings confirmed against the wiki length and the named single or album.
+# A plain search returns the international mix first; these are the US originals.
+VERIFIED_RECORDINGS = {
+    ("shaniapedia", "You've Got A Way"): "1fb0d579-4b15-4c2e-adb2-e72bc35c10a8",
+    ("shaniapedia", "Honey, I'm Home"): "9a53fd01-3e4e-4ef5-9211-d480ce9402ec",
+}
+# Official editions stored beside the selected release. They supply tracks the
+# selected edition does not carry. The selected release id is left unchanged.
+VERIFIED_EDITIONS = {
+    "bcee64ed-0c2a-4139-bf89-8d8a63fb6a35": ["4c0ae35a-ce5f-418b-8f04-3ed4fc8dcc85"],
+    "9b64e8f7-2599-42ac-80a9-3d9abf07ae7f": ["9d9f17ae-9b41-4b33-b39f-0e25752b0858"],
+    "4470c8d4-f41b-445d-b8d3-b53857b88dea": ["45da3476-7571-49a8-9e89-833dd96cb8a0"],
+    "6f8537cf-c113-4a72-9e9d-78cde8eff68c": ["71617431-9de1-4543-bd6b-80c3a203f331"],
+    "8ed9b2a2-e67b-4b8c-9907-258e438ac3a2": ["ceaeb21e-a3b3-4c15-a78c-4caba3accfe2"],
+    "8a099ed9-483d-48c4-a8ce-2044956dc713": ["e6b40b22-6deb-4a85-9fa9-9b8782cc15c4"],
+}
 
 ARTIST_TEMPLATES = {
     "artist",
@@ -1309,7 +1325,36 @@ def single_from_versions(client: MusicBrainzClient, hits: list[dict[str, Any]], 
     return found[0]
 
 
+def verified_recording(client: MusicBrainzClient, entity: dict[str, Any]) -> dict[str, Any] | None:
+    mbid = VERIFIED_RECORDINGS.get((entity.get("wiki"), entity.get("title")))
+    if not mbid or entity.get("entity_type") != "song":
+        return None
+    hit = client.lookup("recording", mbid, inc="artists+releases")
+    if not titles_match(entity.get("search_name") or "", hit.get("title") or ""):
+        return None
+    if not artist_on_hit(hit, entity.get("artists") or [], entity.get("artist_mbid"), False):
+        return None
+    seconds = entity.get("length_s")
+    length = hit.get("length")
+    if seconds and length and abs(length / 1000 - seconds) > 3:
+        return None
+    if hit.get("video"):
+        return None
+    return {
+        "status": "matched",
+        "source": "review",
+        "mb_type": "recording",
+        "mbid": hit.get("id"),
+        "mb_name": entity_label(hit, "recording"),
+        "score": 100,
+        "candidates": [],
+    }
+
+
 def match_work(client: MusicBrainzClient, entity: dict[str, Any]) -> dict[str, Any]:
+    confirmed = verified_recording(client, entity)
+    if confirmed:
+        return confirmed
     mb_type = "release-group" if entity["entity_type"] == "album" or entity.get("catalog") == "release-group" else "recording"
     last_hits: list[dict[str, Any]] = []
     unconstrained = not entity.get("artists") and not entity.get("artist_mbid") and not entity.get("various")
@@ -1872,6 +1917,22 @@ def keep_related(
             return
 
 
+def keep_verified_editions(
+    client: MusicBrainzClient,
+    group: dict[str, Any],
+    releases: dict[str, dict[str, Any]],
+    cache: dict[str, dict[str, Any]],
+) -> None:
+    selected_id = group.get("selected_release_id") or ""
+    for mbid in VERIFIED_EDITIONS.get(group.get("id") or "", []):
+        if not mbid or mbid == selected_id:
+            continue
+        release = cached_release(client, cache, mbid)
+        if (release.get("status") or "").casefold() != "official" or not track_count(release):
+            continue
+        releases[release["id"]] = release
+
+
 def release_complete(group: dict[str, Any] | None, releases: dict[str, dict[str, Any]]) -> bool:
     if not group or not group.get("fetched"):
         return False
@@ -1946,6 +2007,7 @@ def fetch_album_tracklists(
             groups[row["mbid"]] = group
             releases[group["selected_release_id"]] = selected
             keep_related(client, group, texts.get((row.get("wiki"), row.get("pageid"))) or "", releases, cached_releases, kind)
+            keep_verified_editions(client, group, releases, cached_releases)
         else:
             pending.append(row)
     print(f"[musicbrainz] release-groups pending {len(pending)}", flush=True)
@@ -1994,6 +2056,7 @@ def fetch_album_tracklists(
                 releases[chosen["id"]] = chosen
             groups[group["id"]] = group
             keep_related(client, group, texts.get((row.get("wiki"), row.get("pageid"))) or "", releases, cached_releases, kind)
+            keep_verified_editions(client, group, releases, cached_releases)
         except Exception:
             print(f"[musicbrainz] fail release-group {row.get('title')}", flush=True)
             if row.get("mbid") in cached_groups:

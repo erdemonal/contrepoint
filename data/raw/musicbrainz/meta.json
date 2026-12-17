@@ -1,9 +1,9 @@
 {
-  "extracted_at": "2026-12-17T10:57:41.578078+00:00",
+  "extracted_at": "2026-12-17T11:40:24.961355+00:00",
   "user_agent": "Contrepoint/1.0 (+https://github.com/erdemonal/contrepoint)",
   "api": "https://musicbrainz.org/ws/2",
   "delay_s": 1.1,
-  "api_requests": 86,
+  "api_requests": 95,
   "wiki_entities": 423,
   "matches": 423,
   "status_counts": {
@@ -17,5 +17,5 @@
   },
   "artists": 37,
   "release_groups": 54,
-  "releases": 58
+  "releases": 64
 }
