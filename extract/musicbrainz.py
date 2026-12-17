@@ -371,6 +371,160 @@ def alternate_titles(fields: dict[str, str], primary: str) -> list[str]:
     return found[:2]
 
 
+LANG_TITLE_RE = re.compile(
+    r"(?:Korean|Japanese|Chinese|French|Japonais)[^:\n]{0,40}:\s*([^()\n\[\]|<,;]{1,40})",
+    re.I,
+)
+LISTING_HEAD_RE = re.compile(r"^=+\s*.*(?:track\s*list|tracklist|setlist).*=+\s*$", re.I | re.M)
+NEXT_HEAD_RE = re.compile(r"^=+\s*.*=+\s*$", re.M)
+EDITION_BREAK_RE = re.compile(
+    r"complete collection|bonus track|royal edition|cd edition|cd single|deluxe|instrumental|physical edition",
+    re.I,
+)
+SPECIAL_EDITION_RE = re.compile(
+    r"\b(?:atmos|dolby|commentary|karaoke|music video|choreography|instrumental|"
+    r"deluxe|royal|bonus|complete collection|solo version|only audio|exclusive|"
+    r"signed|alternate cover|clean|remix)\b",
+    re.I,
+)
+
+
+def language_titles(wikitext: str, primary: str) -> list[str]:
+    found = []
+    seen = {normalize_name(primary)}
+    for match in LANG_TITLE_RE.finditer(wikitext or ""):
+        title = search_name(match.group(1))
+        key = normalize_name(title)
+        if title and key not in seen:
+            seen.add(key)
+            found.append(title)
+    return found[:3]
+
+
+def clock_seconds(value: str) -> int | None:
+    match = re.search(r"(\d+):(\d{2})", value or "")
+    if not match:
+        return None
+    return int(match.group(1)) * 60 + int(match.group(2))
+
+
+BIRTH_RE = re.compile(
+    r"\bborn\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+((?:19|20)\d{2})",
+    re.I,
+)
+BIRTH_MONTHS = {
+    "january": 1,
+    "february": 2,
+    "march": 3,
+    "april": 4,
+    "may": 5,
+    "june": 6,
+    "july": 7,
+    "august": 8,
+    "september": 9,
+    "october": 10,
+    "november": 11,
+    "december": 12,
+}
+
+
+def birth_date(wikitext: str) -> str | None:
+    match = BIRTH_RE.search(wikitext or "")
+    if not match:
+        return None
+    month = BIRTH_MONTHS[match.group(1).casefold()]
+    return f"{int(match.group(3)):04d}-{month:02d}-{int(match.group(2)):02d}"
+
+
+def listing_body(wikitext: str) -> str:
+    match = LISTING_HEAD_RE.search(wikitext or "")
+    if not match:
+        return ""
+    rest = wikitext[match.end() :]
+    level = len(match.group(0)) - len(match.group(0).lstrip("="))
+    for later in NEXT_HEAD_RE.finditer(rest):
+        later_level = len(later.group(0)) - len(later.group(0).lstrip("="))
+        if later_level <= level:
+            return rest[: later.start()]
+    return rest
+
+
+def listed_tracks(wikitext: str) -> list[tuple[str, int | None]]:
+    tracks: list[tuple[str, int | None]] = []
+    pending: list[Any] | None = None
+    for raw in listing_body(wikitext).splitlines():
+        line = raw.strip()
+        if EDITION_BREAK_RE.search(line) and tracks and (line.startswith("!") or "colspan" in line.casefold() or line.startswith("|+")):
+            break
+        if line.startswith("|}"):
+            if pending:
+                tracks.append((pending[0], pending[1]))
+                pending = None
+            if tracks:
+                break
+            continue
+        if not line.startswith(("|", "!", "#")):
+            continue
+        if any(token in line.casefold() for token in ("scope=", "style=", "width:", "colspan=")) and "[[" not in line:
+            continue
+        bare_duration = bool(re.fullmatch(r"\|+\s*\d+:\d{2}(?:/\d+:\d{2})*\s*", line))
+        title_cell = bool(re.search(r'\|"[^"]', line) or re.match(r'#\s*"', line))
+        if not title_cell and not bare_duration:
+            continue
+        title = ""
+        linked = re.search(r"\[\[(?:[^\]|]+\|)?([^\]]+)\]\]", line)
+        quoted = re.search(r'"([^"]{1,140})"', line)
+        if linked:
+            title = search_name(linked.group(1))
+        elif quoted:
+            title = search_name(quoted.group(1))
+        seconds = clock_seconds(line)
+        if title and normalize_name(title) not in {"title", "no", "length", "col"} and re.search(r"[A-Za-z\uac00-\ud7af]", title):
+            if pending:
+                tracks.append((pending[0], pending[1]))
+            pending = [title, seconds]
+        elif pending and pending[1] is None and seconds is not None and not linked and not quoted:
+            pending[1] = seconds
+    if pending:
+        tracks.append((pending[0], pending[1]))
+    return tracks
+
+
+def physical_tracks(wikitext: str) -> list[tuple[str, int | None]]:
+    body = listing_body(wikitext)
+    start = None
+    lines = body.splitlines()
+    for index, line in enumerate(lines):
+        if EDITION_BREAK_RE.search(line) and "physical edition" in line.casefold() and ("colspan" in line.casefold() or line.startswith("!")):
+            start = index + 1
+            break
+    if start is None:
+        return []
+    return listed_tracks("== Tracklist ==\n" + "\n".join(lines[start:]))
+
+
+def release_page(wikitext: str, length: str, title: str) -> bool:
+    tracks = listed_tracks(wikitext)
+    forms = []
+    seen = set()
+    total = 0
+    counted = 0
+    page_core = title_core(re.sub(r"\s*\([^)]*\)", " ", title))[0]
+    for track_title, seconds in tracks:
+        core = title_core(re.sub(r"\s*\([^)]*\)", " ", track_title))[0]
+        if core != page_core:
+            return False
+        if core not in seen or track_title not in {item[0] for item in forms}:
+            seen.add(normalize_name(track_title))
+        forms.append((track_title, seconds))
+        if seconds is not None:
+            total += seconds
+            counted += 1
+    distinct = {normalize_name(track_title) for track_title, _ in forms}
+    page_length = clock_seconds(length) if length and "/" not in length else None
+    return len(distinct) >= 2 and counted == len(forms) and page_length is not None and abs(total - page_length) <= 2
+
+
 def script_of(char: str) -> str:
     code = ord(char)
     if 0xAC00 <= code <= 0xD7AF:
@@ -475,6 +629,13 @@ def load_wiki_entities() -> list[dict[str, Any]]:
             artists, various = credited_artists(wiki, template, fields, known) if kind != "artist" else ([], False)
             title = work_title(page, fields) if kind != "artist" else search_name(page.get("title") or "")
             released = fields.get("released") or fields.get("release_date") or ""
+            alts = [] if kind == "artist" else alternate_titles(fields, title)
+            alts = [item for item in alts if glue_key(item) not in known and normalize_name(item) not in {normalize_name(name) for name in artists}]
+            if kind == "song":
+                for extra in language_titles(page.get("wikitext") or "", title):
+                    if normalize_name(extra) not in {normalize_name(title), *(normalize_name(item) for item in alts)}:
+                        alts.append(extra)
+            catalog = "release-group" if kind == "song" and release_page(page.get("wikitext") or "", fields.get("length") or "", title) else None
             entities.append(
                 {
                     "wiki": wiki,
@@ -483,7 +644,8 @@ def load_wiki_entities() -> list[dict[str, Any]]:
                     "url": page.get("url") or page.get("canonicalurl"),
                     "entity_type": kind,
                     "search_name": title,
-                    "alt_titles": alternate_titles(fields, title) if kind == "album" else [],
+                    "alt_titles": alts[:4],
+                    "catalog": catalog,
                     "artist_hint": "various artists" if various else " | ".join(artists),
                     "artists": artists,
                     "various": various,
@@ -491,6 +653,9 @@ def load_wiki_entities() -> list[dict[str, Any]]:
                     "recording_kind": recording_label(page.get("title") or "", fields) if kind == "song" else None,
                     "album_title": search_name(fields.get("album") or fields.get("album 1") or ""),
                     "year": year_of(released),
+                    "length_s": clock_seconds(fields.get("length") or "") if kind == "song" else None,
+                    "born": birth_date(page.get("wikitext") or "") if kind == "artist" else None,
+                    "page_text": normalize_name(clean_text(page.get("wikitext") or ""))[:2500],
                     "person_names": person_names(page, fields) if kind == "artist" else [],
                     "association_text": association_text(fields) if kind == "artist" else "",
                     "extlinks": page.get("extlinks") or [],
@@ -754,6 +919,8 @@ def artist_queries(entity: dict[str, Any]) -> list[str]:
         else:
             for group in groups:
                 queries.append(f'artist:"{quoted}" AND comment:"{quote_query(group)}"')
+            if entity.get("born"):
+                queries.append(f'artist:"{quoted}" AND begin:{entity["born"]}')
             queries.append(f'artist:"{quoted}"')
     unique = []
     for query in queries:
@@ -910,7 +1077,24 @@ def titles_match(left: str, right: str) -> bool:
     right_forms, right_jp, right_remix = title_forms(right)
     if left_jp != right_jp or left_remix != right_remix:
         return False
-    return bool(left_forms & right_forms)
+    if left_forms & right_forms:
+        return True
+    return bool({form.replace(" ", "") for form in left_forms} & {form.replace(" ", "") for form in right_forms})
+
+
+def titles_cover(left: str, right: str) -> bool:
+    if titles_match(left, right):
+        return True
+    page_words = loose_title(left).split()
+    track_words = loose_title(right).split()
+    if len(page_words) < 4:
+        return False
+    index = 0
+    for word in track_words:
+        if index < len(page_words) and word == page_words[index]:
+            index += 1
+    extra = len(track_words) - len(page_words)
+    return index == len(page_words) and 0 <= extra <= 5
 
 
 def extra_query_titles(title: str) -> list[str]:
@@ -951,12 +1135,23 @@ def narrow_recordings(hits: list[dict[str, Any]], entity: dict[str, Any]) -> lis
     quiet = []
     for hit in hits:
         disambiguation = normalize_name(hit.get("disambiguation") or "")
-        if any(word in disambiguation for word in ("atmos", "dolby", "remaster", "extended", "radio edit")):
+        if any(word in disambiguation for word in ("atmos", "dolby", "remaster", "extended", "radio edit", "dj-mix", "dj mix", "megamix")):
             continue
         if not title_has_version and "version" in disambiguation:
             continue
         quiet.append(hit)
     pool = quiet or hits
+    if entity.get("recording_kind") != "video":
+        audio = [hit for hit in pool if not hit.get("video")]
+        if audio:
+            pool = audio
+        elif any(hit.get("video") for hit in pool):
+            return []
+    seconds = entity.get("length_s")
+    if seconds:
+        timed = [hit for hit in pool if hit.get("length") and abs(hit["length"] / 1000 - seconds) <= 3]
+        if timed:
+            pool = timed
     if len(pool) == 1:
         return pool
     year = entity.get("year")
@@ -964,6 +1159,34 @@ def narrow_recordings(hits: list[dict[str, Any]], entity: dict[str, Any]) -> lis
         exact = [hit for hit in pool if hit_year(hit) == year]
         if len(exact) == 1:
             return exact
+        if exact:
+            pool = exact
+    text = entity.get("page_text") or ""
+    known = {normalize_name(name) for name in entity.get("artists") or []}
+    if len(pool) > 1 and text:
+        mentioned = []
+        for hit in pool:
+            names, _ids = credit_ids(hit)
+            extras = [name for name in names if normalize_name(name) not in known]
+            if extras and all(normalize_name(name) in text for name in extras):
+                mentioned.append(hit)
+        if len(mentioned) == 1:
+            return mentioned
+        if mentioned:
+            pool = mentioned
+    if len(pool) > 1:
+        title = entity.get("query") or ""
+        own = []
+        for hit in pool:
+            for release in hit.get("releases") or []:
+                if not isinstance(release, dict) or not titles_match(title, release.get("title") or ""):
+                    continue
+                if "promo" in normalize_name(release.get("disambiguation") or ""):
+                    continue
+                own.append(hit)
+                break
+        if len(own) == 1:
+            return own
     return pool
 
 
@@ -1052,8 +1275,42 @@ def choose_hits(hits: list[dict[str, Any]], entity: dict[str, Any], mb_type: str
     return chosen
 
 
+def version_pair(hits: list[dict[str, Any]]) -> bool:
+    kinds = []
+    for hit in hits:
+        label = normalize_name(hit.get("disambiguation") or "")
+        if hit.get("video") or label not in {"clean", "explicit"}:
+            return False
+        kinds.append(label)
+    return sorted(kinds) == ["clean", "explicit"]
+
+
+def single_from_versions(client: MusicBrainzClient, hits: list[dict[str, Any]], entity: dict[str, Any]) -> dict[str, Any] | None:
+    if entity.get("entity_type") != "song" or not version_pair(hits):
+        return None
+    query = f'releasegroup:"{quote_query(entity.get("query") or "")}"'
+    if entity.get("artist_mbid"):
+        query += f" AND arid:{entity['artist_mbid']}"
+    elif entity.get("artist_query"):
+        query += f' AND artist:"{quote_query(entity["artist_query"])}"'
+    found = []
+    for hit in client.search("release-group", query, limit=5):
+        if (hit.get("primary-type") or "").casefold() != "single":
+            continue
+        if not titles_match(entity.get("query") or "", hit.get("title") or ""):
+            continue
+        if not artist_on_hit(hit, entity.get("artists") or [], entity.get("artist_mbid"), entity.get("various")):
+            continue
+        if not year_ok(entity.get("year"), hit_year(hit)):
+            continue
+        found.append(hit)
+    if len(found) != 1:
+        return None
+    return found[0]
+
+
 def match_work(client: MusicBrainzClient, entity: dict[str, Any]) -> dict[str, Any]:
-    mb_type = "release-group" if entity["entity_type"] == "album" else "recording"
+    mb_type = "release-group" if entity["entity_type"] == "album" or entity.get("catalog") == "release-group" else "recording"
     last_hits: list[dict[str, Any]] = []
     unconstrained = not entity.get("artists") and not entity.get("artist_mbid") and not entity.get("various")
     for search_title, compare_title in work_queries(entity):
@@ -1082,8 +1339,17 @@ def match_work(client: MusicBrainzClient, entity: dict[str, Any]) -> dict[str, A
         hits = client.search(mb_type, query, limit=8)
         last_hits = hits
         chosen = choose_hits(hits, probe, mb_type)
-        if unconstrained and len(chosen) != 1:
-            chosen = []
+        if unconstrained and len(hits) != 1:
+            seconds = entity.get("length_s")
+            length_ok = (
+                len(chosen) == 1
+                and seconds
+                and chosen[0].get("length")
+                and abs(chosen[0]["length"] / 1000 - seconds) <= 3
+                and not chosen[0].get("video")
+            )
+            if not length_ok:
+                chosen = []
         if len(chosen) == 1:
             hit = chosen[0]
             return {
@@ -1096,6 +1362,17 @@ def match_work(client: MusicBrainzClient, entity: dict[str, Any]) -> dict[str, A
                 "candidates": [candidate_row(item, mb_type) for item in hits],
             }
         if len(chosen) > 1:
+            group = single_from_versions(client, chosen, entity) if mb_type == "recording" else None
+            if group:
+                return {
+                    "status": "matched",
+                    "source": "search",
+                    "mb_type": "release-group",
+                    "mbid": group.get("id"),
+                    "mb_name": group.get("title"),
+                    "score": 100,
+                    "candidates": [candidate_row(item, mb_type) for item in hits],
+                }
             return {
                 "status": "ambiguous",
                 "source": "search",
@@ -1105,7 +1382,7 @@ def match_work(client: MusicBrainzClient, entity: dict[str, Any]) -> dict[str, A
                 "score": None,
                 "candidates": [candidate_row(item, mb_type) for item in hits],
             }
-    return {
+    result = {
         "status": "unmatched",
         "source": "search",
         "mb_type": mb_type,
@@ -1114,6 +1391,19 @@ def match_work(client: MusicBrainzClient, entity: dict[str, Any]) -> dict[str, A
         "score": None,
         "candidates": [candidate_row(item, mb_type) for item in last_hits],
     }
+    primary = entity.get("artist_mbid")
+    extras = [mbid for mbid in (entity.get("artist_mbids") or []) if mbid and mbid != primary]
+    if result["status"] != "unmatched" or not extras:
+        return result
+    for mbid in extras:
+        retry = dict(entity)
+        retry["artist_mbid"] = mbid
+        retry["artist_query"] = None
+        retry["artist_mbids"] = []
+        found = match_work(client, retry)
+        if found.get("status") != "unmatched":
+            return found
+    return result
 
 
 def match_link(client: MusicBrainzClient, entity: dict[str, Any], linked: tuple[str, str]) -> dict[str, Any]:
@@ -1256,17 +1546,18 @@ def attach_artist_ids(entities: list[dict[str, Any]], index: dict[str, str]) -> 
     for entity in entities:
         if entity["entity_type"] == "artist" or entity.get("various"):
             continue
-        mbid = None
+        mbids = []
         query_name = None
         for name in entity.get("artists") or []:
             found = index.get(normalize_name(name))
-            if found:
-                mbid = found
-                query_name = name
-                break
+            if found and found not in mbids:
+                mbids.append(found)
+                if query_name is None:
+                    query_name = name
         if query_name is None and entity.get("artists"):
             query_name = entity["artists"][0]
-        entity["artist_mbid"] = mbid
+        entity["artist_mbids"] = mbids
+        entity["artist_mbid"] = mbids[0] if mbids else None
         entity["artist_query"] = query_name
 
 
@@ -1300,7 +1591,15 @@ def compact_release_group(data: dict[str, Any]) -> dict[str, Any]:
         "disambiguation": data.get("disambiguation"),
         "artist-credit": data.get("artist-credit") or [],
         "releases": [
-            {"id": item.get("id"), "title": item.get("title"), "status": item.get("status"), "date": item.get("date"), "country": item.get("country")}
+            {
+                "id": item.get("id"),
+                "title": item.get("title"),
+                "status": item.get("status"),
+                "date": item.get("date"),
+                "country": item.get("country"),
+                "disambiguation": item.get("disambiguation"),
+                "packaging": item.get("packaging"),
+            }
             for item in (data.get("releases") or [])
         ],
         "tags": [{"name": tag.get("name"), "count": tag.get("count")} for tag in (data.get("tags") or [])],
@@ -1321,7 +1620,7 @@ def compact_release(data: dict[str, Any]) -> dict[str, Any]:
                     "position": track.get("position"),
                     "number": track.get("number"),
                     "title": track.get("title") or recording.get("title"),
-                    "length": track.get("length"),
+                    "length": track.get("length") or recording.get("length"),
                     "recording": {
                         "id": recording.get("id"),
                         "title": recording.get("title"),
@@ -1361,16 +1660,216 @@ def compact_release(data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def ordered_releases(releases: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    official = [item for item in releases if (item.get("status") or "").casefold() == "official"]
-    pool = official or list(releases)
-    return sorted(pool, key=lambda item: ((item.get("date") or "9999"), item.get("title") or "", item.get("id") or ""))
-
-
 def track_count(release: dict[str, Any] | None) -> int:
     if not release:
         return 0
     return sum(len(medium.get("tracks") or []) for medium in release.get("media") or [])
+
+
+RELEASE_INC = "artists+recordings+media+release-groups+url-rels"
+GROUP_INC = "artists+releases+tags+url-rels"
+
+
+def edition_penalty(item: dict[str, Any], kind: str | None, ranking: bool = False) -> int:
+    text = f"{item.get('title') or ''} {item.get('disambiguation') or ''}"
+    if kind == "video":
+        text = re.sub(r"\b(?:music video|dvd(?:-video)?)\b", " ", text, flags=re.I)
+    penalty = 1 if SPECIAL_EDITION_RE.search(text) else 0
+    if ranking and re.search(r"\bversion\b", item.get("disambiguation") or "", re.I):
+        penalty += 1
+    return penalty
+
+
+def release_fit(release: dict[str, Any], tracks: list[tuple[str, int | None]], kind: str | None) -> tuple[float, float, int, int, int]:
+    penalty = edition_penalty(release, kind)
+    bootleg = 1 if (release.get("status") or "").casefold() == "bootleg" else 0
+    if not tracks:
+        present = 1.0 if track_count(release) else 0.0
+        return (present, 1.0, penalty, bootleg, 0)
+    pool = []
+    for track in recording_tracks(release):
+        pool.append({"title": track["title"], "disambiguation": track["disambiguation"], "length": track.get("length"), "used": False})
+    matched = 0
+    timed = 0
+    agreed = 0
+    for title, seconds in tracks:
+        hits = [index for index, track in enumerate(pool) if not track["used"] and titles_cover(title, comparable_name(track, "recording"))]
+        if not hits:
+            continue
+        matched += 1
+        chosen = hits[0]
+        if seconds is not None:
+            measured = [index for index in hits if pool[index].get("length")]
+            if measured:
+                timed += 1
+                chosen = min(measured, key=lambda index: abs(pool[index]["length"] / 1000 - seconds))
+                if abs(pool[chosen]["length"] / 1000 - seconds) <= 3:
+                    agreed += 1
+        pool[chosen]["used"] = True
+    recall = matched / len(tracks)
+    duration = (agreed / timed) if timed else 1.0
+    return (recall, duration, penalty, bootleg, timed)
+
+
+def fit_sort(fit: tuple[float, float, int, int, int]) -> tuple:
+    recall, duration, penalty, bootleg, _timed = fit
+    return (recall, duration, -penalty, -bootleg)
+
+
+def release_acceptable(fit: tuple[float, float, int, int, int]) -> bool:
+    recall, duration, _penalty, bootleg, _timed = fit
+    if recall < 0.75:
+        return False
+    if bootleg and (recall < 0.9 or duration < 0.75):
+        return False
+    return True
+
+
+def selection_stale(release: dict[str, Any], tracks: list[tuple[str, int | None]], kind: str | None) -> bool:
+    fit = release_fit(release, tracks, kind)
+    recall, duration, penalty, bootleg, timed = fit
+    if bootleg and release_acceptable(fit):
+        bootleg = 0
+    if penalty or bootleg:
+        return True
+    return bool(timed >= 8 and recall >= 0.75 and duration < 0.9)
+
+
+def wiki_text_index() -> dict[tuple[str, int], str]:
+    index = {}
+    for wiki in WIKIS:
+        for page in load_jsonl(RAW_DIR / wiki / "pages.jsonl"):
+            index[(wiki, page.get("pageid"))] = page.get("wikitext") or ""
+    return index
+
+
+def cached_release(client: MusicBrainzClient, cache: dict[str, dict[str, Any]], mbid: str) -> dict[str, Any]:
+    found = cache.get(mbid)
+    if found and found.get("fetched") and track_count(found):
+        return found
+    release = compact_release(client.lookup("release", mbid, inc=RELEASE_INC))
+    release["fetched"] = True
+    cache[mbid] = release
+    return release
+
+
+def ranked_stubs(releases: list[dict[str, Any]], kind: str | None) -> list[dict[str, Any]]:
+    stubs = [item for item in releases if item.get("id") and (item.get("status") or "").casefold() != "pseudo-release"]
+
+    def key(item: dict[str, Any]) -> tuple:
+        status = (item.get("status") or "").casefold()
+        return (0 if status == "official" else 1, edition_penalty(item, kind, ranking=True), item.get("date") or "9999", item.get("id") or "")
+
+    return sorted(stubs, key=key)
+
+
+def pick_release(
+    client: MusicBrainzClient,
+    group: dict[str, Any],
+    tracks: list[tuple[str, int | None]],
+    kind: str | None,
+    cache: dict[str, dict[str, Any]],
+) -> tuple[dict[str, Any] | None, tuple[float, float, int, int, int] | None]:
+    best = None
+    best_fit = None
+    looked = 0
+    for stub in ranked_stubs(group.get("releases") or [], kind):
+        if looked >= 6 and best is not None:
+            break
+        release = cached_release(client, cache, stub["id"])
+        looked += 1
+        fit = release_fit(release, tracks, kind)
+        if best is None or fit_sort(fit) > fit_sort(best_fit):
+            best, best_fit = release, fit
+        recall, duration, penalty, bootleg, _timed = fit
+        if recall >= 0.99 and duration >= 0.9 and penalty == 0 and bootleg == 0:
+            break
+    return best, best_fit
+
+
+def album_queries(entity: dict[str, Any]) -> list[str]:
+    query = entity.get("search_name") or ""
+    titles = []
+    for artist in entity.get("artists") or []:
+        if query.casefold().startswith(artist.casefold()):
+            rest = query[len(artist) :].strip(" :-")
+            if rest:
+                titles.append(rest)
+    shortened = re.sub(r"\s+live\s+(?:in|from|at)\b.*$", "", query, flags=re.I).strip()
+    if shortened and normalize_name(shortened) != normalize_name(query):
+        titles.append(shortened)
+    unique = []
+    for title in titles:
+        if title not in unique:
+            unique.append(title)
+    return unique
+
+
+def seek_album(
+    client: MusicBrainzClient,
+    entity: dict[str, Any],
+    tracks: list[tuple[str, int | None]],
+    cache: dict[str, dict[str, Any]],
+) -> tuple[dict[str, Any], dict[str, Any]] | None:
+    best = None
+    for title in album_queries(entity):
+        query = f'releasegroup:"{quote_query(title)}"'
+        if entity.get("artist_mbid"):
+            query += f" AND arid:{entity['artist_mbid']}"
+        elif entity.get("artist_query"):
+            query += f' AND artist:"{quote_query(entity["artist_query"])}"'
+        if entity.get("release_kind") == "video":
+            query += " AND live"
+        for hit in client.search("release-group", query, limit=5):
+            if not artist_on_hit(hit, entity.get("artists") or [], entity.get("artist_mbid"), entity.get("various")):
+                continue
+            if not year_ok(entity.get("year"), hit_year(hit)):
+                continue
+            group = compact_release_group(client.lookup("release-group", hit["id"], inc=GROUP_INC))
+            group["fetched"] = True
+            release, fit = pick_release(client, group, tracks, entity.get("release_kind"), cache)
+            if not release or not fit or not release_acceptable(fit):
+                continue
+            if best is None or fit_sort(fit) > fit_sort(best[2]):
+                best = (group, release, fit)
+    if not best:
+        return None
+    return best[0], best[1]
+
+
+def keep_related(
+    client: MusicBrainzClient,
+    group: dict[str, Any],
+    wikitext: str,
+    releases: dict[str, dict[str, Any]],
+    cache: dict[str, dict[str, Any]],
+    kind: str | None,
+) -> None:
+    selected_id = group.get("selected_release_id") or ""
+    selected = releases.get(selected_id)
+    label = normalize_name((selected or {}).get("disambiguation") or "")
+    other = "clean" if "explicit" in label else "explicit" if label == "clean" else ""
+    stubs = [stub for stub in group.get("releases") or [] if stub.get("id") and (stub.get("status") or "").casefold() == "official"]
+    if other and (group.get("primary-type") or "").casefold() == "single":
+        for stub in stubs:
+            if stub["id"] != selected_id and normalize_name(stub.get("disambiguation") or "") == other:
+                release = cached_release(client, cache, stub["id"])
+                releases[release["id"]] = release
+                break
+    tracks = physical_tracks(wikitext)
+    if not tracks:
+        return
+    ids = {stub.get("id") for stub in stubs}
+    for release in list(releases.values()) + list(cache.values()):
+        if release.get("id") in ids and release_fit(release, tracks, kind)[0] >= 0.9:
+            releases[release["id"]] = release
+            return
+    later = sorted((stub for stub in stubs if stub["id"] != selected_id), key=lambda item: item.get("date") or "", reverse=True)
+    for stub in later[:4]:
+        release = cached_release(client, cache, stub["id"])
+        if release_fit(release, tracks, kind)[0] >= 0.9:
+            releases[release["id"]] = release
+            return
 
 
 def release_complete(group: dict[str, Any] | None, releases: dict[str, dict[str, Any]]) -> bool:
@@ -1418,60 +1917,110 @@ def fetch_album_tracklists(
     matches: list[dict[str, Any]],
     release_groups_path: Path,
     releases_path: Path,
+    entities: list[dict[str, Any]] | None = None,
 ) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
     cached_groups = {row["id"]: row for row in load_jsonl(release_groups_path) if row.get("id")}
     cached_releases = {row["id"]: row for row in load_jsonl(releases_path) if row.get("id")}
-    album_ids = sorted(
-        {
-            row["mbid"]
-            for row in matches
-            if row.get("status") == "matched" and row.get("entity_type") == "album" and row.get("mbid")
-        }
-    )
-    groups = {}
-    releases = {}
+    by_page = {(entity["wiki"], entity["pageid"]): entity for entity in entities or []}
+    texts = wiki_text_index()
+    groups: dict[str, dict[str, Any]] = {}
+    releases: dict[str, dict[str, Any]] = {}
     pending = []
-    for mbid in album_ids:
-        group = cached_groups.get(mbid)
-        if release_complete(group, cached_releases):
-            groups[mbid] = group
-            releases[group["selected_release_id"]] = cached_releases[group["selected_release_id"]]
+    for row in matches:
+        entity = by_page.get((row.get("wiki"), row.get("pageid"))) or {}
+        if row.get("entity_type") == "album" and entity.get("release_kind") == "video" and row.get("status") != "matched":
+            pending.append(row)
+            continue
+        linked = row.get("status") == "matched" and row.get("mbid") and (row.get("entity_type") == "album" or row.get("mb_type") == "release-group")
+        if not linked:
+            continue
+        tracks = listed_tracks(texts.get((row.get("wiki"), row.get("pageid"))) or "")
+        group = cached_groups.get(row["mbid"])
+        selected = cached_releases.get((group or {}).get("selected_release_id") or "")
+        kind = entity.get("release_kind") or row.get("release_kind")
+        bootleg = (selected or {}).get("status", "").casefold() == "bootleg"
+        if entity.get("entity_type") == "album" and entity.get("release_kind") == "video" and (row.get("status") != "matched" or bootleg):
+            pending.append(row)
+            continue
+        if release_complete(group, cached_releases) and not selection_stale(selected, tracks, kind):
+            groups[row["mbid"]] = group
+            releases[group["selected_release_id"]] = selected
+            keep_related(client, group, texts.get((row.get("wiki"), row.get("pageid"))) or "", releases, cached_releases, kind)
         else:
-            pending.append(mbid)
-    print(f"[musicbrainz] release-groups {len(album_ids)} pending {len(pending)}", flush=True)
-    for index, mbid in enumerate(pending, start=1):
+            pending.append(row)
+    print(f"[musicbrainz] release-groups pending {len(pending)}", flush=True)
+    for index, row in enumerate(pending, start=1):
         try:
-            group = compact_release_group(client.lookup("release-group", mbid, inc="artists+releases+tags+url-rels"))
-            group["fetched"] = True
-            chosen_id = None
-            for candidate in ordered_releases(group.get("releases") or [])[:3]:
-                if not candidate.get("id"):
-                    continue
-                cached = cached_releases.get(candidate["id"])
-                if cached and cached.get("fetched") and track_count(cached):
-                    release = cached
-                else:
-                    release = compact_release(
-                        client.lookup("release", candidate["id"], inc="artists+recordings+media+release-groups+url-rels")
+            entity = by_page.get((row.get("wiki"), row.get("pageid"))) or {}
+            tracks = listed_tracks(texts.get((row.get("wiki"), row.get("pageid"))) or "")
+            kind = entity.get("release_kind") or row.get("release_kind")
+            group = None
+            selected_id = ""
+            if row.get("status") == "matched" and row.get("mbid"):
+                cached = cached_groups.get(row["mbid"])
+                selected_id = (cached or {}).get("selected_release_id") or row.get("release_mbid") or ""
+                group = cached
+                if not group or not group.get("fetched") or "disambiguation" not in ((group.get("releases") or [{}])[0] or {}):
+                    group = compact_release_group(client.lookup("release-group", row["mbid"], inc=GROUP_INC))
+                    group["fetched"] = True
+                    if selected_id:
+                        group["selected_release_id"] = selected_id
+            selected = cached_releases.get(selected_id) if selected_id else None
+            bootleg = (selected or {}).get("status", "").casefold() == "bootleg"
+            kept_bootleg = bootleg and selected and release_acceptable(release_fit(selected, tracks, kind))
+            if entity.get("release_kind") == "video" and (not group or bootleg) and not kept_bootleg:
+                found = seek_album(client, entity, tracks, cached_releases)
+                if found:
+                    group, chosen = found
+                    row.update(
+                        {
+                            "status": "matched",
+                            "source": "tracklist",
+                            "mb_type": "release-group",
+                            "mbid": group.get("id"),
+                            "mb_name": group.get("title"),
+                            "score": 100,
+                        }
                     )
-                    release["fetched"] = True
-                releases[release["id"]] = release
-                if track_count(release):
-                    chosen_id = release["id"]
-                    break
-            if chosen_id:
-                group["selected_release_id"] = chosen_id
-            groups[mbid] = group
+                    group["selected_release_id"] = chosen["id"]
+                    groups[group["id"]] = group
+                    releases[chosen["id"]] = chosen
+                    continue
+            if not group:
+                continue
+            chosen, _fit = pick_release(client, group, tracks, kind, cached_releases)
+            if chosen:
+                group["selected_release_id"] = chosen["id"]
+                releases[chosen["id"]] = chosen
+            groups[group["id"]] = group
+            keep_related(client, group, texts.get((row.get("wiki"), row.get("pageid"))) or "", releases, cached_releases, kind)
         except Exception:
-            print(f"[musicbrainz] fail release-group {mbid}", flush=True)
+            print(f"[musicbrainz] fail release-group {row.get('title')}", flush=True)
+            if row.get("mbid") in cached_groups:
+                group = cached_groups[row["mbid"]]
+                groups[row["mbid"]] = group
+                selected = cached_releases.get(group.get("selected_release_id") or "")
+                if selected:
+                    releases[selected["id"]] = selected
         if index % 10 == 0 or index == len(pending):
             atomic_jsonl(release_groups_path, list(groups.values()))
             atomic_jsonl(releases_path, list(releases.values()))
             print(f"[musicbrainz] albums {index}/{len(pending)}", flush=True)
+    referenced = {
+        row.get("mbid")
+        for row in matches
+        if row.get("status") == "matched" and row.get("entity_type") == "song" and row.get("mbid")
+    }
+    for release in cached_releases.values():
+        if release.get("id") in releases:
+            continue
+        ids = {track["id"] for track in recording_tracks(release)}
+        if ids & referenced:
+            releases[release["id"]] = release
     atomic_jsonl(release_groups_path, list(groups.values()))
     atomic_jsonl(releases_path, list(releases.values()))
     for row in matches:
-        if row.get("entity_type") == "album" and row.get("mbid") in groups:
+        if row.get("mbid") in groups and (row.get("entity_type") == "album" or row.get("mb_type") == "release-group"):
             row["release_mbid"] = groups[row["mbid"]].get("selected_release_id")
     return groups, releases
 
@@ -1485,6 +2034,11 @@ def album_track_aliases(wikitext: str) -> dict[str, set[str]]:
         if not song or not extra or VERSION_NOTE_RE.search(extra):
             continue
         aliases.setdefault(normalize_name(song), set()).add(extra)
+    for match in re.finditer(r"\[\[([^\]|#]+)\|([^\]]+)\]\]", wikitext or ""):
+        song = search_name(match.group(1))
+        display = search_name(match.group(2))
+        if song and display and normalize_name(song) != normalize_name(display):
+            aliases.setdefault(normalize_name(song), set()).add(display)
     return aliases
 
 
@@ -1508,7 +2062,15 @@ def recording_tracks(release: dict[str, Any] | None) -> list[dict[str, str]]:
             recording = track.get("recording") or {}
             title = track.get("title") or recording.get("title") or ""
             if title and recording.get("id"):
-                tracks.append({"title": title, "disambiguation": recording.get("disambiguation") or "", "id": recording["id"]})
+                tracks.append(
+                    {
+                        "title": title,
+                        "disambiguation": recording.get("disambiguation") or "",
+                        "id": recording["id"],
+                        "length": track.get("length") or recording.get("length"),
+                        "recording_title": recording.get("title") or "",
+                    }
+                )
     return tracks
 
 
@@ -1531,7 +2093,10 @@ def resolve_songs_from_tracklists(
     aliases = album_alias_index()
     resolved = 0
     for row in matches:
-        if row.get("entity_type") != "song" or row.get("status") not in {"ambiguous", "unmatched"}:
+        if row.get("entity_type") != "song":
+            continue
+        correcting = row.get("status") == "matched" and row.get("source") == "tracklist"
+        if row.get("status") not in {"ambiguous", "unmatched"} and not correcting:
             continue
         entity = by_page.get((row.get("wiki"), row.get("pageid")))
         if not entity:
@@ -1543,6 +2108,7 @@ def resolve_songs_from_tracklists(
         solo_marker = re.compile(r"\(solo\)|solo version|only audio", re.I)
         found = []
         seen = set()
+        on_release = False
         for part in re.split(r"\s*,\s*", entity.get("album_title") or ""):
             album_name = search_name(part)
             if not album_name:
@@ -1551,19 +2117,29 @@ def resolve_songs_from_tracklists(
             extra |= aliases.get((row["wiki"], normalize_name(album_name)), {}).get(normalize_name(row.get("query") or ""), set())
             compare = [*labels, *sorted(extra)]
             for track in recording_tracks(albums.get((row["wiki"], normalize_name(album_name)))):
+                if track["id"] == row.get("mbid"):
+                    on_release = True
                 blob = f"{track['title']} {track['disambiguation']}"
                 track_japanese = title_core(blob)[1] or "japanese version" in blob.casefold()
                 track_solo = bool(solo_marker.search(blob))
                 track_remix = "remix" in loose_title(blob)
                 if track_japanese != song_japanese or track_solo != song_solo or track_remix != song_remix:
                     continue
-                if track["id"] in seen or not any(titles_match(label, comparable_name(track, "recording")) for label in compare):
+                names = [comparable_name(track, "recording")]
+                recording_title = track.get("recording_title") or ""
+                if recording_title and normalize_name(recording_title) not in normalize_name(track["title"]):
+                    names.append(f"{track['title']} {recording_title}")
+                if track["id"] in seen or not any(titles_cover(label, name) for label in compare for name in names):
                     continue
                 seen.add(track["id"])
                 found.append(track)
+        if correcting and on_release:
+            continue
         if len(found) != 1:
             continue
         track = found[0]
+        if track["id"] == row.get("mbid"):
+            continue
         row.update({"status": "matched", "source": "tracklist", "mb_type": "recording", "mbid": track["id"], "mb_name": track["title"], "score": 100})
         resolved += 1
     return resolved
@@ -1590,7 +2166,7 @@ def run(delay_s: float = 1.1) -> None:
     work_matches = match_entities(client, works, matches_path)
     matches = artist_matches + work_matches
     atomic_jsonl(matches_path, matches)
-    release_groups, releases = fetch_album_tracklists(client, matches, release_groups_path, releases_path)
+    release_groups, releases = fetch_album_tracklists(client, matches, release_groups_path, releases_path, entities)
     resolved = resolve_songs_from_tracklists(matches, entities, release_groups, releases)
     print(f"[musicbrainz] tracklist matches {resolved}", flush=True)
     atomic_jsonl(matches_path, matches)
