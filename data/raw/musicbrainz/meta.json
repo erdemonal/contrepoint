@@ -1,27 +1,22 @@
 {
-  "extracted_at": "2026-12-16T14:14:40.415393+00:00",
+  "extracted_at": "2026-12-17T09:35:35.450768+00:00",
   "user_agent": "Contrepoint/1.0 (+https://github.com/erdemonal/contrepoint)",
   "api": "https://musicbrainz.org/ws/2",
-  "delay_s": 2.0,
-  "api_requests": 0,
-  "wiki_entities": 486,
-  "matches": 486,
+  "delay_s": 1.1,
+  "api_requests": 4,
+  "wiki_entities": 423,
+  "matches": 423,
   "status_counts": {
-    "unmatched": 247,
-    "ambiguous": 137,
-    "matched": 102
+    "matched": 387,
+    "unmatched": 23,
+    "ambiguous": 13
   },
   "entity_type_counts": {
-    "song": 366,
-    "artist": 51,
-    "album": 69
+    "artist": 38,
+    "song": 333,
+    "album": 52
   },
-  "artists": 26,
-  "release_groups": 66,
-  "releases": 66,
-  "primary_artists": {
-    "shaniapedia": "Shania Twain",
-    "blackpink": "BLACKPINK",
-    "aya_nakamura": "Aya Nakamura"
-  }
+  "artists": 35,
+  "release_groups": 50,
+  "releases": 50
 }
