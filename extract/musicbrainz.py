@@ -20,14 +20,10 @@ RAW_DIR = ROOT / "data" / "raw"
 OUT_DIR = RAW_DIR / "musicbrainz"
 API = "https://musicbrainz.org/ws/2"
 MATCH_VERSION = 2
-# Recordings confirmed against the wiki length and the named single or album.
-# A plain search returns the international mix first; these are the US originals.
 VERIFIED_RECORDINGS = {
     ("shaniapedia", "You've Got A Way"): "1fb0d579-4b15-4c2e-adb2-e72bc35c10a8",
     ("shaniapedia", "Honey, I'm Home"): "9a53fd01-3e4e-4ef5-9211-d480ce9402ec",
 }
-# Official editions stored beside the selected release. They supply tracks the
-# selected edition does not carry. The selected release id is left unchanged.
 VERIFIED_EDITIONS = {
     "bcee64ed-0c2a-4139-bf89-8d8a63fb6a35": ["4c0ae35a-ce5f-418b-8f04-3ed4fc8dcc85"],
     "9b64e8f7-2599-42ac-80a9-3d9abf07ae7f": ["9d9f17ae-9b41-4b33-b39f-0e25752b0858"],
