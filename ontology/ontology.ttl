@@ -1,0 +1,602 @@
+@prefix cp: <https://w3id.org/contrepoint/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix schema: <https://schema.org/> .
+
+<https://w3id.org/contrepoint/ontology>
+    a owl:Ontology ;
+    rdfs:label "Contrepoint Ontology"@en ;
+    rdfs:label "Ontologie Contrepoint"@fr ;
+    rdfs:comment "An ontology for musical artists, works and related entities."@en ;
+    rdfs:comment "Une ontologie pour les artistes, les œuvres musicales et les entités associées."@fr ;
+    dcterms:creator "Erdem Önal" ;
+    dcterms:contributor "Fayadd21" .
+
+cp:Animal
+    a owl:Class ;
+    rdfs:label "animal"@en ;
+    rdfs:label "animal"@fr ;
+    rdfs:comment "A living animal."@en ;
+    rdfs:comment "Un animal vivant."@fr ;
+    skos:example "Dalgom" ;
+    rdfs:subClassOf schema:Thing ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:FictionalCharacter
+    a owl:Class ;
+    rdfs:label "fictional character"@en ;
+    rdfs:label "personnage fictif"@fr ;
+    rdfs:comment "A character in a creative work."@en ;
+    rdfs:comment "Un personnage dans une œuvre."@fr ;
+    skos:example "Yeong Ro" ;
+    rdfs:subClassOf schema:Thing ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:FanPairing
+    a owl:Class ;
+    rdfs:label "fan pairing"@en ;
+    rdfs:label "appariement de fans"@fr ;
+    rdfs:comment "A pairing of people named by fans."@en ;
+    rdfs:comment "Un appariement de personnes nommé par des fans."@fr ;
+    skos:example "Chaelisa" ;
+    rdfs:subClassOf schema:Intangible ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:LyricsText
+    a owl:Class ;
+    rdfs:label "lyrics text"@en ;
+    rdfs:label "texte des paroles"@fr ;
+    rdfs:comment "A wording of lyrics. The words themselves are schema:text."@en ;
+    rdfs:comment "Une formulation des paroles. Les mots eux-mêmes sont schema:text."@fr ;
+    skos:example "Whistle, English wording"@en ;
+    skos:example "Whistle, formulation anglaise"@fr ;
+    rdfs:subClassOf schema:CreativeWork ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:relatedEntity
+    a owl:ObjectProperty , owl:SymmetricProperty ;
+    rdfs:label "related entity"@en ;
+    rdfs:label "entité liée"@fr ;
+    rdfs:comment "Entities described by interlinked wiki pages."@en ;
+    rdfs:comment "Entités décrites par des pages de wiki liées entre elles."@fr ;
+    rdfs:domain schema:Thing ;
+    rdfs:range schema:Thing ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:languageCounterpart
+    a owl:ObjectProperty , owl:SymmetricProperty ;
+    rdfs:label "language counterpart"@en ;
+    rdfs:label "correspondance linguistique"@fr ;
+    rdfs:comment "Entities described by corresponding pages in different languages."@en ;
+    rdfs:comment "Entités décrites par des pages correspondantes dans d'autres langues."@fr ;
+    rdfs:domain schema:Thing ;
+    rdfs:range schema:Thing ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:birthName
+    a owl:DatatypeProperty ;
+    rdfs:label "birth name"@en ;
+    rdfs:label "nom de naissance"@fr ;
+    rdfs:comment "Name of a person at birth."@en ;
+    rdfs:comment "Nom d'une personne à la naissance."@fr ;
+    skos:example "Pranpriya Manobal" ;
+    rdfs:domain schema:Person ;
+    rdfs:range rdf:langString ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:personalLegalName
+    a owl:DatatypeProperty ;
+    rdfs:label "personal legal name"@en ;
+    rdfs:label "nom légal d'une personne"@fr ;
+    rdfs:comment "Legal name of a person."@en ;
+    rdfs:comment "Nom légal d'une personne."@fr ;
+    skos:example "Lalisa Manobal" ;
+    rdfs:domain schema:Person ;
+    rdfs:range rdf:langString ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:associatedWith
+    a owl:ObjectProperty ;
+    rdfs:label "associated with"@en ;
+    rdfs:label "associé à"@fr ;
+    rdfs:comment "An association stated by the source."@en ;
+    rdfs:comment "Une association indiquée par la source."@fr ;
+    skos:example "Dua Lipa, associated with Jennie"@en ;
+    rdfs:domain schema:Thing ;
+    rdfs:range schema:Thing ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:formerMemberOf
+    a owl:ObjectProperty ;
+    rdfs:label "former member of"@en ;
+    rdfs:label "ancien membre de"@fr ;
+    rdfs:comment "A past membership. The source gives no end date."@en ;
+    rdfs:comment "Une appartenance passée. La source ne donne pas de date de fin."@fr ;
+    skos:example "Billy Ray Cyrus, formerly of Brother Clyde"@en ;
+    rdfs:domain schema:Person ;
+    rdfs:range schema:Organization ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:agency
+    a owl:ObjectProperty ;
+    rdfs:label "agency"@en ;
+    rdfs:label "agence"@fr ;
+    rdfs:comment "Agency named for a person."@en ;
+    rdfs:comment "Agence indiquée pour une personne."@fr ;
+    skos:example "Jennie, YG Entertainment"@en ;
+    rdfs:domain schema:Person ;
+    rdfs:range schema:Organization ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:artistLabel
+    a owl:ObjectProperty ;
+    rdfs:label "artist label"@en ;
+    rdfs:label "label de l'artiste"@fr ;
+    rdfs:comment "Record label named for an artist."@en ;
+    rdfs:comment "Label discographique indiqué pour un artiste."@fr ;
+    skos:example "Rec. 118, named for Aya Nakamura"@en ;
+    rdfs:domain schema:Thing ;
+    rdfs:range schema:Organization ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:signature
+    a owl:DatatypeProperty ;
+    rdfs:label "signature"@en ;
+    rdfs:label "signature"@fr ;
+    rdfs:comment "Image of a person's signature."@en ;
+    rdfs:comment "Image de la signature d'une personne."@fr ;
+    skos:example "Jennie" ;
+    rdfs:domain schema:Person ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:partner
+    a owl:ObjectProperty ;
+    rdfs:label "partner"@en ;
+    rdfs:label "partenaire"@fr ;
+    rdfs:comment "A partner named for a person."@en ;
+    rdfs:comment "Un partenaire indiqué pour une personne."@fr ;
+    rdfs:domain schema:Person ;
+    rdfs:range schema:Person ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:yearsActive
+    a owl:DatatypeProperty ;
+    rdfs:label "years active"@en ;
+    rdfs:label "années d'activité"@fr ;
+    rdfs:comment "Activity span as written by the source, including an open end."@en ;
+    rdfs:comment "Période d'activité telle qu'écrite par la source, y compris une fin ouverte."@fr ;
+    skos:example "Dua Lipa, 2013-present" ;
+    rdfs:domain schema:Thing ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:hairColor
+    a owl:DatatypeProperty ;
+    rdfs:label "hair color"@en ;
+    rdfs:label "couleur des cheveux"@fr ;
+    rdfs:comment "Hair color of a person, as written by the source."@en ;
+    rdfs:comment "Couleur des cheveux d'une personne, telle qu'écrite par la source."@fr ;
+    skos:example "Shania Twain, Brown" ;
+    rdfs:domain schema:Person ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:eyeColor
+    a owl:DatatypeProperty ;
+    rdfs:label "eye color"@en ;
+    rdfs:label "couleur des yeux"@fr ;
+    rdfs:comment "Eye color as written by the source."@en ;
+    rdfs:comment "Couleur des yeux telle qu'écrite par la source."@fr ;
+    skos:example "Shania Twain, Hazel" ;
+    rdfs:domain schema:Thing ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:bloodType
+    a owl:DatatypeProperty ;
+    rdfs:label "blood type"@en ;
+    rdfs:label "groupe sanguin"@fr ;
+    rdfs:comment "Blood type as written by the source."@en ;
+    rdfs:comment "Groupe sanguin tel qu'écrit par la source."@fr ;
+    skos:example "Jisoo, A" ;
+    rdfs:domain schema:Person ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:zodiacSign
+    a owl:DatatypeProperty ;
+    rdfs:label "zodiac sign"@en ;
+    rdfs:label "signe du zodiaque"@fr ;
+    rdfs:comment "Zodiac sign as written by the source."@en ;
+    rdfs:comment "Signe du zodiaque tel qu'écrit par la source."@fr ;
+    skos:example "Jennie, Capricorn" ;
+    rdfs:domain schema:Person ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:instrumentText
+    a owl:DatatypeProperty ;
+    rdfs:label "instrument credit"@en ;
+    rdfs:label "mention d'instrument"@fr ;
+    rdfs:comment "Instrument credit as a single source string."@en ;
+    rdfs:comment "Mention d'instrument sous la forme d'une chaîne de la source."@fr ;
+    skos:example "Alicia Keys, Vocals ⋅ Piano" ;
+    rdfs:domain schema:Thing ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:childCount
+    a owl:DatatypeProperty ;
+    rdfs:label "number of children"@en ;
+    rdfs:label "nombre d'enfants"@fr ;
+    rdfs:comment "A count of children. The children are not named."@en ;
+    rdfs:comment "Un nombre d'enfants. Les enfants ne sont pas nommés."@fr ;
+    skos:example "Shania Twain, 1" ;
+    rdfs:domain schema:Person ;
+    rdfs:range xsd:nonNegativeInteger ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:fandomName
+    a owl:DatatypeProperty ;
+    rdfs:label "fandom name"@en ;
+    rdfs:label "nom du fandom"@fr ;
+    rdfs:comment "Name used by the fans of a group."@en ;
+    rdfs:comment "Nom utilisé par les fans d'un groupe."@fr ;
+    skos:example "BLACKPINK, BLINK" ;
+    rdfs:domain schema:MusicGroup ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:animalBirthDate
+    a owl:DatatypeProperty ;
+    rdfs:label "animal birth date"@en ;
+    rdfs:label "date de naissance d'un animal"@fr ;
+    rdfs:comment "Birth date of an animal, kept at the precision given by the source."@en ;
+    rdfs:comment "Date de naissance d'un animal, conservée à la précision donnée par la source."@fr ;
+    skos:example "Dalgom, 2015-05-15" ;
+    rdfs:domain cp:Animal ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:animalColor
+    a owl:DatatypeProperty ;
+    rdfs:label "animal color"@en ;
+    rdfs:label "couleur d'un animal"@fr ;
+    rdfs:comment "Color of an animal as written by the source."@en ;
+    rdfs:comment "Couleur d'un animal telle qu'écrite par la source."@fr ;
+    rdfs:domain cp:Animal ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:breed
+    a owl:DatatypeProperty ;
+    rdfs:label "breed"@en ;
+    rdfs:label "race"@fr ;
+    rdfs:comment "Breed of an animal as written by the source."@en ;
+    rdfs:comment "Race d'un animal telle qu'écrite par la source."@fr ;
+    skos:example "Kuma, Pomeranian" ;
+    rdfs:domain cp:Animal ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:speciesName
+    a owl:DatatypeProperty ;
+    rdfs:label "species name"@en ;
+    rdfs:label "nom d'espèce"@fr ;
+    rdfs:comment "Species or kind as written by the source."@en ;
+    rdfs:comment "Espèce ou sorte telle qu'écrite par la source."@fr ;
+    skos:example "Yeong Ro, Human" ;
+    rdfs:domain schema:Thing ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:shippedPerson
+    a owl:ObjectProperty ;
+    rdfs:label "shipped person"@en ;
+    rdfs:label "personne appariée"@fr ;
+    rdfs:comment "A person included in a fan pairing."@en ;
+    rdfs:comment "Une personne incluse dans un appariement de fans."@fr ;
+    skos:example "Chaelisa, Rosé" ;
+    rdfs:domain cp:FanPairing ;
+    rdfs:range schema:Person ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:rivalPairing
+    a owl:ObjectProperty ;
+    rdfs:label "rival pairing"@en ;
+    rdfs:label "appariement rival"@fr ;
+    rdfs:comment "Another fan pairing named as a rival."@en ;
+    rdfs:comment "Un autre appariement de fans indiqué comme rival."@fr ;
+    rdfs:domain cp:FanPairing ;
+    rdfs:range cp:FanPairing ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:pairingStatus
+    a owl:DatatypeProperty ;
+    rdfs:label "pairing status"@en ;
+    rdfs:label "statut de l'appariement"@fr ;
+    rdfs:comment "Status of a fan pairing as written by the source."@en ;
+    rdfs:comment "Statut d'un appariement de fans tel qu'écrit par la source."@fr ;
+    skos:example "Chaelisa, Best Friends" ;
+    rdfs:domain cp:FanPairing ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:arranger
+    a owl:ObjectProperty ;
+    rdfs:label "arranger"@en ;
+    rdfs:label "arrangeur"@fr ;
+    rdfs:comment "Person or organization credited as arranger of a composition."@en ;
+    rdfs:comment "Personne ou organisation créditée comme arrangeur d'une composition."@fr ;
+    rdfs:domain schema:MusicComposition ;
+    rdfs:range schema:Thing ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:aSide
+    a owl:ObjectProperty ;
+    rdfs:label "A-side"@en ;
+    rdfs:label "face A"@fr ;
+    rdfs:comment "Composition named as an A-side of a single."@en ;
+    rdfs:comment "Composition indiquée comme face A d'un single."@fr ;
+    rdfs:domain schema:MusicComposition ;
+    rdfs:range schema:MusicComposition ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:bSide
+    a owl:ObjectProperty ;
+    rdfs:label "B-side"@en ;
+    rdfs:label "face B"@fr ;
+    rdfs:comment "Composition named as a B-side of a single."@en ;
+    rdfs:comment "Composition indiquée comme face B d'un single."@fr ;
+    rdfs:domain schema:MusicComposition ;
+    rdfs:range schema:MusicComposition ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:issuedSingle
+    a owl:ObjectProperty ;
+    rdfs:label "issued single"@en ;
+    rdfs:label "single tiré"@fr ;
+    rdfs:comment "Single issued from an album."@en ;
+    rdfs:comment "Single tiré d'un album."@fr ;
+    rdfs:domain schema:MusicAlbum ;
+    rdfs:range schema:MusicComposition ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:previousItem
+    a owl:ObjectProperty ;
+    rdfs:label "previous item"@en ;
+    rdfs:label "élément précédent"@fr ;
+    rdfs:comment "Previous item in a discography or tour sequence written by the source."@en ;
+    rdfs:comment "Élément précédent dans une séquence de discographie ou de tournée écrite par la source."@fr ;
+    rdfs:domain schema:Thing ;
+    rdfs:range schema:Thing ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:nextItem
+    a owl:ObjectProperty ;
+    rdfs:label "next item"@en ;
+    rdfs:label "élément suivant"@fr ;
+    rdfs:comment "Next item in a discography or tour sequence written by the source."@en ;
+    rdfs:comment "Élément suivant dans une séquence de discographie ou de tournée écrite par la source."@fr ;
+    rdfs:domain schema:Thing ;
+    rdfs:range schema:Thing ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:romanizationOf
+    a owl:ObjectProperty ;
+    rdfs:label "romanization of"@en ;
+    rdfs:label "romanisation de"@fr ;
+    rdfs:comment "A romanized wording of another wording or composition."@en ;
+    rdfs:comment "Une formulation romanisée d'une autre formulation ou composition."@fr ;
+    rdfs:domain cp:LyricsText ;
+    rdfs:range schema:CreativeWork ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:performanceLyrics
+    a owl:ObjectProperty ;
+    rdfs:label "performance lyrics"@en ;
+    rdfs:label "paroles d'une exécution"@fr ;
+    rdfs:comment "Wording of a particular performance."@en ;
+    rdfs:comment "Formulation d'une exécution particulière."@fr ;
+    rdfs:domain schema:MusicComposition ;
+    rdfs:range cp:LyricsText ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:sungBy
+    a owl:ObjectProperty ;
+    rdfs:label "sung by"@en ;
+    rdfs:label "chanté par"@fr ;
+    rdfs:comment "Person credited with singing a line of lyrics."@en ;
+    rdfs:comment "Personne créditée pour une ligne des paroles."@fr ;
+    rdfs:domain cp:LyricsText ;
+    rdfs:range schema:Person ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:recordingPeriod
+    a owl:DatatypeProperty ;
+    rdfs:label "recording period"@en ;
+    rdfs:label "période d'enregistrement"@fr ;
+    rdfs:comment "A recording span that is not a single date."@en ;
+    rdfs:comment "Un intervalle d'enregistrement qui n'est pas une date unique."@fr ;
+    rdfs:domain schema:MusicRecording ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:openingTheme
+    a owl:ObjectProperty ;
+    rdfs:label "opening theme"@en ;
+    rdfs:label "générique d'ouverture"@fr ;
+    rdfs:comment "Composition used as the opening theme of a series."@en ;
+    rdfs:comment "Composition utilisée comme générique d'ouverture d'une série."@fr ;
+    skos:example "24/365 with BLACKPINK, Whistle" ;
+    rdfs:domain schema:CreativeWork ;
+    rdfs:range schema:MusicComposition ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:cinematographer
+    a owl:ObjectProperty ;
+    rdfs:label "cinematographer"@en ;
+    rdfs:label "directeur de la photographie"@fr ;
+    rdfs:comment "Person credited with cinematography."@en ;
+    rdfs:comment "Personne créditée pour la photographie."@fr ;
+    skos:example "I Still Believe, Kristopher Kimlin" ;
+    rdfs:domain schema:Movie ;
+    rdfs:range schema:Person ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:distributor
+    a owl:ObjectProperty ;
+    rdfs:label "distributor"@en ;
+    rdfs:label "distributeur"@fr ;
+    rdfs:comment "Distributor named separately from the record label."@en ;
+    rdfs:comment "Distributeur indiqué séparément du label."@fr ;
+    rdfs:domain schema:CreativeWork ;
+    rdfs:range schema:Organization ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:boxOffice
+    a owl:DatatypeProperty ;
+    rdfs:label "box office"@en ;
+    rdfs:label "recette"@fr ;
+    rdfs:comment "Box office figure as written by the source."@en ;
+    rdfs:comment "Recette telle qu'écrite par la source."@fr ;
+    skos:example "I Still Believe, $16.4 million" ;
+    rdfs:domain schema:Thing ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:reportedAttendance
+    a owl:DatatypeProperty ;
+    rdfs:label "reported attendance"@en ;
+    rdfs:label "fréquentation indiquée"@fr ;
+    rdfs:comment "Attendance figure as written by the source."@en ;
+    rdfs:comment "Fréquentation telle qu'écrite par la source."@fr ;
+    rdfs:domain schema:Event ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:showCount
+    a owl:DatatypeProperty ;
+    rdfs:label "number of shows"@en ;
+    rdfs:label "nombre de concerts"@fr ;
+    rdfs:comment "Number of shows as written by the source."@en ;
+    rdfs:comment "Nombre de concerts tel qu'écrit par la source."@fr ;
+    rdfs:domain schema:Event ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:legCount
+    a owl:DatatypeProperty ;
+    rdfs:label "number of legs"@en ;
+    rdfs:label "nombre d'étapes"@fr ;
+    rdfs:comment "Number of tour legs as written by the source."@en ;
+    rdfs:comment "Nombre d'étapes d'une tournée tel qu'écrit par la source."@fr ;
+    rdfs:domain schema:Event ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:industry
+    a owl:DatatypeProperty ;
+    rdfs:label "industry"@en ;
+    rdfs:label "secteur"@fr ;
+    rdfs:comment "Industry as written by the source."@en ;
+    rdfs:comment "Secteur tel qu'écrit par la source."@fr ;
+    skos:example "Jentle Home, Fashion" ;
+    rdfs:domain schema:Organization ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:publicationFrequency
+    a owl:DatatypeProperty ;
+    rdfs:label "publication frequency"@en ;
+    rdfs:label "périodicité"@fr ;
+    rdfs:comment "Publication frequency of a periodical as written by the source."@en ;
+    rdfs:comment "Périodicité d'un périodique telle qu'écrite par la source."@fr ;
+    skos:example "CR Fashion Book, Bi-annual" ;
+    rdfs:domain schema:CreativeWork ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:dressCode
+    a owl:DatatypeProperty ;
+    rdfs:label "dress code"@en ;
+    rdfs:label "code vestimentaire"@fr ;
+    rdfs:comment "Dress code as written by the source."@en ;
+    rdfs:comment "Code vestimentaire tel qu'écrit par la source."@fr ;
+    rdfs:domain schema:Event ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:priceText
+    a owl:DatatypeProperty ;
+    rdfs:label "price text"@en ;
+    rdfs:label "texte du prix"@fr ;
+    rdfs:comment "Price as written by the source when more than one currency is given together."@en ;
+    rdfs:comment "Prix tel qu'écrit par la source lorsque plusieurs devises sont données ensemble."@fr ;
+    rdfs:domain schema:Product ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:removedDate
+    a owl:DatatypeProperty ;
+    rdfs:label "removed date"@en ;
+    rdfs:label "date de retrait"@fr ;
+    rdfs:comment "Date on which an application was removed, kept at the precision given by the source."@en ;
+    rdfs:comment "Date à laquelle une application a été retirée, conservée à la précision donnée par la source."@fr ;
+    rdfs:domain schema:SoftwareApplication ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:sortName
+    a owl:DatatypeProperty ;
+    rdfs:label "sort name"@en ;
+    rdfs:label "nom de tri"@fr ;
+    rdfs:comment "Name used for sorting."@en ;
+    rdfs:comment "Nom utilisé pour le tri."@fr ;
+    skos:example "Hinde, Harry" ;
+    rdfs:domain schema:Thing ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:collaboration
+    a owl:ObjectProperty ;
+    rdfs:label "collaboration"@en ;
+    rdfs:label "collaboration"@fr ;
+    rdfs:comment "A collaboration between agents."@en ;
+    rdfs:comment "Une collaboration entre des agents."@fr ;
+    rdfs:domain schema:Thing ;
+    rdfs:range schema:Thing ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:tributeTo
+    a owl:ObjectProperty ;
+    rdfs:label "tribute to"@en ;
+    rdfs:label "hommage à"@fr ;
+    rdfs:comment "An artist-to-artist tribute."@en ;
+    rdfs:comment "Un hommage d'un artiste à un artiste."@fr ;
+    rdfs:domain schema:Thing ;
+    rdfs:range schema:Thing ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:supportingPerformer
+    a owl:ObjectProperty ;
+    rdfs:label "supporting performer"@en ;
+    rdfs:label "interprète additionnel"@fr ;
+    rdfs:comment "A supporting musician named in an artist relationship."@en ;
+    rdfs:comment "Un musicien additionnel indiqué dans une relation entre artistes."@fr ;
+    rdfs:domain schema:Thing ;
+    rdfs:range schema:Thing ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:videoCount
+    a owl:DatatypeProperty ;
+    rdfs:label "video count"@en ;
+    rdfs:label "nombre de vidéos"@fr ;
+    rdfs:comment "Number of videos named for a channel."@en ;
+    rdfs:comment "Nombre de vidéos indiqué pour une chaîne."@fr ;
+    rdfs:domain schema:WebSite ;
+    rdfs:range xsd:nonNegativeInteger ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .

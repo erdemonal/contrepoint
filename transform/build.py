@@ -1,0 +1,2273 @@
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from html import unescape
+from pathlib import Path
+from urllib.parse import quote
+
+import mwparserfromhell
+
+from extract.musicbrainz import clock_seconds, listed_tracks, listing_body
+from transform.turtle import Graph, literal
+
+ROOT = Path(__file__).resolve().parents[1]
+RAW = ROOT / "data" / "raw"
+CP = "https://w3id.org/contrepoint/"
+SCHEMA = "https://schema.org/"
+MO = "http://purl.org/ontology/mo/"
+PROV = "http://www.w3.org/ns/prov#"
+RDF_TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+RDFS_LABEL = "http://www.w3.org/2000/01/rdf-schema#label"
+OWL_SAME = "http://www.w3.org/2002/07/owl#sameAs"
+XSD = "http://www.w3.org/2001/XMLSchema#"
+
+WIKIS = ("shaniapedia", "blackpink", "aya_nakamura")
+EMPTY = {
+    "", "n/a", "n/ a", "na", "tba", "tbd", "unknown", "???", "none", "-", "—",
+    "null", "undefined",
+}
+MONTHS = {
+    "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
+    "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6, "jul": 7, "july": 7,
+    "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9, "oct": 10,
+    "october": 10, "nov": 11, "november": 11, "dec": 12, "december": 12,
+}
+FLAG_LANG = {"ko": "ko", "en": "en", "ja": "ja", "th": "th", "zh": "zh", "zh-cn": "zh"}
+LINK_RE = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]")
+SAME_URLS = {"wikidata", "viaf", "official homepage", "wikipedia", "imdb", "discogs", "allmusic"}
+STATUS = {
+    "official": MO + "official",
+    "bootleg": MO + "bootleg",
+    "promotion": MO + "promotion",
+}
+FORMATS = {
+    "cd": SCHEMA + "CDFormat",
+    "digital media": SCHEMA + "DigitalFormat",
+    "dvd": SCHEMA + "DVDFormat",
+    "dvd-video": SCHEMA + "DVDFormat",
+    '12" vinyl': SCHEMA + "VinylFormat",
+    "vinyl": SCHEMA + "VinylFormat",
+}
+PRODUCTION = {
+    "studio album": SCHEMA + "StudioAlbum",
+    "live": SCHEMA + "LiveAlbum",
+    "live album": SCHEMA + "LiveAlbum",
+    "compilation": SCHEMA + "CompilationAlbum",
+    "soundtrack": SCHEMA + "SoundtrackAlbum",
+}
+RELEASE_KIND = {
+    "album": SCHEMA + "AlbumRelease",
+    "single": SCHEMA + "SingleRelease",
+    "digital single": SCHEMA + "SingleRelease",
+    "ep": SCHEMA + "EPRelease",
+    "extended play": SCHEMA + "EPRelease",
+}
+LYRIC_LANG = {
+    "han": "ko", "kor": "ko", "eng": "en", "jpn": "ja", "spa": "es", "ind": "id",
+}
+TEMPLATE_KIND = {
+    "song": "song", "infobox song": "song", "infobox single": "song",
+    "infobox single/song": "song", "single": "song", "song/single": "song",
+    "ayanakamurainfobox": "person",
+    "studio album": "album", "live album": "album", "video album": "album",
+    "demo album": "album", "infobox album": "album",
+    "band": "group", "infobox artist": "group",
+    "artist": "person", "infobox person": "person", "infobox members": "person",
+    "infoboxmember": "person",
+    "movie": "movie", "infobox documentary": "movie",
+    "tv series": "series", "infobox show": "series", "infoboxshow": "series",
+    "world tour": "tour", "infobox tour": "tour", "infoboxtour": "tour",
+    "infobox concert/tour/performance": "tour",
+    "infobox event": "event", "infobox solostage": "event", "infoboxsolostage": "event",
+    "infobox solo stage": "event",
+    "infobox animal": "animal", "infoboxanimal": "animal",
+    "infobox pairing": "pairing", "infoboxpairing": "pairing", "infobox ship": "pairing",
+    "infobox company": "org", "infobox company/organization": "org",
+    "infobox magazine": "magazine",
+    "app": "app", "infobox app": "app",
+    "infobox item": "product",
+    "infobox character": "character",
+    "youtube channel": "channel", "infobox youtubeshow": "channel",
+    "infoboxyoutubeshow": "channel", "infobox you tube show": "channel",
+    "ayanakamura infobox": "person", "aya nakamura infobox": "person",
+}
+KIND_ORDER = (
+    "character", "animal", "pairing", "person", "group", "song", "album",
+    "movie", "series", "tour", "event", "org", "magazine", "app", "product", "channel",
+)
+KIND_TYPE = {
+    "person": SCHEMA + "Person",
+    "group": SCHEMA + "MusicGroup",
+    "song": SCHEMA + "MusicComposition",
+    "album": SCHEMA + "MusicAlbum",
+    "movie": SCHEMA + "Movie",
+    "series": SCHEMA + "TVSeries",
+    "tour": SCHEMA + "EventSeries",
+    "event": SCHEMA + "Event",
+    "animal": CP + "Animal",
+    "pairing": CP + "FanPairing",
+    "org": SCHEMA + "Organization",
+    "magazine": SCHEMA + "Periodical",
+    "app": SCHEMA + "SoftwareApplication",
+    "product": SCHEMA + "Product",
+    "character": CP + "FictionalCharacter",
+    "channel": SCHEMA + "WebSite",
+    "page": SCHEMA + "Thing",
+}
+FIELD_LANG = {
+    "name full en": "en",
+    "name full ko": "ko",
+    "name hangul": "ko",
+    "title hangul": "ko",
+    "hangul": "ko",
+    "name thai": "th",
+    "korean": "ko",
+    "japanese": "ja",
+}
+
+
+def local(*parts: object) -> str:
+    return CP + "id/" + "/".join(quote(str(part), safe="") for part in parts)
+
+
+def plain(value: str) -> str:
+    text = unescape(value or "")
+    text = re.sub(
+        r"\{\{\s*Birth date(?: and age)?\s*\|(\d{4})\|(\d{1,2})\|(\d{1,2})[^}]*\}\}",
+        lambda match: f"{int(match.group(1)):04d}-{int(match.group(2)):02d}-{int(match.group(3)):02d}",
+        text,
+        flags=re.I,
+    )
+    text = re.sub(r"<!--.*?-->", " ", text, flags=re.S)
+    text = LINK_RE.sub(lambda match: (match.group(2) or match.group(1)).strip(), text)
+    text = re.sub(r"\{\{[^{}]*\}\}", " ", text)
+    text = re.sub(r"<br\s*/?>", "\n", text, flags=re.I)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = text.replace("'''", "").replace("''", "")
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r" *\n *", "\n", text)
+    return text.strip()
+
+
+def blank(value: str) -> bool:
+    return plain(value).casefold() in EMPTY
+
+
+def split_outside_parens(text: str) -> list[str]:
+    output: list[str] = []
+    buffer: list[str] = []
+    depth = 0
+    for character in text:
+        if character == "(":
+            depth += 1
+        elif character == ")" and depth:
+            depth -= 1
+        if character == "," and depth == 0:
+            output.append("".join(buffer).strip())
+            buffer = []
+            continue
+        buffer.append(character)
+    if buffer:
+        output.append("".join(buffer).strip())
+    return [part for part in output if part]
+
+
+def chunks(value: str, commas: bool = False) -> list[str]:
+    text = re.sub(r"<br\s*/?>", "\n", value or "", flags=re.I)
+    text = text.replace("{{•}}", "\n").replace("•", "\n").replace("·", "\n").replace("⋅", "\n")
+    parts = [part.strip() for part in re.split(r"\n+|\*", text) if part.strip()]
+    if not commas:
+        return [part for part in parts if not blank(part)]
+    output: list[str] = []
+    for part in parts:
+        if "[[" in part:
+            output.append(part)
+            continue
+        output.extend(split_outside_parens(part))
+    return [part for part in output if not blank(part)]
+
+
+CREDIT_NOTE = re.compile(
+    r"\s*(?:"
+    r"\((?:m\.|div\.|divorced|all tracks|tracks?|exec\.?)[^)]*\)"
+    r"|\([\"“][^)\"”]+[\"”]\)"
+    r"|\(\d{4}\s*[-–]\s*(?:\d{4}|present|current)\)"
+    r")",
+    re.I,
+)
+
+
+def date_only(value: str) -> bool:
+    text = re.sub(r"\s+", " ", plain(value)).strip(" .,;)")
+    text = text.replace("\u200b", "")
+    if not text or not find_date(text):
+        return False
+    rest = re.sub(
+        r"\d{4}-\d{2}-\d{2}|\d{4}-\d{2}|[A-Za-z]+\.?\s+\d{1,2},?\s+\d{4}|[A-Za-z]+\.?\s+\d{1,2}|[A-Za-z]+\.?\s+\d{4}|\d{4}",
+        " ",
+        text,
+    )
+    return re.sub(r"[\s,.\-–/()]+", "", rest) == ""
+
+
+def described_as_group(text: str, name: str) -> bool:
+    cleaned = plain(name)
+    if not cleaned or not re.search(r"[^\W\d_]", cleaned, re.U):
+        return False
+    return bool(re.search(rf"\b(?:band|group|duo)\s+{re.escape(cleaned)}\b", text or "", re.I))
+
+
+def person_name(value: str) -> str | None:
+    text = plain(value).replace("\u200b", "").replace("\u200c", "").replace("\ufeff", "")
+    text = CREDIT_NOTE.sub(" ", text)
+    text = re.sub(r"\s+", " ", text).strip(" .,;/")
+    if not text or blank(text) or date_only(text) or "<" in text:
+        return None
+    if not re.search(r"[^\W\d_]", text, re.U):
+        if re.fullmatch(r"\d{1,3}", text):
+            return text
+        return None
+    return text
+
+
+def script_lang(text: str) -> str | None:
+    hangul = re.search(r"[\uac00-\ud7af]", text)
+    kana = re.search(r"[\u3040-\u30ff]", text)
+    thai = re.search(r"[\u0e00-\u0e7f]", text)
+    latin = re.search(r"[A-Za-z]", text)
+    scripts = [code for code, present in (("ko", hangul), ("ja", kana), ("th", thai)) if present]
+    if len(scripts) == 1 and not latin:
+        return scripts[0]
+    return None
+
+
+def name_lang(text: str, hint: str | None = None) -> str | None:
+    script = script_lang(text)
+    if hint:
+        hint = hint.replace("_", "-")
+        if script and script != hint.split("-")[0]:
+            return script
+        return hint
+    return script
+
+
+def name_literals(text: str, hint: str | None = None) -> list[tuple[str, str | None]]:
+    cleaned = plain(text).replace("\u200b", "").strip()
+    if not cleaned or blank(cleaned):
+        return []
+    hangul = re.findall(r"[\uac00-\ud7af]+(?:\s+[\uac00-\ud7af]+)*", cleaned)
+    rest = re.sub(r"[\uac00-\ud7af]+(?:\s+[\uac00-\ud7af]+)*", " ", cleaned)
+    rest = re.sub(r"\(\s*\)", " ", rest)
+    rest = re.sub(r"\s+", " ", rest).strip()
+    parts: list[tuple[str, str | None]] = []
+    if rest and re.search(r"[A-Za-z0-9]", rest):
+        parts.append((rest, name_lang(rest, hint)))
+    for token in hangul:
+        parts.append((token, "ko"))
+    if not parts:
+        parts.append((cleaned, name_lang(cleaned, hint)))
+    return list(dict.fromkeys(parts))
+
+
+def lexical(obj: str) -> tuple[str, str | None]:
+    body = obj[1:]
+    lang = None
+    if '"@' in body:
+        body, lang = body.rsplit('"@', 1)
+    elif body.endswith('"'):
+        body = body[:-1]
+    return body.replace('\\"', '"').replace("\\\\", "\\"), lang
+
+
+def language_tag(value: str | None) -> str | None:
+    if not value:
+        return None
+    tag = value.replace("_", "-")
+    if re.fullmatch(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*", tag):
+        return tag
+    return None
+
+
+def marked_names(value: str) -> list[tuple[str, str | None, str | None]]:
+    output = []
+    for part in re.split(r"<br\s*/?>|\n", value or "", flags=re.I):
+        flag = re.search(r"\{\{\s*Flags\s*\|\s*([^}|]+)", part, re.I)
+        lang = FLAG_LANG.get(flag.group(1).strip().casefold()) if flag else None
+        kind = None
+        if re.search(r"legal name", part, re.I):
+            kind = "legal"
+        elif re.search(r"birth name", part, re.I):
+            kind = "birth"
+        text = re.sub(r"\((?:legal|birth) name\)", "", plain(part), flags=re.I).strip()
+        if text and not blank(text):
+            output.append((text, lang, kind))
+    return output
+
+
+def find_date(value: str) -> tuple[str, str] | None:
+    text = plain(value)
+    text = re.sub(r"\([^)]*\)", " ", text)
+    patterns = (
+        r"\d{4}-\d{2}-\d{2}",
+        r"\d{4}-\d{2}",
+        r"[A-Za-z]+\.?\s+\d{1,2},?\s+\d{4}",
+        r"[A-Za-z]+\.?\s+\d{4}",
+        r"[A-Za-z]+\.?\s+\d{1,2}",
+        r"\d{4}",
+    )
+    for pattern in patterns:
+        found = re.search(pattern, text)
+        if found:
+            parsed = one_date(found.group(0))
+            if parsed:
+                return parsed
+    return None
+
+
+def one_date(value: str) -> tuple[str, str] | None:
+    text = plain(value)
+    text = re.sub(r"\([^)]*\)", " ", text)
+    text = re.sub(r"\s+", " ", text).strip(" .")
+    if not text or text.casefold() in EMPTY or re.search(r"\d{4}\s*[-–/]\s*\d{4}", text):
+        return None
+    if re.search(r"present|current|tba|\?\?\?", text, re.I):
+        return None
+    full = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", text)
+    if full:
+        return text, XSD + "date"
+    year_month = re.fullmatch(r"(\d{4})-(\d{2})", text)
+    if year_month:
+        return text, XSD + "gYearMonth"
+    year = re.fullmatch(r"(\d{4})", text)
+    if year:
+        return text, XSD + "gYear"
+    written = re.fullmatch(r"([A-Za-z]+)\.?\s+(\d{1,2}),?\s+(\d{4})", text)
+    if written and written.group(1).casefold() in MONTHS:
+        month = MONTHS[written.group(1).casefold()]
+        return f"{int(written.group(3)):04d}-{month:02d}-{int(written.group(2)):02d}", XSD + "date"
+    month_year = re.fullmatch(r"([A-Za-z]+)\.?\s+(\d{4})", text)
+    if month_year and month_year.group(1).casefold() in MONTHS:
+        month = MONTHS[month_year.group(1).casefold()]
+        return f"{int(month_year.group(2)):04d}-{month:02d}", XSD + "gYearMonth"
+    month_day = re.fullmatch(r"([A-Za-z]+)\.?\s+(\d{1,2})", text)
+    if month_day and month_day.group(1).casefold() in MONTHS:
+        month = MONTHS[month_day.group(1).casefold()]
+        return f"--{month:02d}-{int(month_day.group(2)):02d}", XSD + "gMonthDay"
+    return None
+
+
+def span_text(value: str) -> str | None:
+    text = plain(value)
+    if re.search(r"\d{4}\s*[-–/]\s*(?:\d{4}|present|current)", text, re.I):
+        return re.sub(r"\s+", " ", text).strip()
+    return None
+
+
+def durations(value: str) -> list[str]:
+    output = []
+    for match in re.finditer(r"(?:(\d+):)?(\d+):(\d{2})", plain(value)):
+        hours = int(match.group(1) or 0)
+        minutes = int(match.group(2))
+        seconds = int(match.group(3))
+        body = ""
+        if hours:
+            body += f"{hours}H"
+        if minutes or hours:
+            body += f"{minutes}M"
+        body += f"{seconds}S"
+        duration = "PT" + body
+        if duration not in output:
+            output.append(duration)
+    return output
+
+
+def versioned_durations(value: str) -> list[tuple[str, str | None]]:
+    output = []
+    seen = set()
+    for match in re.finditer(r"(?:(\d+):)?(\d+):(\d{2})(?:\s*\(([^)]+)\))?", plain(value)):
+        hours = int(match.group(1) or 0)
+        minutes = int(match.group(2))
+        seconds = int(match.group(3))
+        body = ""
+        if hours:
+            body += f"{hours}H"
+        if minutes or hours:
+            body += f"{minutes}M"
+        body += f"{seconds}S"
+        item = ("PT" + body, plain(match.group(4)) if match.group(4) else None)
+        if item not in seen:
+            seen.add(item)
+            output.append(item)
+    return output
+
+
+FORMAT_NOTE = re.compile(
+    r"\b(?:digital|physical|download|streaming|cd|vinyl|cassette|nfc|member editions?)\b",
+    re.I,
+)
+
+
+def format_note(note: str | None) -> bool:
+    return bool(FORMAT_NOTE.search(plain(note or "")))
+
+
+def combined_note(note: str | None) -> bool:
+    text = plain(note or "").casefold()
+    return " and " in text or "&" in text
+
+
+def version_key(note: str | None) -> str | None:
+    text = plain(note or "").casefold()
+    if not text or format_note(text) or combined_note(text) or "video" in text:
+        return None
+    if "blue" in text:
+        return "blue"
+    if "green" in text:
+        return "green"
+    if "red" in text:
+        return "red"
+    return re.sub(r"[^a-z0-9]+", "-", text).strip("-") or None
+
+
+def duration_seconds(value: str) -> int | None:
+    match = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", value)
+    if not match:
+        return None
+    return int(match.group(1) or 0) * 3600 + int(match.group(2) or 0) * 60 + int(match.group(3) or 0)
+
+
+VERSION_NOTE = re.compile(
+    r"\s*\((?:red(?:\s+version)?|green(?:\s+version)?|blue(?:\s+version)?|live\b[^)]*|feat\.?[^)]*|featuring[^)]*|sowatt[^)]*|the simon[^)]*)\)\s*$",
+    re.I,
+)
+SINGLE_TEMPLATES = {"single", "song/single", "infobox single", "infobox single/song"}
+
+
+def base_title(title: str) -> str:
+    current = title.strip()
+    while current:
+        cleaned = VERSION_NOTE.sub("", current).strip()
+        if not cleaned or cleaned == current:
+            return current
+        current = cleaned
+    return title.strip()
+
+
+def edition_lists(wikitext: str) -> list[tuple[str, list[tuple[str, int | None, str | None]]]]:
+    body = listing_body(wikitext)
+    parts = re.split(r"'''([^']+)'''", body)
+    if len(parts) < 3:
+        return []
+    found = []
+    for index in range(1, len(parts), 2):
+        name = plain(parts[index])
+        block = parts[index + 1] if index + 1 < len(parts) else ""
+        tracks = []
+        for line in block.splitlines():
+            line = line.strip()
+            if not line.startswith("#"):
+                continue
+            quoted = re.search(r'"([^"]+)"', line) or re.search(r'#\s*"([^"\n]+?)\s+[–-]\s*\d+:\d{2}', line)
+            if not quoted:
+                continue
+            title = plain(quoted.group(1))
+            if not title or not re.search(r"[A-Za-z]", title):
+                continue
+            note = None
+            after = re.search(r'"[^"]*"\s*\(([^)]+)\)', line)
+            if after:
+                note = plain(after.group(1))
+            else:
+                inner = re.search(r"\(([^)]+)\)\s*$", title)
+                if inner:
+                    note = plain(inner.group(1))
+            tracks.append((title, clock_seconds(line), note))
+        if name and tracks:
+            found.append((name, tracks))
+    return found
+
+
+def expanded_fields(node: object) -> dict[str, list[str]]:
+    found: dict[str, list[str]] = {}
+
+    def linked(value: str) -> str:
+        return re.sub(
+            r'href="/wiki/([^"#?]+)"',
+            lambda match: "[[" + unescape(match.group(1)).replace("_", " ") + "]]",
+            value,
+        )
+
+    def walk(item: object) -> None:
+        if isinstance(item, dict):
+            data = item.get("data")
+            if item.get("type") == "data" and isinstance(data, dict):
+                source = str(data.get("source") or "").strip().casefold()
+                value = data.get("value")
+                if source and isinstance(value, str) and not source.startswith("current") and plain(value):
+                    found.setdefault(source, []).append(linked(value))
+            for value in item.values():
+                walk(value)
+        elif isinstance(item, list):
+            for value in item:
+                walk(value)
+
+    walk(node)
+    return found
+
+
+def duration_ms(value: int | None) -> str | None:
+    if value is None:
+        return None
+    milliseconds = int(value)
+    if milliseconds < 0:
+        return None
+    seconds, milli = divmod(milliseconds, 1000)
+    hours, remainder = divmod(seconds, 3600)
+    minutes, secs = divmod(remainder, 60)
+    second = f"{secs}.{milli:03d}".rstrip("0").rstrip(".") if milli else str(secs)
+    body = ""
+    if hours:
+        body += f"{hours}H"
+    if minutes or hours:
+        body += f"{minutes}M"
+    body += f"{second}S"
+    return "PT" + body
+
+
+def quantity(value: str) -> tuple[str, str] | None:
+    match = re.fullmatch(r"(\d+(?:\.\d+)?)\s*(cm|kg|mm|m|lb|lbs|ft)", plain(value).casefold())
+    if not match:
+        return None
+    return match.group(1), match.group(2)
+
+
+def template_name(name: str) -> str:
+    text = re.sub(r"^template:", "", str(name).strip(), count=1, flags=re.I)
+    text = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text)
+    return re.sub(r"[\s_]+", " ", text).casefold().strip()
+
+
+def template_defaults(wikitext: str) -> dict[str, list[str]]:
+    found: dict[str, list[str]] = {}
+    pattern = re.compile(
+        r"<data[^>]*>\s*<label>(.*?)</label>\s*<default>(.*?)</default>",
+        re.I | re.S,
+    )
+    for label, default in pattern.findall(wikitext):
+        name = re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", "", label))).strip().casefold()
+        if name and default.strip():
+            found.setdefault(name, []).append(default.strip())
+    return found
+
+
+def templates_of(wikitext: str) -> list[tuple[str, dict[str, list[str]]]]:
+    parsed = mwparserfromhell.parse(wikitext or "")
+    found = []
+    for template in parsed.filter_templates(recursive=False):
+        params: dict[str, list[str]] = {}
+        for param in template.params:
+            key = str(param.name).strip().casefold()
+            params.setdefault(key, []).append(str(param.value))
+        found.append((template_name(template.name), params))
+    return found
+
+
+def kind_of(name: str) -> str | None:
+    if name in TEMPLATE_KIND:
+        return TEMPLATE_KIND[name]
+    compact_name = name.replace(" ", "")
+    for candidate, kind in TEMPLATE_KIND.items():
+        if candidate.replace(" ", "") == compact_name:
+            return kind
+    return None
+
+
+def page_kind(names: list[str]) -> str | None:
+    found = {kind for name in names if (kind := kind_of(name))}
+    for kind in KIND_ORDER:
+        if kind in found:
+            return kind
+    return None
+
+
+def wording_of(fragment: str) -> str:
+    text = re.sub(r"</?poem[^>]*>", "", fragment or "", flags=re.I)
+    parsed = mwparserfromhell.parse(text)
+    parts: list[str] = []
+
+    def walk(code) -> None:
+        for node in list(code.nodes):
+            if isinstance(node, mwparserfromhell.nodes.Template):
+                if template_name(node.name) == "color lyrics" and node.has("2"):
+                    line = plain(str(node.get("2").value))
+                    if line:
+                        parts.append(line)
+                continue
+            if isinstance(node, mwparserfromhell.nodes.Tag) and getattr(node, "contents", None) is not None:
+                walk(node.contents)
+                continue
+            line = plain(str(node))
+            if line:
+                parts.append(line)
+
+    walk(parsed)
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(parts)).strip()
+
+
+def credit_text(credits: list[dict]) -> str:
+    return "".join((item.get("name") or "") + (item.get("joinphrase") or "") for item in credits).strip()
+
+
+class Builder:
+    def __init__(self) -> None:
+        self.graph = Graph()
+        self.pages: dict[tuple[str, int], dict] = {}
+        self.by_exact: dict[tuple[str, str], int] = {}
+        self.by_fold: dict[tuple[str, str], list[int]] = {}
+        self.page_text = ""
+        self.nodes: dict[tuple[str, int], dict[str, str]] = {}
+        self.kinds: dict[tuple[str, int], str] = {}
+        self.named: dict[tuple[str, str, str], str] = {}
+        self.works: set[str] = set()
+        self.recordings: set[str] = set()
+        self.albums: set[str] = set()
+        self.recording_work: dict[str, str] = {}
+        self.matched_recordings: set[str] = set()
+        self.version_recordings: dict[tuple[str, int, str], str] = {}
+        self.pending_combined: list[tuple[str, dict, dict[str, str], str, str]] = []
+        self.media: dict[tuple[str, str], str] = {}
+        self.defaults: dict[tuple[str, str], dict[str, list[str]]] = {}
+        self.linked_releases: set[str] = set()
+
+    def add(self, subject: str, predicate: str, obj: str | None) -> None:
+        self.graph.add(subject, predicate, obj)
+
+    def typ(self, subject: str, type_iri: str) -> None:
+        self.add(subject, RDF_TYPE, type_iri)
+
+    def add_name(self, subject: str, predicate: str, text: str, lang: str | None = None) -> None:
+        for name, tagged in name_literals(text, lang):
+            self.add(subject, predicate, literal(name, tagged))
+
+    def label(self, subject: str, text: str, lang: str | None = None) -> None:
+        self.add_name(subject, SCHEMA + "name", text, lang)
+
+    def derive(self, subject: str, source: str) -> None:
+        self.typ(subject, PROV + "Entity")
+        self.add(subject, PROV + "wasDerivedFrom", source)
+
+    def ensure_named(self, wiki: str, name: str, type_iri: str) -> str:
+        key = (wiki, type_iri, plain(name).casefold())
+        if key not in self.named:
+            iri = local("name", wiki, type_iri.rsplit("/", 1)[-1], plain(name))
+            self.named[key] = iri
+            self.typ(iri, type_iri)
+            self.label(iri, plain(name))
+            source = self.wiki_base(wiki) if wiki in WIKIS else "https://musicbrainz.org/"
+            self.typ(source, PROV + "Entity")
+            self.derive(iri, source)
+        return self.named[key]
+
+    def wiki_base(self, wiki: str) -> str:
+        page = next(item for (name, _), item in self.pages.items() if name == wiki)
+        return page["url"].split("/wiki/", 1)[0] + "/"
+
+    def lookup_title(self, wiki: str, title: str) -> dict | None:
+        exact = self.by_exact.get((wiki, title))
+        if exact is not None:
+            return self.pages[(wiki, exact)]
+        candidates = [self.pages[(wiki, pageid)] for pageid in self.by_fold.get((wiki, title.casefold()), [])]
+        concrete = [page for page in candidates if not page.get("redirect")]
+        if len(concrete) == 1:
+            return concrete[0]
+        if len(candidates) == 1:
+            return candidates[0]
+        return None
+
+    def page_by_title(self, wiki: str, title: str) -> dict | None:
+        seen: set[str] = set()
+        current = title.replace("_", " ").strip()
+        while current not in seen:
+            seen.add(current)
+            page = self.lookup_title(wiki, current)
+            if not page:
+                return None
+            if page.get("redirect") and page.get("redirect_target"):
+                current = page["redirect_target"].replace("_", " ").strip()
+                continue
+            return page
+        return None
+
+    def page_states_length(self, recording: str) -> bool:
+        cached = getattr(self, "_length_pages", None)
+        if cached is None:
+            cached = {}
+            for (found, pageid), nodes in self.nodes.items():
+                iri = nodes.get("recording")
+                if not iri:
+                    continue
+                text = self.pages[(found, pageid)].get("wikitext") or ""
+                cached[iri] = bool(re.search(r"\|\s*(?:length|runtime|running[_ ]time)\s*=\s*\S", text, re.I))
+            self._length_pages = cached
+        return cached.get(recording, False)
+
+    def disambiguation_targets(self, wiki: str, page: dict):
+        for name, params in templates_of(page.get("wikitext") or ""):
+            if name != "disambiguation":
+                continue
+            for key, values in params.items():
+                if not str(key).startswith("article"):
+                    continue
+                for value in values:
+                    target = self.page_by_title(wiki, plain(value))
+                    if target:
+                        yield target
+
+    def candidate_pages(self, wiki: str, title: str, name: str) -> list[dict]:
+        seen: set[int] = set()
+        found: list[dict] = []
+
+        def add(page: dict | None) -> None:
+            if not page or page["pageid"] in seen:
+                return
+            seen.add(page["pageid"])
+            found.append(page)
+
+        page = self.page_by_title(wiki, title)
+        add(page)
+        cleaned = plain(title)
+        if name == "album":
+            add(self.page_by_title(wiki, f"{cleaned} (album)"))
+        if name in {"work", "recording"}:
+            add(self.page_by_title(wiki, f"{cleaned} (song)"))
+        if page:
+            for target in self.disambiguation_targets(wiki, page):
+                add(target)
+        return found
+
+    def slot(self, wiki: str, title: str, name: str) -> str | None:
+        for page in self.candidate_pages(wiki, title, name):
+            nodes = self.nodes.get((wiki, page["pageid"]), {})
+            if name == "artist":
+                chosen = nodes.get("person") or nodes.get("group") or nodes.get("org")
+            elif name == "primary":
+                chosen = nodes.get("primary")
+            else:
+                chosen = nodes.get(name)
+            if chosen:
+                return chosen
+        return None
+
+    def referents(self, wiki: str, raw: str, slot_name: str, fallback: str, commas: bool = False) -> list[str]:
+        values = chunks(raw, commas=commas) or ([raw] if not blank(raw) else [])
+        found = []
+        person = fallback == SCHEMA + "Person"
+        for value in values:
+            links = LINK_RE.findall(value)
+            targets = links or [(value, value)]
+            for target, label in targets:
+                text = person_name(label or target) if person else plain(label or target)
+                if not text or blank(text):
+                    continue
+                iri = self.slot(wiki, target, slot_name) or self.slot(wiki, text, slot_name)
+                if iri:
+                    found.append(iri)
+                    continue
+                if person and not person_name(text):
+                    continue
+                chosen = fallback
+                if person and described_as_group(self.page_text, text):
+                    chosen = SCHEMA + "MusicGroup"
+                found.append(self.ensure_named(wiki, text, chosen))
+        return list(dict.fromkeys(found))
+
+    def load(self) -> None:
+        for wiki in WIKIS:
+            for line in (RAW / wiki / "pages.jsonl").open(encoding="utf-8"):
+                if not line.strip():
+                    continue
+                page = json.loads(line)
+                self.pages[(wiki, page["pageid"])] = page
+                self.by_exact[(wiki, page["title"])] = page["pageid"]
+                self.by_fold.setdefault((wiki, page["title"].casefold()), []).append(page["pageid"])
+        self.matches = [json.loads(line) for line in (RAW / "musicbrainz" / "matches.jsonl").open()]
+        self.artists = [json.loads(line) for line in (RAW / "musicbrainz" / "artists.jsonl").open()]
+        self.groups = [json.loads(line) for line in (RAW / "musicbrainz" / "release_groups.jsonl").open()]
+        self.releases = [json.loads(line) for line in (RAW / "musicbrainz" / "releases.jsonl").open()]
+        for wiki in WIKIS:
+            path = RAW / wiki / "media.jsonl"
+            if not path.exists():
+                continue
+            for line in path.open(encoding="utf-8"):
+                if not line.strip():
+                    continue
+                item = json.loads(line)
+                title = str(item.get("title") or "").removeprefix("File:").replace("_", " ").casefold()
+                if title and item.get("url"):
+                    self.media[(wiki, title)] = item["url"]
+        for wiki in WIKIS:
+            path = RAW / wiki / "templates.jsonl"
+            if not path.exists():
+                continue
+            for line in path.open(encoding="utf-8"):
+                if not line.strip():
+                    continue
+                template = json.loads(line)
+                defaults = template_defaults(template.get("wikitext") or "")
+                if defaults:
+                    self.defaults[(wiki, template_name(template.get("title", "")))] = defaults
+
+    def build_pages(self) -> None:
+        self.allocate_pages()
+        self.allocate_release_groups()
+        for (wiki, pageid), page in self.pages.items():
+            self.emit_webpage(wiki, page)
+            if page.get("redirect"):
+                self.emit_redirect(wiki, page)
+                continue
+            nodes = self.nodes[(wiki, pageid)]
+            kind = self.kinds[(wiki, pageid)]
+            self.emit_page(wiki, page, kind, nodes)
+            parsed = templates_of(page.get("wikitext") or "")
+            params: dict[str, list[str]] = {}
+            for name, values in parsed:
+                if kind_of(name) is None and name != "lyrics":
+                    continue
+                supplied = False
+                for key, items in values.items():
+                    params.setdefault(key, []).extend(items)
+                    supplied = True
+                if not supplied:
+                    for key, items in self.defaults.get((wiki, name), {}).items():
+                        params.setdefault(key, []).extend(items)
+            for key, items in expanded_fields(page.get("expanded_infobox")).items():
+                if not any(not blank(item) for item in params.get(key, [])):
+                    params.setdefault(key, []).extend(items)
+            self.page_text = page.get("wikitext") or ""
+            self.emit_fields(wiki, page, nodes, params)
+            self.page_text = ""
+            self.emit_lyrics(wiki, page, nodes)
+            self.emit_links(wiki, page, nodes)
+            self.emit_listing(wiki, page, nodes)
+        self.apply_combined_durations()
+
+    def allocate_pages(self) -> None:
+        for (wiki, pageid), page in self.pages.items():
+            if page.get("redirect"):
+                continue
+            names = [name for name, _ in templates_of(page.get("wikitext") or "")]
+            kind = page_kind(names) or "page"
+            self.kinds[(wiki, pageid)] = kind
+            self.nodes[(wiki, pageid)] = self.make_nodes(wiki, pageid, kind)
+
+    def allocate_release_groups(self) -> None:
+        for match in self.matches:
+            if match.get("status") != "matched" or match.get("entity_type") != "song":
+                continue
+            if match.get("mb_type") != "release-group":
+                continue
+            key = (match["wiki"], match["pageid"])
+            nodes = self.nodes.get(key)
+            page = self.pages.get(key)
+            if not nodes or not page:
+                continue
+            album = local("album", match["wiki"], match["pageid"])
+            nodes["album"] = album
+            if album not in self.albums:
+                self.typ(album, SCHEMA + "MusicAlbum")
+                self.derive(album, page["url"])
+                self.label(album, match.get("title") or page["title"])
+                self.albums.add(album)
+
+    def make_nodes(self, wiki: str, pageid: int, kind: str) -> dict[str, str]:
+        primary = local(kind, wiki, pageid)
+        nodes = {"primary": primary, kind: primary}
+        self.typ(primary, KIND_TYPE[kind])
+        if kind == "song":
+            recording = local("recording", wiki, pageid)
+            nodes.update(work=primary, recording=recording)
+            self.works.add(primary)
+            self.recordings.add(recording)
+            self.typ(recording, SCHEMA + "MusicRecording")
+        if kind == "album":
+            self.albums.add(primary)
+        return nodes
+
+    def version_recording(self, wiki: str, page: dict, nodes: dict[str, str], note: str | None) -> str:
+        key = version_key(note)
+        recording = nodes.get("recording")
+        if not key or not recording or not nodes.get("work"):
+            return recording or ""
+        slot = (wiki, page["pageid"], key)
+        if slot not in self.version_recordings:
+            iri = local("recording-version", wiki, page["pageid"], key)
+            self.version_recordings[slot] = iri
+            self.typ(iri, SCHEMA + "MusicRecording")
+            self.derive(iri, page["url"])
+            self.label(iri, page["title"], page.get("pagelanguage") or "en")
+            self.add(iri, SCHEMA + "disambiguatingDescription", literal(plain(note or key)))
+            self.add(iri, SCHEMA + "recordingOf", nodes["work"])
+            self.recordings.add(iri)
+            self.recording_work[iri] = nodes["work"]
+            for subject, predicate, obj in list(self.graph.triples):
+                if subject == recording and predicate == SCHEMA + "inAlbum":
+                    self.add(iri, SCHEMA + "inAlbum", obj)
+        return self.version_recordings[slot]
+
+    def emit_signature(self, wiki: str, person: str, value: str) -> None:
+        urls = re.findall(r'src="(https?://[^"]+)"', value or "")
+        if urls:
+            for url in urls:
+                self.add(person, CP + "signature", literal(url))
+            return
+        name = plain(value).replace("File:", "").strip()
+        if not name or blank(name):
+            return
+        found = self.media.get((wiki, name.replace("_", " ").casefold()))
+        self.add(person, CP + "signature", literal(found or name))
+
+    def ensure_release(self, wiki: str, page: dict, nodes: dict[str, str]) -> str:
+        if nodes.get("release"):
+            return nodes["release"]
+        release = local("release", wiki, page["pageid"])
+        nodes["release"] = release
+        self.typ(release, SCHEMA + "MusicRelease")
+        self.typ(release, MO + "Release")
+        self.derive(release, page["url"])
+        self.label(release, page["title"])
+        return release
+
+    def emit_webpage(self, wiki: str, page: dict) -> None:
+        page_iri = page["url"]
+        self.typ(page_iri, SCHEMA + "WebPage")
+        self.label(page_iri, page["title"], page.get("pagelanguage") or "en")
+        self.add(page_iri, SCHEMA + "inLanguage", literal(page.get("pagelanguage") or "en"))
+        self.typ(page_iri, PROV + "Entity")
+        description = (page.get("fandomdescription") or "").strip()
+        if description:
+            self.add(page_iri, SCHEMA + "description", literal(description))
+
+    def emit_redirect(self, wiki: str, page: dict) -> None:
+        target = self.page_by_title(wiki, page.get("redirect_target") or "")
+        if not target or target.get("pageid") == page.get("pageid"):
+            return
+        self.add(page["url"], SCHEMA + "relatedLink", target["url"])
+        nodes = self.nodes.get((wiki, target["pageid"]))
+        if not nodes:
+            return
+        self.add(page["url"], SCHEMA + "mainEntity", nodes["primary"])
+        self.add_name(nodes["primary"], SCHEMA + "alternateName", page["title"], page.get("pagelanguage"))
+
+    def emit_page(self, wiki: str, page: dict, kind: str, nodes: dict[str, str]) -> None:
+        page_iri = page["url"]
+        self.add(page_iri, SCHEMA + "mainEntity", nodes["primary"])
+        for iri in dict.fromkeys(nodes.values()):
+            self.label(iri, page["title"], page.get("pagelanguage") or "en")
+            self.derive(iri, page_iri)
+        if kind == "song":
+            self.add(nodes["recording"], SCHEMA + "recordingOf", nodes["work"])
+            self.recording_work[nodes["recording"]] = nodes["work"]
+        description = (page.get("fandomdescription") or "").strip()
+        if description:
+            self.add(nodes["primary"], SCHEMA + "description", literal(description))
+
+    def emit_fields(self, wiki: str, page: dict, nodes: dict[str, str], params: dict[str, list[str]]) -> None:
+        source = page["url"]
+        work = nodes.get("work")
+        recording = nodes.get("recording")
+        album = nodes.get("album")
+        release = nodes.get("release")
+        template_names = [name for name, _values in templates_of(page.get("wikitext") or "")]
+        single = any(name in SINGLE_TEMPLATES for name in template_names)
+        publication = any(
+            params.get(key)
+            for key in (
+                "label", "labels", "format", "format(s)", "distributor", "distributors", "distributed_by",
+                "length", "running time", "runtime", "running_time", "released", "release_date",
+            )
+        )
+        carrier = any(params.get(key) for key in ("format", "format(s)", "distributor", "distributors", "distributed_by"))
+        if publication and (kind_is_album(nodes) or single or carrier) and (work or album):
+            release = self.ensure_release(wiki, page, nodes)
+            if kind_is_album(nodes) and release:
+                self.add(album, SCHEMA + "albumRelease", release)
+                self.linked_releases.add(release)
+        person = nodes.get("person") or nodes.get("group")
+        holder = nodes["primary"]
+
+        def values(key: str) -> list[str]:
+            return [item for item in params.get(key, []) if not blank(item)]
+
+        def text(key: str) -> str:
+            return values(key)[0] if values(key) else ""
+
+        name_keys = (
+            "name", "title", "title1", "original title", "alternate title", "other names",
+            "nickname(s)", "korean", "stage name", "name full en", "name full ko",
+            "name hangul", "title hangul", "hangul", "name thai", "japanese",
+        )
+        for key in name_keys:
+            hint = FIELD_LANG.get(key)
+            for value in values(key):
+                for name, lang, name_kind in marked_names(value):
+                    tagged = lang or hint
+                    predicate = SCHEMA + "name" if key in {"name", "title", "title1"} and not name_kind else SCHEMA + "alternateName"
+                    if person and name_kind == "legal":
+                        self.add_name(person, CP + "personalLegalName", name, tagged)
+                    elif person and name_kind == "birth":
+                        self.add_name(person, CP + "birthName", name, tagged)
+                    else:
+                        self.add_name(holder, predicate, name, tagged)
+        for key in ("birth name", "birth_name"):
+            for value in values(key):
+                for name, lang, _ in marked_names(value):
+                    self.add_name(holder, CP + "birthName", name, lang)
+        for key in ("birth date", "birthdate", "born"):
+            parsed = find_date(text(key))
+            if person and parsed and nodes.get("person"):
+                self.add(person, SCHEMA + "birthDate", literal(parsed[0], datatype=parsed[1]))
+            elif nodes.get("animal") and parsed:
+                self.add(nodes["animal"], CP + "animalBirthDate", literal(parsed[0], datatype=parsed[1]))
+            if key == "born" and person and text(key):
+                remainder = plain(text(key))
+                if parsed:
+                    remainder = remainder.replace(parsed[0], " ")
+                remainder = re.sub(r"\s+", " ", remainder).strip(" ,")
+                if remainder and not blank(remainder) and not date_only(remainder):
+                    self.add(person, SCHEMA + "birthPlace", self.ensure_named(wiki, remainder, SCHEMA + "Place"))
+        died = one_date(text("died"))
+        if person and died:
+            self.add(person, SCHEMA + "deathDate", literal(died[0], datatype=died[1]))
+        for key, predicate in (("birth place", SCHEMA + "birthPlace"), ("birthplace", SCHEMA + "birthPlace"), ("birth_place", SCHEMA + "birthPlace"), ("place_of_death", SCHEMA + "deathPlace")):
+            if text(key) and person:
+                place = self.ensure_named(wiki, plain(text(key)), SCHEMA + "Place")
+                self.add(person, predicate, place)
+        if text("origin") and (nodes.get("person") or nodes.get("group")):
+            place = self.ensure_named(wiki, plain(text("origin")), SCHEMA + "Place")
+            self.typ(holder, MO + "MusicArtist")
+            self.add(holder, MO + "origin", place)
+        founded = one_date(text("founded"))
+        if nodes.get("org") and founded:
+            self.add(nodes["org"], SCHEMA + "foundingDate", literal(founded[0], datatype=founded[1]))
+        for key in ("start_date", "start date", "start", "end_date", "end date", "end"):
+            parsed = one_date(text(key))
+            if not parsed or not (nodes.get("tour") or nodes.get("event") or nodes.get("series")):
+                continue
+            predicate = SCHEMA + "startDate" if key.startswith("start") else SCHEMA + "endDate"
+            self.add(holder, predicate, literal(parsed[0], datatype=parsed[1]))
+        for key in ("location", "locations", "venue", "headquarters"):
+            if text(key):
+                self.add(holder, SCHEMA + "location", self.ensure_named(wiki, plain(text(key)), SCHEMA + "Place"))
+        if recording and text("studio"):
+            for piece in chunks(text("studio")):
+                name = re.sub(r"\s*\[\d+\]", "", plain(piece)).strip(" .")
+                if name and not blank(name):
+                    self.add(recording, SCHEMA + "locationCreated", self.ensure_named(wiki, name, SCHEMA + "Place"))
+        for key in ("country", "country_of_origin", "country of origin"):
+            raw = text(key)
+            if raw and (nodes.get("movie") or nodes.get("series")):
+                for piece in chunks(raw):
+                    name = plain(piece)
+                    if name and "," not in name:
+                        self.add(holder, SCHEMA + "countryOfOrigin", self.ensure_named(wiki, name, SCHEMA + "Country"))
+        released = one_date(text("released") or text("release_date") or text("date") or text("original release"))
+        if released:
+            host = release or work or album or holder
+            event = local("publication", wiki, page["pageid"], host.rsplit("/", 1)[-1])
+            self.typ(event, SCHEMA + "PublicationEvent")
+            self.derive(event, source)
+            self.add(event, SCHEMA + "startDate", literal(released[0], datatype=released[1]))
+            self.add(host, SCHEMA + "publication", event)
+        recorded = text("recorded")
+        if recording and recorded:
+            parsed = one_date(recorded)
+            if parsed:
+                self.add(recording, SCHEMA + "dateCreated", literal(parsed[0], datatype=parsed[1]))
+            elif span_text(recorded):
+                self.add(recording, CP + "recordingPeriod", literal(span_text(recorded) or ""))
+        for key in ("length", "running time", "runtime", "running_time"):
+            target = recording or release or nodes.get("movie") or nodes.get("event")
+            if kind_is_album(nodes) and release:
+                target = release
+            for value in values(key):
+                if recording and not kind_is_album(nodes):
+                    parsed = versioned_durations(value)
+                    song_lengths = {
+                        duration_seconds(duration)
+                        for duration, note in parsed
+                        if not format_note(note) or "digital" in plain(note or "").casefold()
+                    }
+                    song_lengths.discard(None)
+                    for duration, note in parsed:
+                        if combined_note(note):
+                            self.pending_combined.append((wiki, page, nodes, duration, note or ""))
+                            continue
+                        if format_note(note):
+                            seconds = duration_seconds(duration)
+                            if seconds is not None and song_lengths and seconds not in song_lengths:
+                                host = release or self.ensure_release(wiki, page, nodes)
+                                self.add(host, SCHEMA + "duration", literal(duration, datatype=XSD + "duration"))
+                            else:
+                                self.add(recording, SCHEMA + "duration", literal(duration, datatype=XSD + "duration"))
+                            continue
+                        host = self.version_recording(wiki, page, nodes, note) if version_key(note) else recording
+                        self.add(host, SCHEMA + "duration", literal(duration, datatype=XSD + "duration"))
+                else:
+                    for duration in durations(value):
+                        if target:
+                            self.add(target, SCHEMA + "duration", literal(duration, datatype=XSD + "duration"))
+        for key in ("genre", "genres"):
+            for value in values(key):
+                for piece in chunks(value, commas=True):
+                    self.add(holder, SCHEMA + "genre", literal(plain(piece)))
+        for key in ("label", "labels"):
+            for value in values(key):
+                for iri in self.referents(wiki, value, "org", SCHEMA + "Organization", commas=True):
+                    if iri.rstrip("/").rsplit("/", 1)[-1] == "BMI":
+                        if person:
+                            self.add(person, CP + "associatedWith", iri)
+                        continue
+                    if person:
+                        self.add(person, CP + "artistLabel", iri)
+                    elif release:
+                        self.add(release, SCHEMA + "recordLabel", iri)
+        for key in ("artist", "mainartist1", "mainartist2", "mainartist3", "mainartist4", "main_artist", "performers", "artists"):
+            for value in values(key):
+                iris = self.referents(wiki, value, "artist", SCHEMA + "Person", commas=True)
+                for iri in iris:
+                    if recording:
+                        self.add(recording, SCHEMA + "byArtist", iri)
+                    elif album:
+                        self.add(album, SCHEMA + "byArtist", iri)
+                    elif nodes.get("tour") or nodes.get("event"):
+                        self.add(holder, SCHEMA + "performer", iri)
+        for key in ("featured", "featured_artist"):
+            for value in values(key):
+                for iri in self.referents(wiki, value, "artist", SCHEMA + "Person", commas=True):
+                    if not recording:
+                        continue
+                    role = local("role", "featured", wiki, page["pageid"], plain(value)[:40])
+                    self.typ(role, SCHEMA + "Role")
+                    self.add(role, SCHEMA + "roleName", literal("featured"))
+                    self.add(role, SCHEMA + "byArtist", iri)
+                    self.add(recording, SCHEMA + "byArtist", role)
+        for key in ("member", "members", "member_of"):
+            member_type = SCHEMA + "MusicGroup" if key == "member_of" else SCHEMA + "Person"
+            for value in values(key):
+                for iri in self.referents(wiki, value, "artist", member_type, commas=True):
+                    if nodes.get("group") and key != "member_of":
+                        self.add(nodes["group"], SCHEMA + "member", iri)
+                    elif person:
+                        self.add(person, SCHEMA + "memberOf", iri)
+        if text("position") and person:
+            role = local("position", wiki, page["pageid"])
+            self.typ(role, SCHEMA + "Role")
+            self.derive(role, source)
+            self.add(role, SCHEMA + "roleName", literal(plain(text("position"))))
+            self.add(person, SCHEMA + "memberOf", role)
+        for key in ("producer", "producers", "producer(s)", "produced_by", "executive_producers"):
+            for value in values(key):
+                for iri in self.referents(wiki, value, "artist", SCHEMA + "Person", commas=True):
+                    self.add(work or album or nodes.get("movie") or holder, SCHEMA + "producer", iri)
+        for key in ("songwriter", "songwriters", "songwriter(s)", "writer"):
+            for value in values(key):
+                for iri in self.referents(wiki, value, "artist", SCHEMA + "Person", commas=True):
+                    self.add(work or holder, SCHEMA + "creator", iri)
+        for key in ("composer", "music", "music_by"):
+            predicate = SCHEMA + "musicBy" if key == "music_by" else SCHEMA + "composer"
+            for value in values(key):
+                for iri in self.referents(wiki, value, "artist", SCHEMA + "Person", commas=True):
+                    self.add(work or nodes.get("movie") or holder, predicate, iri)
+        for key in ("lyric", "lyrics"):
+            for value in values(key):
+                if work and not re.search(r"\{\{|\[\[", value) and len(plain(value)) > 280:
+                    continue
+                for iri in self.referents(wiki, value, "artist", SCHEMA + "Person", commas=True):
+                    if work:
+                        self.add(work, SCHEMA + "lyricist", iri)
+        for key in ("album", "album 1", "album1", "album 2", "album2", "album_featured"):
+            for value in values(key):
+                for iri in self.referents(wiki, value, "album", SCHEMA + "MusicAlbum"):
+                    if recording:
+                        self.add(recording, SCHEMA + "inAlbum", iri)
+                        for version in self.version_recordings.values():
+                            if version.startswith(CP + "id/recording-version/" + quote(wiki, safe="") + "/" + quote(str(page["pageid"]), safe="") + "/"):
+                                self.add(version, SCHEMA + "inAlbum", iri)
+        for key in ("arranger", "arrange"):
+            for value in values(key):
+                for iri in self.referents(wiki, value, "artist", SCHEMA + "Person", commas=True):
+                    if work:
+                        self.add(work, CP + "arranger", iri)
+        for key, predicate in (("a-side", CP + "aSide"), ("b-side", CP + "bSide")):
+            for value in values(key):
+                for iri in self.referents(wiki, value, "work", SCHEMA + "MusicComposition", commas=True):
+                    if work:
+                        self.add(work, predicate, iri)
+        for key in ("single-1", "single-2", "single-3", "single-4", "single-5", "single-6", "single_1"):
+            for value in values(key):
+                for iri in self.referents(wiki, value, "work", SCHEMA + "MusicComposition"):
+                    if album:
+                        self.add(album, CP + "issuedSingle", iri)
+        for key, predicate in (
+            ("previous", CP + "previousItem"), ("previous1", CP + "previousItem"), ("previous2", CP + "previousItem"),
+            ("next", CP + "nextItem"), ("next1", CP + "nextItem"), ("next2", CP + "nextItem"),
+            ("prevt", CP + "previousItem"), ("nextt", CP + "nextItem"),
+        ):
+            for value in values(key):
+                if "selflink" in value.casefold() or plain(value).casefold() == page["title"].casefold():
+                    continue
+                for iri in self.referents(wiki, value, "primary", SCHEMA + "Thing"):
+                    self.add(holder, predicate, iri)
+        for value in values("format") + values("format(s)"):
+            mapped = FORMATS.get(plain(value).casefold())
+            if mapped and release:
+                self.add(release, SCHEMA + "musicReleaseFormat", mapped)
+        kind_text = plain(text("type"))
+        if album and kind_text.casefold() in PRODUCTION:
+            self.add(album, SCHEMA + "albumProductionType", PRODUCTION[kind_text.casefold()])
+        if album and kind_text.casefold() in RELEASE_KIND:
+            self.add(album, SCHEMA + "albumReleaseType", RELEASE_KIND[kind_text.casefold()])
+        if any(template_name(name) == "studio album" for name, _ in templates_of(page.get("wikitext") or "")) and album:
+            self.add(album, SCHEMA + "albumProductionType", SCHEMA + "StudioAlbum")
+        if any(template_name(name) == "live album" for name, _ in templates_of(page.get("wikitext") or "")) and album:
+            self.add(album, SCHEMA + "albumProductionType", SCHEMA + "LiveAlbum")
+        for key in ("director", "directed_by", "directed by"):
+            for value in values(key):
+                for iri in self.referents(wiki, value, "artist", SCHEMA + "Person", commas=True):
+                    self.add(nodes.get("movie") or holder, SCHEMA + "director", iri)
+        for key in ("starring",):
+            for value in values(key):
+                for iri in self.referents(wiki, value, "artist", SCHEMA + "Person", commas=True):
+                    self.add(holder, SCHEMA + "actor", iri)
+        for key in ("written_by", "written by"):
+            for value in values(key):
+                for iri in self.referents(wiki, value, "artist", SCHEMA + "Person", commas=True):
+                    self.add(holder, SCHEMA + "author", iri)
+        for value in values("edited_by"):
+            for iri in self.referents(wiki, value, "artist", SCHEMA + "Person", commas=True):
+                self.add(holder, SCHEMA + "editor", iri)
+        for key in ("production_companies", "production_company", "company"):
+            for value in values(key):
+                for iri in self.referents(wiki, value, "org", SCHEMA + "Organization", commas=True):
+                    self.add(holder, SCHEMA + "productionCompany", iri)
+        for value in values("publisher"):
+            for iri in self.referents(wiki, value, "org", SCHEMA + "Organization"):
+                self.add(holder, SCHEMA + "publisher", iri)
+        for key in ("distributor", "distributors", "distributed_by"):
+            for value in values(key):
+                for iri in self.referents(wiki, value, "org", SCHEMA + "Organization", commas=True):
+                    self.add(release or holder, CP + "distributor", iri)
+        for value in values("cinematography"):
+            for iri in self.referents(wiki, value, "artist", SCHEMA + "Person", commas=True):
+                if nodes.get("movie"):
+                    self.add(nodes["movie"], CP + "cinematographer", iri)
+        for value in values("opening theme"):
+            for iri in self.referents(wiki, value, "work", SCHEMA + "MusicComposition"):
+                self.add(holder, CP + "openingTheme", iri)
+        for value in values("associated") + values("association"):
+            for iri in self.referents(wiki, value, "primary", SCHEMA + "Thing", commas=True):
+                self.add(holder, CP + "associatedWith", iri)
+        for value in values("formerly_of") + values("former members"):
+            for iri in self.referents(wiki, value, "artist", SCHEMA + "MusicGroup", commas=True):
+                if nodes.get("group") and "former members" in params:
+                    self.add(iri, CP + "formerMemberOf", nodes["group"])
+                elif person:
+                    self.add(person, CP + "formerMemberOf", iri)
+        for value in values("agency"):
+            for iri in self.referents(wiki, value, "org", SCHEMA + "Organization"):
+                if person:
+                    self.add(person, CP + "agency", iri)
+        for value in values("partner"):
+            for iri in self.referents(wiki, value, "artist", SCHEMA + "Person"):
+                if person:
+                    self.add(person, CP + "partner", iri)
+        for value in values("spouse"):
+            for iri in self.referents(wiki, value, "artist", SCHEMA + "Person"):
+                if person:
+                    self.add(person, SCHEMA + "spouse", iri)
+        for key, predicate in (("parents", SCHEMA + "parent"), ("siblings", SCHEMA + "sibling")):
+            for value in values(key):
+                for iri in self.referents(wiki, value, "artist", SCHEMA + "Person", commas=True):
+                    if person:
+                        self.add(person, predicate, iri)
+        if text("gender"):
+            self.add(holder, SCHEMA + "gender", literal(plain(text("gender"))))
+        if text("nationality") and person:
+            self.add(person, SCHEMA + "nationality", self.ensure_named(wiki, plain(text("nationality")), SCHEMA + "Country"))
+        for key, predicate in (("height", SCHEMA + "height"), ("weight", SCHEMA + "weight")):
+            parsed_quantity = quantity(text(key))
+            if parsed_quantity and person:
+                measure = local(key, wiki, page["pageid"])
+                self.typ(measure, SCHEMA + "QuantitativeValue")
+                self.add(measure, SCHEMA + "value", literal(parsed_quantity[0], datatype=XSD + "decimal"))
+                self.add(measure, SCHEMA + "unitText", literal(parsed_quantity[1]))
+                self.add(person, predicate, measure)
+        for key in ("occupation", "occupations", "job"):
+            for value in values(key):
+                for piece in chunks(value, commas=True):
+                    if person:
+                        self.add(person, SCHEMA + "jobTitle", literal(plain(piece)))
+        for key in ("years_active", "years active", "active", "years"):
+            if text(key):
+                self.add(holder, CP + "yearsActive", literal(plain(text(key))))
+        for key, predicate in (
+            ("hair_color", CP + "hairColor"), ("eye_color", CP + "eyeColor"),
+            ("eyes", CP + "eyeColor"), ("blood", CP + "bloodType"), ("zodiac", CP + "zodiacSign"),
+        ):
+            if text(key) and not blank(text(key)):
+                self.add(holder, predicate, literal(plain(text(key))))
+        for key in ("instrument", "instruments", "instrument(s)"):
+            if text(key):
+                self.add(holder, CP + "instrumentText", literal(plain(text(key))))
+        if text("children") and person and re.fullmatch(r"\d+", plain(text("children"))):
+            self.add(person, CP + "childCount", literal(plain(text("children")), datatype=XSD + "nonNegativeInteger"))
+        if text("fandomname") and nodes.get("group"):
+            self.add(nodes["group"], CP + "fandomName", literal(plain(text("fandomname"))))
+        if nodes.get("animal"):
+            if text("animal") and plain(text("animal")).casefold() not in {"unknown"}:
+                self.add(nodes["animal"], CP + "speciesName", literal(plain(text("animal"))))
+            if text("color"):
+                self.add(nodes["animal"], CP + "animalColor", literal(plain(text("color"))))
+            if text("breed") and plain(text("breed")).casefold() not in {"unknown", "mixed/unknown"}:
+                self.add(nodes["animal"], CP + "breed", literal(plain(text("breed"))))
+            if text("type"):
+                self.add(nodes["animal"], CP + "speciesName", literal(plain(text("type"))))
+            for value in values("owner(s)"):
+                for iri in self.referents(wiki, value, "artist", SCHEMA + "Person", commas=True):
+                    self.add(nodes["animal"], SCHEMA + "owner", iri)
+        if nodes.get("character") and text("species"):
+            self.add(nodes["character"], CP + "speciesName", literal(plain(text("species"))))
+        if nodes.get("pairing"):
+            for value in values("shipped"):
+                for iri in self.referents(wiki, value, "artist", SCHEMA + "Person", commas=True):
+                    self.add(nodes["pairing"], CP + "shippedPerson", iri)
+            for value in values("rivals"):
+                for iri in self.referents(wiki, value, "pairing", CP + "FanPairing", commas=True):
+                    self.add(nodes["pairing"], CP + "rivalPairing", iri)
+            if text("status"):
+                self.add(nodes["pairing"], CP + "pairingStatus", literal(plain(text("status"))))
+        if text("box_office"):
+            self.add(holder, CP + "boxOffice", literal(plain(text("box_office"))))
+        if text("attendance"):
+            self.add(holder, CP + "reportedAttendance", literal(plain(text("attendance"))))
+        for key, predicate in (("no._of_shows", CP + "showCount"), ("number_of_shows", CP + "showCount"), ("shows", CP + "showCount"), ("legs", CP + "legCount")):
+            if text(key):
+                self.add(holder, predicate, literal(plain(text(key))))
+        if text("industry") and nodes.get("org"):
+            self.add(nodes["org"], CP + "industry", literal(plain(text("industry"))))
+        if text("frequency"):
+            self.add(holder, CP + "publicationFrequency", literal(plain(text("frequency"))))
+        if text("dresscode"):
+            self.add(holder, CP + "dressCode", literal(plain(text("dresscode"))))
+        if text("price"):
+            self.add(holder, CP + "priceText", literal(plain(text("price"))))
+        removed = one_date(text("removed_date"))
+        if nodes.get("app") and removed:
+            self.add(nodes["app"], CP + "removedDate", literal(removed[0], datatype=removed[1]))
+        for key in ("platforms",):
+            if text(key) and nodes.get("app"):
+                self.add(nodes["app"], SCHEMA + "operatingSystem", literal(plain(text(key))))
+        if text("versions") and nodes.get("app"):
+            self.add(nodes["app"], SCHEMA + "softwareVersion", literal(plain(text("versions"))))
+        if text("package_name") and nodes.get("app"):
+            self.add(nodes["app"], SCHEMA + "identifier", literal(plain(text("package_name"))))
+        if text("editor") and nodes.get("product"):
+            for iri in self.referents(wiki, text("editor"), "org", SCHEMA + "Organization"):
+                self.add(nodes["product"], SCHEMA + "manufacturer", iri)
+        product_date = one_date(text("released")) if nodes.get("product") else None
+        if product_date and nodes.get("product"):
+            self.add(nodes["product"], SCHEMA + "releaseDate", literal(product_date[0], datatype=product_date[1]))
+        for key in ("no. of episodes", "num episodes", "no._of_episodes"):
+            if text(key).isdigit():
+                self.add(holder, SCHEMA + "numberOfEpisodes", literal(plain(text(key)), datatype=XSD + "integer"))
+        if text("no._of_seasons").isdigit():
+            self.add(holder, SCHEMA + "numberOfSeasons", literal(plain(text("no._of_seasons")), datatype=XSD + "integer"))
+        if text("handle"):
+            self.add(holder, SCHEMA + "alternateName", literal(plain(text("handle"))))
+        if text("number_of_videos").isdigit() and nodes.get("channel"):
+            self.add(nodes["channel"], CP + "videoCount", literal(plain(text("number_of_videos")), datatype=XSD + "nonNegativeInteger"))
+        for key in ("founder", "founder(s)"):
+            for value in values(key):
+                for iri in self.referents(wiki, value, "artist", SCHEMA + "Person", commas=True):
+                    if nodes.get("org"):
+                        self.add(nodes["org"], SCHEMA + "founder", iri)
+        for value in values("parent"):
+            for iri in self.referents(wiki, value, "org", SCHEMA + "Organization"):
+                if nodes.get("org"):
+                    self.add(nodes["org"], SCHEMA + "parentOrganization", iri)
+        for value in values("subsidiary") + values("subsidiaries"):
+            for iri in self.referents(wiki, value, "org", SCHEMA + "Organization", commas=True):
+                if nodes.get("org"):
+                    self.add(nodes["org"], SCHEMA + "subOrganization", iri)
+        if text("legal") and nodes.get("org"):
+            self.add(nodes["org"], SCHEMA + "legalName", literal(plain(text("legal"))))
+        for key in ("website", "website_name", "website_link", "sns", "link", "links", "services"):
+            for value in values(key):
+                for target, _label in LINK_RE.findall(value):
+                    if target.startswith("http"):
+                        self.add(holder, SCHEMA + "url", target)
+                for address in re.findall(r"https?://[^\s\]|]+", value):
+                    self.add(holder, SCHEMA + "url", address.rstrip(".,)"))
+        for value in values("awards"):
+            self.add(holder, SCHEMA + "award", literal(plain(value)))
+        if text("alma_master"):
+            school = plain(text("alma_master"))
+            if school and not re.search(r",", school) and re.search(r"college|university|school", school, re.I):
+                self.add(holder, SCHEMA + "alumniOf", self.ensure_named(wiki, school, SCHEMA + "EducationalOrganization"))
+        for value in values("songs_performed"):
+            for iri in self.referents(wiki, value, "work", SCHEMA + "MusicComposition", commas=True):
+                self.add(holder, SCHEMA + "workPerformed", iri)
+        for key in ("associated_album", "project", "event", "album"):
+            if nodes.get("tour") or nodes.get("event"):
+                for value in values(key):
+                    for iri in self.referents(wiki, value, "album", SCHEMA + "MusicAlbum"):
+                        self.add(holder, SCHEMA + "about", iri)
+        for value in values("guests") + values("acts"):
+            role_name = "guest" if value in values("guests") else "opening act"
+            for iri in self.referents(wiki, value, "artist", SCHEMA + "Person", commas=True):
+                role = local("role", role_name, wiki, page["pageid"], plain(value)[:40])
+                self.typ(role, SCHEMA + "Role")
+                self.add(role, SCHEMA + "roleName", literal(role_name))
+                self.add(role, SCHEMA + "performer", iri)
+                self.add(holder, SCHEMA + "performer", role)
+        for value in values("host"):
+            for iri in self.referents(wiki, value, "org", SCHEMA + "Organization"):
+                self.add(holder, SCHEMA + "organizer", iri)
+        if nodes.get("person"):
+            for value in values("signature"):
+                self.emit_signature(wiki, nodes["person"], value)
+        self.emit_images(wiki, page, nodes)
+
+    def emit_images(self, wiki: str, page: dict, nodes: dict[str, str]) -> None:
+        found: list[tuple[str, str, str]] = []
+
+        def walk(node: object) -> None:
+            if isinstance(node, dict):
+                if node.get("url") and node.get("source"):
+                    found.append((str(node["source"]).casefold(), str(node["url"]), str(node.get("caption") or "")))
+                for value in node.values():
+                    walk(value)
+            elif isinstance(node, list):
+                for item in node:
+                    walk(item)
+
+        walk(page.get("expanded_infobox"))
+        for _source_name, url, caption in found:
+            self.add(nodes["primary"], SCHEMA + "image", url)
+            if caption and not blank(caption):
+                image = local("image", page["pageid"], url[-24:])
+                self.typ(image, SCHEMA + "ImageObject")
+                self.add(image, SCHEMA + "contentUrl", url)
+                self.add(image, SCHEMA + "caption", literal(plain(caption)))
+                self.add(nodes["primary"], SCHEMA + "image", image)
+        if nodes.get("person"):
+            def signatures(node: object) -> None:
+                if isinstance(node, dict):
+                    data = node.get("data")
+                    if node.get("type") == "data" and isinstance(data, dict) and str(data.get("source") or "").casefold() == "signature":
+                        self.emit_signature(wiki, nodes["person"], str(data.get("value") or ""))
+                    for value in node.values():
+                        signatures(value)
+                elif isinstance(node, list):
+                    for value in node:
+                        signatures(value)
+
+            signatures(page.get("expanded_infobox"))
+
+    def emit_lyrics(self, wiki: str, page: dict, nodes: dict[str, str]) -> None:
+        work = nodes.get("work")
+        if not work:
+            return
+        wordings: dict[str, str] = {}
+        for name, params in templates_of(page.get("wikitext") or ""):
+            if name != "lyrics":
+                continue
+            for key, lang in LYRIC_LANG.items():
+                raw = "".join(params.get(key, []))
+                text = wording_of(raw)
+                if not text:
+                    continue
+                iri = local("lyrics", wiki, page["pageid"], key)
+                wordings[key] = iri
+                self.typ(iri, CP + "LyricsText")
+                self.derive(iri, page["url"])
+                self.add(iri, SCHEMA + "text", literal(text))
+                self.add(iri, SCHEMA + "inLanguage", literal(lang))
+                self.add(work, SCHEMA + "lyrics", iri)
+            roman = wording_of("".join(params.get("rom", [])))
+            if roman:
+                iri = local("lyrics", wiki, page["pageid"], "rom")
+                self.typ(iri, CP + "LyricsText")
+                self.derive(iri, page["url"])
+                self.add(iri, SCHEMA + "text", literal(roman))
+                source_wording = wordings.get("han") or wordings.get("kor") or work
+                self.add(iri, CP + "romanizationOf", source_wording)
+                self.add(work, SCHEMA + "lyrics", iri)
+            for key in ("performance", "coachella"):
+                text = wording_of("".join(params.get(key, [])))
+                if not text:
+                    continue
+                iri = local("lyrics", wiki, page["pageid"], key)
+                self.typ(iri, CP + "LyricsText")
+                self.derive(iri, page["url"])
+                self.add(iri, SCHEMA + "text", literal(text))
+                self.add(work, CP + "performanceLyrics", iri)
+            korean = wordings.get("han") or wordings.get("kor")
+            if korean:
+                for key in ("eng", "spa", "ind"):
+                    if key in wordings:
+                        self.add(korean, SCHEMA + "workTranslation", wordings[key])
+            self.emit_sung_lines(wiki, page, wordings.get("han"))
+
+    def emit_sung_lines(self, wiki: str, page: dict, lyrics_iri: str | None) -> None:
+        if not lyrics_iri:
+            return
+        parsed = mwparserfromhell.parse(re.sub(r"</?poem[^>]*>", "", page.get("wikitext") or "", flags=re.I))
+        index = 0
+        for template in parsed.filter_templates():
+            if template_name(template.name) != "color lyrics" or not template.has("1") or not template.has("2"):
+                continue
+            singer = plain(str(template.get("1").value))
+            text = plain(str(template.get("2").value))
+            if not text:
+                continue
+            index += 1
+            line = local("line", wiki, page["pageid"], index)
+            self.typ(line, CP + "LyricsText")
+            self.derive(line, page["url"])
+            self.add(line, SCHEMA + "text", literal(text))
+            self.add(lyrics_iri, SCHEMA + "hasPart", line)
+            if singer.casefold() == "all":
+                continue
+            person = self.slot(wiki, singer, "artist") or self.ensure_named(wiki, singer, SCHEMA + "Person")
+            self.add(line, CP + "sungBy", person)
+
+    def emit_links(self, wiki: str, page: dict, nodes: dict[str, str]) -> None:
+        source = nodes["primary"]
+        for link in page.get("links") or []:
+            if link.get("ns") not in {0, 114}:
+                continue
+            target = self.page_by_title(wiki, link.get("title") or "")
+            if not target:
+                continue
+            self.add(page["url"], SCHEMA + "relatedLink", target["url"])
+            target_nodes = self.nodes.get((wiki, target["pageid"]))
+            if target_nodes:
+                self.add(source, CP + "relatedEntity", target_nodes["primary"])
+        for link in page.get("langlinks") or []:
+            url = link.get("url")
+            if not url:
+                continue
+            self.add(page["url"], SCHEMA + "relatedLink", url)
+            stub = local("lang", wiki, page["pageid"], link.get("lang") or "und")
+            self.typ(stub, SCHEMA + "Thing")
+            self.derive(stub, page["url"])
+            self.label(stub, link.get("title") or "", link.get("lang") if len(link.get("lang") or "") == 2 else None)
+            self.add(stub, SCHEMA + "inLanguage", literal(link.get("lang") or ""))
+            self.add(source, CP + "languageCounterpart", stub)
+        for item in page.get("extlinks") or []:
+            url = item if isinstance(item, str) else item.get("url") if isinstance(item, dict) else ""
+            if isinstance(url, str) and url.startswith("http"):
+                self.add(page["url"], SCHEMA + "relatedLink", url)
+        for item in page.get("iwlinks") or []:
+            url = item.get("url") if isinstance(item, dict) else item
+            if isinstance(url, str) and url.startswith("http"):
+                self.add(page["url"], SCHEMA + "relatedLink", url)
+
+    def add_tracklist(
+        self,
+        wiki: str,
+        page: dict,
+        hosts: list[str],
+        tracks: list[tuple],
+        name: str,
+        index: int,
+        nodes: dict[str, str] | None = None,
+    ) -> None:
+        if not hosts or not tracks:
+            return
+        listing = local("tracklist", wiki, page["pageid"], index)
+        self.typ(listing, SCHEMA + "ItemList")
+        self.derive(listing, page["url"])
+        self.add(listing, SCHEMA + "itemListOrder", SCHEMA + "ItemListOrderAscending")
+        if name:
+            self.add(listing, SCHEMA + "name", literal(name))
+        for host in hosts:
+            self.add(host, SCHEMA + "track", listing)
+        for position, track in enumerate(tracks, start=1):
+            title, seconds = track[0], track[1]
+            item = local("track", wiki, page["pageid"], index, position)
+            note = track[2] if len(track) > 2 else None
+            lookup = base_title(title)
+            work = self.slot(wiki, lookup, "work") or self.slot(wiki, title, "work")
+            recording = self.slot(wiki, lookup, "recording") or self.slot(wiki, title, "recording")
+            if nodes and recording and recording == nodes.get("recording") and version_key(note):
+                recording = self.version_recording(wiki, page, nodes, note)
+            if not work:
+                work = self.ensure_named(wiki, lookup, SCHEMA + "MusicComposition")
+                self.works.add(work)
+            fresh = recording is None
+            if fresh:
+                recording = local("listed-recording", wiki, page["pageid"], index, position)
+                self.typ(recording, SCHEMA + "MusicRecording")
+                self.derive(recording, page["url"])
+                self.label(recording, title)
+                self.recordings.add(recording)
+                self.add(recording, SCHEMA + "recordingOf", work)
+            if seconds is not None and (fresh or not self.page_states_length(recording)):
+                duration = duration_ms(seconds * 1000)
+                if duration:
+                    self.add(recording, SCHEMA + "duration", literal(duration, datatype=XSD + "duration"))
+            self.typ(item, SCHEMA + "ListItem")
+            self.add(item, SCHEMA + "position", literal(str(position), datatype=XSD + "integer"))
+            self.add(item, SCHEMA + "item", recording)
+            self.add(listing, SCHEMA + "itemListElement", item)
+
+    def release_group(self, wiki: str, page: dict, nodes: dict[str, str]) -> str:
+        if nodes.get("album"):
+            return nodes["album"]
+        group = local("album", wiki, page["pageid"])
+        if group not in self.albums:
+            self.typ(group, SCHEMA + "MusicAlbum")
+            self.derive(group, page["url"])
+            self.label(group, page["title"], page.get("pagelanguage") or "en")
+            self.albums.add(group)
+        return group
+
+    def apply_combined_durations(self) -> None:
+        for wiki, page, nodes, duration, note in self.pending_combined:
+            keys = []
+            text = plain(note).casefold()
+            if "red" in text:
+                keys.append("red")
+            if "green" in text:
+                keys.append("green")
+            if "blue" in text:
+                keys.append("blue")
+            applied = False
+            for key in keys:
+                iri = self.version_recordings.get((wiki, page["pageid"], key))
+                if iri:
+                    self.add(iri, SCHEMA + "duration", literal(duration, datatype=XSD + "duration"))
+                    applied = True
+            if not applied and nodes.get("recording"):
+                self.add(nodes["recording"], SCHEMA + "duration", literal(duration, datatype=XSD + "duration"))
+        self.pending_combined = []
+
+    def emit_listing(self, wiki: str, page: dict, nodes: dict[str, str]) -> None:
+        wikitext = page.get("wikitext") or ""
+        if nodes.get("album"):
+            hosts = [nodes["album"]]
+            if nodes.get("release"):
+                hosts.append(nodes["release"])
+            self.add_tracklist(wiki, page, hosts, listed_tracks(wikitext), "", 0, nodes)
+            return
+        if not nodes.get("release"):
+            return
+        editions = edition_lists(wikitext)
+        if editions:
+            group = self.release_group(wiki, page, nodes)
+            for index, (name, tracks) in enumerate(editions, start=1):
+                edition = local("release", wiki, page["pageid"], index)
+                self.typ(edition, SCHEMA + "MusicRelease")
+                self.typ(edition, MO + "Release")
+                self.derive(edition, page["url"])
+                self.label(edition, name)
+                self.add(group, SCHEMA + "albumRelease", edition)
+                self.linked_releases.add(edition)
+                self.add_tracklist(wiki, page, [edition], tracks, name, index, nodes)
+            return
+        self.add_tracklist(wiki, page, [nodes["release"]], listed_tracks(wikitext), "", 0, nodes)
+
+    def emit_matches(self) -> None:
+        for match in self.matches:
+            if match.get("status") != "matched" or not match.get("mbid"):
+                continue
+            key = (match["wiki"], match["pageid"])
+            nodes = self.nodes.get(key)
+            if not nodes:
+                continue
+            if match["entity_type"] == "artist":
+                self.add(nodes["primary"], OWL_SAME, mb("artist", match["mbid"]))
+            elif match["entity_type"] == "album":
+                self.add(nodes["primary"], OWL_SAME, mb("release-group", match["mbid"]))
+            elif match["entity_type"] == "song" and match.get("mb_type") == "recording":
+                recording = nodes.get("recording")
+                if recording:
+                    matched = mb("recording", match["mbid"])
+                    self.add(recording, OWL_SAME, matched)
+                    self.matched_recordings.add(match["mbid"])
+                    self.recording_work[matched] = nodes["work"]
+                    source = f"https://musicbrainz.org/ws/2/recording/{match['mbid']}"
+                    self.typ(source, PROV + "Entity")
+                    self.typ(matched, SCHEMA + "MusicRecording")
+                    self.derive(matched, source)
+                    if match.get("mb_name"):
+                        self.label(matched, match["mb_name"])
+            elif match["entity_type"] == "song" and match.get("mb_type") == "release-group":
+                album = local("album", match["wiki"], match["pageid"])
+                if album not in self.albums:
+                    self.typ(album, SCHEMA + "MusicAlbum")
+                    self.derive(album, self.pages[key]["url"])
+                    self.label(album, match.get("title") or "")
+                    self.albums.add(album)
+                self.add(album, OWL_SAME, mb("release-group", match["mbid"]))
+
+    def emit_musicbrainz(self) -> None:
+        artist_ids = set()
+        for artist in self.artists:
+            iri = mb("artist", artist["id"])
+            artist_ids.add(artist["id"])
+            source = f"https://musicbrainz.org/ws/2/artist/{artist['id']}"
+            self.typ(source, PROV + "Entity")
+            self.typ(iri, SCHEMA + "Person" if artist.get("type") == "Person" else SCHEMA + "MusicGroup")
+            self.derive(iri, source)
+            self.label(iri, artist.get("name") or "")
+            if artist.get("sort-name"):
+                self.add(iri, CP + "sortName", literal(artist["sort-name"]))
+            if artist.get("disambiguation"):
+                self.add(iri, SCHEMA + "disambiguatingDescription", literal(artist["disambiguation"]))
+            if artist.get("area"):
+                area = artist["area"]["name"] if isinstance(artist["area"], dict) else str(artist["area"])
+                if area:
+                    self.typ(iri, MO + "MusicArtist")
+                    self.add(iri, MO + "origin", self.ensure_named("musicbrainz", area, SCHEMA + "Place"))
+            life = artist.get("life-span") or {}
+            begin = one_date(life.get("begin") or "")
+            end = one_date(life.get("end") or "") if life.get("end") else None
+            if artist.get("type") == "Person":
+                if begin:
+                    self.add(iri, SCHEMA + "birthDate", literal(begin[0], datatype=begin[1]))
+                if end:
+                    self.add(iri, SCHEMA + "deathDate", literal(end[0], datatype=end[1]))
+            else:
+                if begin:
+                    self.add(iri, SCHEMA + "foundingDate", literal(begin[0], datatype=begin[1]))
+                if end:
+                    self.add(iri, SCHEMA + "dissolutionDate", literal(end[0], datatype=end[1]))
+            for alias in artist.get("aliases") or []:
+                alias_type = (alias.get("type") or "").casefold()
+                if alias_type == "search hint" or not alias.get("name"):
+                    continue
+                if alias.get("type") is None and not alias.get("locale"):
+                    continue
+                tagged = language_tag(alias.get("locale")) or script_lang(alias["name"])
+                if alias_type == "legal name" and artist.get("type") == "Person":
+                    self.add_name(iri, CP + "personalLegalName", alias["name"], tagged)
+                else:
+                    self.add_name(iri, SCHEMA + "alternateName", alias["name"], tagged)
+            for tag in artist.get("tags") or []:
+                if tag.get("name"):
+                    self.add(iri, SCHEMA + "keywords", literal(tag["name"]))
+            self.emit_artist_relations(iri, artist)
+        for group in self.groups:
+            iri = mb("release-group", group["id"])
+            source = f"https://musicbrainz.org/ws/2/release-group/{group['id']}"
+            self.typ(source, PROV + "Entity")
+            self.typ(iri, SCHEMA + "MusicAlbum")
+            self.derive(iri, source)
+            self.label(iri, group.get("title") or "")
+            if group.get("disambiguation"):
+                self.add(iri, SCHEMA + "disambiguatingDescription", literal(group["disambiguation"]))
+            primary = RELEASE_KIND.get((group.get("primary-type") or "").casefold())
+            if primary:
+                self.add(iri, SCHEMA + "albumReleaseType", primary)
+            for secondary in group.get("secondary-types") or []:
+                production = PRODUCTION.get(secondary.casefold())
+                if production:
+                    self.add(iri, SCHEMA + "albumProductionType", production)
+            first = one_date(group.get("first-release-date") or "")
+            if first:
+                self.add(iri, SCHEMA + "datePublished", literal(first[0], datatype=first[1]))
+            for credit in group.get("artist-credit") or []:
+                artist = (credit.get("artist") or {}).get("id")
+                if artist:
+                    self.add(iri, SCHEMA + "byArtist", mb("artist", artist))
+            text = credit_text(group.get("artist-credit") or [])
+            if text:
+                self.add(iri, SCHEMA + "creditText", literal(text))
+            for tag in group.get("tags") or []:
+                if tag.get("name"):
+                    self.add(iri, SCHEMA + "keywords", literal(tag["name"]))
+        for release in self.releases:
+            self.emit_release(release)
+
+    def emit_artist_relations(self, iri: str, artist: dict) -> None:
+        for relation in artist.get("relations") or []:
+            if relation.get("target-type") == "url":
+                url = ((relation.get("url") or {}).get("resource"))
+                if not url:
+                    continue
+                predicate = SCHEMA + "sameAs" if relation.get("type", "").casefold() in SAME_URLS else SCHEMA + "url"
+                if relation.get("type") == "image":
+                    predicate = SCHEMA + "image"
+                self.add(iri, predicate, url)
+                continue
+            other = (relation.get("artist") or {}).get("id")
+            if not other:
+                continue
+            target = mb("artist", other)
+            forward = relation.get("direction") != "backward"
+            source, dest = (iri, target) if forward else (target, iri)
+            kind = relation.get("type")
+            begin = one_date(relation.get("begin") or "")
+            end = one_date(relation.get("end") or "") if relation.get("end") else None
+            if kind == "member of band":
+                person = iri if forward else target
+                group = target if forward else iri
+                if begin or end:
+                    person_id = person.rsplit("/", 1)[-1]
+                    group_id = group.rsplit("/", 1)[-1]
+                    role = local("mb-role", person_id, group_id, relation.get("begin") or "open")
+                    self.typ(role, SCHEMA + "OrganizationRole")
+                    self.add(role, SCHEMA + "member", group)
+                    if begin:
+                        self.add(role, SCHEMA + "startDate", literal(begin[0], datatype=begin[1]))
+                    if end:
+                        self.add(role, SCHEMA + "endDate", literal(end[0], datatype=end[1]))
+                    self.add(person, SCHEMA + "memberOf", role)
+                else:
+                    self.add(person, SCHEMA + "memberOf", group)
+            elif kind == "parent":
+                self.add(dest, SCHEMA + "parent", source)
+            elif kind == "sibling":
+                self.add(iri, SCHEMA + "sibling", target)
+            elif kind == "married":
+                self.add(iri, SCHEMA + "spouse", target)
+            elif kind == "founder":
+                self.add(dest, SCHEMA + "founder", source)
+            elif kind == "is person":
+                self.add(iri, OWL_SAME, target)
+            elif kind == "artist rename":
+                other_name = (relation.get("artist") or {}).get("name")
+                if other_name:
+                    self.add(iri, SCHEMA + "alternateName", literal(other_name))
+            elif kind == "collaboration":
+                self.add(source, CP + "collaboration", dest)
+            elif kind == "tribute":
+                self.add(source, CP + "tributeTo", dest)
+            elif kind in {"supporting musician", "vocal supporting musician", "instrumental supporting musician"}:
+                self.add(source, CP + "supportingPerformer", dest)
+            elif kind == "involved with":
+                self.add(source, CP + "partner", dest)
+
+    def emit_release(self, release: dict) -> None:
+        iri = mb("release", release["id"])
+        source = f"https://musicbrainz.org/ws/2/release/{release['id']}"
+        self.typ(source, PROV + "Entity")
+        self.typ(iri, SCHEMA + "MusicRelease")
+        self.typ(iri, MO + "Release")
+        self.derive(iri, source)
+        self.label(iri, release.get("title") or "")
+        if release.get("disambiguation"):
+            self.add(iri, SCHEMA + "disambiguatingDescription", literal(release["disambiguation"]))
+        group = (release.get("release-group") or {}).get("id")
+        if group:
+            self.add(mb("release-group", group), SCHEMA + "albumRelease", iri)
+        status = STATUS.get((release.get("status") or "").casefold())
+        if status:
+            self.add(iri, MO + "release_status", status)
+        if release.get("barcode"):
+            self.add(iri, MO + "gtin", literal(str(release["barcode"])))
+        if release.get("country"):
+            country = local("country", release["country"])
+            self.typ(country, SCHEMA + "Country")
+            self.add(country, SCHEMA + "identifier", literal(release["country"]))
+            self.add(iri, MO + "publishing_location", country)
+        parsed = one_date(release.get("date") or "")
+        if parsed:
+            event = local("mb-publication", release["id"])
+            self.typ(event, SCHEMA + "PublicationEvent")
+            self.derive(event, source)
+            self.add(event, SCHEMA + "startDate", literal(parsed[0], datatype=parsed[1]))
+            self.add(iri, SCHEMA + "publication", event)
+        for credit in release.get("artist-credit") or []:
+            artist = (credit.get("artist") or {}).get("id")
+            if artist:
+                self.add(iri, SCHEMA + "byArtist", mb("artist", artist))
+        text = credit_text(release.get("artist-credit") or [])
+        if text:
+            self.add(iri, SCHEMA + "creditText", literal(text))
+        for medium in release.get("media") or []:
+            disc = local("mb-disc", release["id"], medium.get("position") or 1)
+            self.typ(disc, SCHEMA + "ItemList")
+            self.derive(disc, source)
+            self.add(iri, SCHEMA + "track", disc)
+            self.add(disc, SCHEMA + "itemListOrder", SCHEMA + "ItemListOrderAscending")
+            disc_position = medium.get("position")
+            if str(disc_position).isdigit():
+                self.add(disc, SCHEMA + "position", literal(str(disc_position), datatype=XSD + "integer"))
+            mapped = FORMATS.get((medium.get("format") or "").casefold())
+            if mapped:
+                self.add(iri, SCHEMA + "musicReleaseFormat", mapped)
+            for track in medium.get("tracks") or []:
+                recording_id = ((track.get("recording") or {}).get("id"))
+                if not recording_id:
+                    continue
+                recording = mb("recording", recording_id)
+                self.emit_mb_recording(track, recording, source)
+                item = local("mb-item", release["id"], medium.get("position") or 1, track.get("position") or track.get("number") or 0)
+                self.typ(item, SCHEMA + "ListItem")
+                position = track.get("number") or track.get("position")
+                if str(position).isdigit():
+                    self.add(item, SCHEMA + "position", literal(str(position), datatype=XSD + "integer"))
+                elif position not in (None, ""):
+                    self.add(item, SCHEMA + "position", literal(str(position)))
+                self.add(item, SCHEMA + "item", recording)
+                self.add(disc, SCHEMA + "itemListElement", item)
+
+    def emit_mb_recording(self, track: dict, recording: str, source: str) -> None:
+        info = track.get("recording") or {}
+        self.typ(recording, SCHEMA + "MusicRecording")
+        self.derive(recording, source)
+        self.label(recording, info.get("title") or track.get("title") or "")
+        if info.get("disambiguation"):
+            self.add(recording, SCHEMA + "disambiguatingDescription", literal(info["disambiguation"]))
+        duration = duration_ms(info.get("length") if info.get("length") is not None else track.get("length"))
+        if duration:
+            self.add(recording, SCHEMA + "duration", literal(duration, datatype=XSD + "duration"))
+        self.recordings.add(recording)
+        if recording not in self.recording_work and info.get("id") not in self.matched_recordings:
+            work = local("mb-work", info.get("id") or recording)
+            self.typ(work, SCHEMA + "MusicComposition")
+            self.derive(work, source)
+            self.label(work, info.get("title") or track.get("title") or "")
+            self.works.add(work)
+            self.recording_work[recording] = work
+            self.add(recording, SCHEMA + "recordingOf", work)
+        elif info.get("id") in self.matched_recordings:
+            work = self.recording_work.get(recording)
+            if work:
+                self.add(recording, SCHEMA + "recordingOf", work)
+
+
+def release_page(iri: str) -> tuple[str, str]:
+    parts = iri.rstrip("/").split("/")
+    if len(parts) >= 2 and parts[-1].isdigit() and parts[-2].isdigit():
+        return parts[-3], parts[-2]
+    return parts[-2], parts[-1]
+
+
+def kind_is_album(nodes: dict[str, str]) -> bool:
+    return "album" in nodes and nodes.get("primary") == nodes.get("album")
+
+
+def mb(kind: str, identifier: str) -> str:
+    slug = {"release-group": "release-group", "artist": "artist", "release": "release", "recording": "recording"}[kind]
+    return f"https://musicbrainz.org/{slug}/{identifier}"
+
+
+def check(builder: Builder) -> dict[str, int]:
+    triples = builder.graph.triples
+    lyrics_objects = {obj for _, pred, obj in triples if pred == SCHEMA + "lyrics"}
+    literal_lyrics = [obj for obj in lyrics_objects if obj.startswith('"')]
+    untyped = []
+    types: dict[str, set[str]] = {}
+    for subject, pred, obj in triples:
+        if pred == RDF_TYPE:
+            types.setdefault(subject, set()).add(obj)
+    for obj in lyrics_objects:
+        if CP + "LyricsText" not in types.get(obj, set()):
+            untyped.append(obj)
+    collapsed = []
+    for subject, pred, obj in triples:
+        if pred == OWL_SAME and subject in builder.works and (obj in builder.recordings or "/recording/" in obj):
+            collapsed.append((subject, obj))
+        if pred == OWL_SAME and subject in builder.works and "/release-group/" in obj:
+            collapsed.append((subject, obj))
+    same_as = sum(1 for _, pred, obj in triples if pred == OWL_SAME and "musicbrainz.org" in obj)
+    durations = {(subj, obj) for subj, pred, obj in triples if pred == SCHEMA + "duration"}
+    conflicts = 0
+    for subject, pred, obj in triples:
+        if pred != OWL_SAME or "/recording/" not in obj:
+            continue
+        left = {value for (iri, value) in durations if iri == subject}
+        right = {value for (iri, value) in durations if iri == obj}
+        if left and right and left != right:
+            conflicts += 1
+    dbpedia = [pred for _, pred, obj in triples if "dbpedia.org/ontology" in pred or "dbpedia.org/ontology" in obj]
+    report = {
+        "triples": len(triples),
+        "literal_lyrics": len(literal_lyrics),
+        "untyped_lyrics": len(untyped),
+        "collapsed_works": len(collapsed),
+        "musicbrainz_sameas": same_as,
+        "duration_conflicts_kept": conflicts,
+        "dbpedia_terms": len(dbpedia),
+        "related_entities": sum(1 for _, pred, _ in triples if pred == CP + "relatedEntity"),
+        "related_links": sum(1 for _, pred, _ in triples if pred == SCHEMA + "relatedLink"),
+    }
+    problems = []
+    if report["literal_lyrics"] or report["untyped_lyrics"]:
+        problems.append("lyrics are not wordings")
+    if report["collapsed_works"]:
+        problems.append("a composition was identified with a recording or release group")
+    if report["dbpedia_terms"]:
+        problems.append("DBpedia terms were emitted")
+    if report["related_entities"] == 0 or report["related_links"] == 0:
+        problems.append("page links and entity links were not both emitted")
+    matched = [match for match in builder.matches if match.get("status") == "matched" and match.get("mbid")]
+    if len(matched) != 408:
+        problems.append(f"match file no longer has 408 matches ({len(matched)})")
+    linked = {obj for _, pred, obj in triples if pred == OWL_SAME}
+    missing_matches = 0
+    for match in matched:
+        if match["entity_type"] == "artist":
+            iri = mb("artist", match["mbid"])
+        elif match["entity_type"] == "album" or match.get("mb_type") == "release-group":
+            iri = mb("release-group", match["mbid"])
+        else:
+            iri = mb("recording", match["mbid"])
+        if iri not in linked:
+            missing_matches += 1
+    report["matched_sameas"] = len(matched) - missing_matches
+    if missing_matches:
+        problems.append(f"{missing_matches} matched entities have no owl:sameAs")
+    page_urls = {page.get("url") for page in builder.pages.values()}
+    web_pages = {subject for subject, pred, obj in triples if pred == RDF_TYPE and obj == SCHEMA + "WebPage"}
+    report["wiki_pages"] = len(page_urls & web_pages)
+    report["wiki_pages_extracted"] = len(page_urls)
+    if page_urls - web_pages:
+        problems.append(f"{len(page_urls - web_pages)} extracted pages are missing from the graph")
+    report["animals"] = sum(1 for subject, kinds in types.items() if CP + "Animal" in kinds and "/animal/" in subject)
+    report["pairings"] = sum(1 for subject, kinds in types.items() if CP + "FanPairing" in kinds and "/pairing/" in subject)
+    if report["animals"] == 0 or report["pairings"] == 0:
+        problems.append("animals or fan pairings have no instances")
+    junk_people = []
+    for subject, pred, obj in triples:
+        if pred != SCHEMA + "name" or "/name/" not in subject or "/Person/" not in subject or not obj.startswith('"'):
+            continue
+        value, _lang = lexical(obj)
+        cleaned = person_name(value)
+        if cleaned is None or cleaned != value:
+            junk_people.append(value)
+    report["junk_people"] = len(junk_people)
+    if junk_people:
+        problems.append(f"{len(junk_people)} person names are dates or credit fragments")
+    release_objects = {obj for _, pred, obj in triples if pred == SCHEMA + "albumRelease"}
+    missing_release_links = [iri for iri in builder.linked_releases if iri not in release_objects]
+    report["local_releases_linked"] = len(builder.linked_releases) - len(missing_release_links)
+    if missing_release_links:
+        problems.append(f"{len(missing_release_links)} local releases are not linked to an album")
+    report["schema_track"] = sum(1 for _, pred, _ in triples if pred == SCHEMA + "track")
+    if report["schema_track"] == 0:
+        problems.append("ordered tracklists are not using schema:track")
+    mb_releases = {
+        subject for subject, pred, obj in triples
+        if pred == RDF_TYPE and obj == SCHEMA + "MusicRelease" and subject.startswith("https://musicbrainz.org/release/")
+    }
+    report["musicbrainz_releases"] = len(mb_releases)
+    if len(mb_releases) != 64:
+        problems.append(f"MusicBrainz releases are {len(mb_releases)}, not 64")
+    mb_tracks = sum(1 for subject, pred, obj in triples if pred == RDF_TYPE and obj == SCHEMA + "ListItem" and "/mb-item/" in subject)
+    report["musicbrainz_tracks"] = mb_tracks
+    if mb_tracks != 696:
+        problems.append(f"MusicBrainz track occurrences are {mb_tracks}, not 696")
+    untagged_hangul = 0
+    tagged_names = 0
+    for _, pred, obj in triples:
+        if pred not in {SCHEMA + "name", SCHEMA + "alternateName"} or not obj.startswith('"'):
+            continue
+        value, lang = lexical(obj)
+        if lang:
+            tagged_names += 1
+        elif re.search(r"[\uac00-\ud7af]", value):
+            untagged_hangul += 1
+    report["tagged_names"] = tagged_names
+    report["untagged_hangul_names"] = untagged_hangul
+    if untagged_hangul:
+        problems.append(f"{untagged_hangul} Hangul names have no language tag")
+    cross_page = 0
+    for subject, pred, obj in triples:
+        if pred != SCHEMA + "albumRelease" or "/id/album/" not in subject or "/id/release/" not in obj:
+            continue
+        if release_page(subject) != release_page(obj):
+            cross_page += 1
+    report["cross_page_album_releases"] = cross_page
+    if cross_page:
+        problems.append(f"{cross_page} song releases are typed as editions of another album")
+    mistyped_labels = 0
+    for subject, pred, _obj in triples:
+        if pred == SCHEMA + "recordLabel" and SCHEMA + "MusicRelease" not in types.get(subject, set()):
+            mistyped_labels += 1
+    report["record_label_outside_release"] = mistyped_labels
+    if mistyped_labels:
+        problems.append(f"{mistyped_labels} recordLabel statements are not on a music release")
+    unresolved_redirects = 0
+    for (wiki, _pageid), page in builder.pages.items():
+        if not page.get("redirect"):
+            continue
+        target = builder.page_by_title(wiki, page.get("redirect_target") or "")
+        if not target or target.get("redirect"):
+            continue
+        nodes = builder.nodes.get((wiki, target["pageid"]))
+        if not nodes or (page["url"], SCHEMA + "mainEntity", nodes["primary"]) not in triples:
+            unresolved_redirects += 1
+    report["unresolved_redirects"] = unresolved_redirects
+    if unresolved_redirects:
+        problems.append(f"{unresolved_redirects} redirects do not resolve to their target entity")
+    maroon = [
+        subject for subject, pred, obj in triples
+        if pred == SCHEMA + "name" and lexical(obj)[0] == "Maroon 5"
+    ]
+    if not maroon or any(SCHEMA + "MusicGroup" not in types.get(subject, set()) for subject in maroon):
+        problems.append("Maroon 5 is not typed as a music group")
+    if any(SCHEMA + "Person" in types.get(subject, set()) for subject in maroon):
+        problems.append("Maroon 5 is typed as a person")
+    song = builder.nodes.get(("shaniapedia", 288), {})
+    album_page = builder.nodes.get(("shaniapedia", 207), {})
+    recording = song.get("recording")
+    album_iri = album_page.get("album")
+    in_album = [obj for subj, pred, obj in triples if subj == recording and pred == SCHEMA + "inAlbum"]
+    if album_iri not in in_album or any("/name/" in obj for obj in in_album):
+        problems.append("Up! does not point at the existing album")
+    song_durations = {obj for subj, pred, obj in triples if subj == recording and pred == SCHEMA + "duration"}
+    if '"PT2M53S"^^xsd:duration' in song_durations and '"PT3M13S"^^xsd:duration' in song_durations:
+        problems.append("Up! version durations are on the same recording")
+    red = CP + "id/recording-version/shaniapedia/288/red"
+    green = CP + "id/recording-version/shaniapedia/288/green"
+    blue = CP + "id/recording-version/shaniapedia/288/blue"
+    if CP + "id/recording-version/shaniapedia/288/red-green" in types:
+        problems.append("Up! combined version label created a recording")
+    for version in (red, green):
+        if '"PT2M53S"^^xsd:duration' not in {obj for subj, pred, obj in triples if subj == version and pred == SCHEMA + "duration"}:
+            problems.append("Up! red and green duration 2:53 was not kept")
+    if '"PT3M13S"^^xsd:duration' not in {obj for subj, pred, obj in triples if subj == blue and pred == SCHEMA + "duration"}:
+        problems.append("Up! blue duration 3:13 was not kept")
+    release = song.get("release")
+    if any(subj == release and pred == SCHEMA + "track" for subj, pred, _obj in triples):
+        problems.append("Up! edition tracklists are still on one release")
+    edition_releases = {
+        subject for subject, pred, obj in triples
+        if pred == RDF_TYPE and obj == SCHEMA + "MusicRelease" and subject.startswith(CP + "id/release/shaniapedia/288/")
+    }
+    if len(edition_releases) != 8:
+        problems.append(f"Up! edition releases are {len(edition_releases)}, not 8")
+    for listing in [obj for subj, pred, obj in triples if subj in edition_releases and pred == SCHEMA + "track"]:
+        count = sum(1 for subj, pred, _obj in triples if subj == listing and pred == SCHEMA + "itemListElement")
+        if count >= 19:
+            problems.append("Up! single has the album tracklist")
+    album_lists = [obj for subj, pred, obj in triples if subj == album_iri and pred == SCHEMA + "track"]
+    album_count = max(
+        (sum(1 for subj, pred, _obj in triples if subj == listing and pred == SCHEMA + "itemListElement") for listing in album_lists),
+        default=0,
+    )
+    if album_count != 19:
+        problems.append(f"Up! album tracklist has {album_count} tracks")
+    for wiki, pageid, label in (("shaniapedia", None, "Shania Twain"), ("aya_nakamura", None, "Aya Nakamura")):
+        pages = [page for (found_wiki, _pageid), page in builder.pages.items() if found_wiki == wiki and page.get("title") == label]
+        if not pages:
+            problems.append(f"{label} page is missing")
+            continue
+        nodes = builder.nodes.get((wiki, pages[0]["pageid"]), {})
+        labels = [obj for subj, pred, obj in triples if subj == nodes.get("primary") and pred == CP + "artistLabel"]
+        if not labels:
+            problems.append(f"{label} record labels were dropped")
+    rec_people = [
+        subject for subject, pred, obj in triples
+        if pred == SCHEMA + "name" and lexical(obj)[0] == "Rec. 118" and SCHEMA + "Person" in types.get(subject, set())
+    ]
+    if rec_people:
+        problems.append("Rec. 118 is typed as a person")
+    self_derived = sum(
+        1 for subj, pred, obj in triples
+        if pred == PROV + "wasDerivedFrom" and subj == obj and subj in page_urls
+    )
+    report["self_derived_pages"] = self_derived
+    if self_derived:
+        problems.append(f"{self_derived} wiki pages are derived from themselves")
+    local_releases = {
+        subject for subject, pred, obj in triples
+        if pred == RDF_TYPE and obj == SCHEMA + "MusicRelease" and subject.startswith(CP + "id/release/")
+    }
+    tracked = {subject for subject, pred, _obj in triples if pred == SCHEMA + "track"}
+    report["local_releases"] = len(local_releases)
+    report["local_releases_without_tracklist"] = len(local_releases - tracked)
+    unnamed_recordings = 0
+    for match in matched:
+        if match.get("mb_type") != "recording" or not match.get("mb_name"):
+            continue
+        iri = mb("recording", match["mbid"])
+        names = {lexical(obj)[0] for subj, pred, obj in triples if subj == iri and pred == SCHEMA + "name"}
+        pieces = {part for part, _lang in name_literals(match["mb_name"])}
+        if match["mb_name"] not in names and plain(match["mb_name"]) not in names and not pieces <= names:
+            unnamed_recordings += 1
+    report["matched_recordings_without_name"] = unnamed_recordings
+    if unnamed_recordings:
+        problems.append(f"{unnamed_recordings} matched recordings have no verified name")
+    bmi = CP + "id/name/shaniapedia/Organization/BMI"
+    if any(pred in {CP + "artistLabel", SCHEMA + "recordLabel"} and obj == bmi for _subj, pred, obj in triples):
+        problems.append("BMI is modeled as a record label")
+    exact_names = {lexical(obj)[0] for _subj, pred, obj in triples if pred == SCHEMA + "name" and obj.startswith('"')}
+    for required in ("-R-", "KILL THIS LOVE -JP ver.-", "BLACKPINK 2019-2020 WORLD TOUR IN YOUR AREA -TOKYO DOME-"):
+        if required not in exact_names:
+            problems.append(f"name {required} was altered")
+    shania = builder.nodes.get(("shaniapedia", 161), {})
+    signatures = [obj for subj, pred, obj in triples if subj == shania.get("person") and pred == CP + "signature"]
+    if not any("Shania_Twain_sig" in obj for obj in signatures):
+        problems.append("Shania Twain signature was not transferred")
+    aya = builder.pages.get(("aya_nakamura", 145))
+    gallery = builder.pages.get(("aya_nakamura", 325))
+    if not aya or not gallery or (aya["url"], SCHEMA + "relatedLink", gallery["url"]) not in triples:
+        problems.append("Gallery:Aya Nakamura link from Aya Nakamura is missing")
+    wiki_home = builder.pages.get(("aya_nakamura", 1))
+    if not wiki_home or not gallery or (wiki_home["url"], SCHEMA + "relatedLink", gallery["url"]) not in triples:
+        problems.append("Gallery:Aya Nakamura link from the wiki home page is missing")
+    descriptions = sum(1 for _subj, pred, _obj in triples if pred == SCHEMA + "description")
+    report["descriptions"] = descriptions
+    if descriptions == 0:
+        problems.append("source descriptions were not transferred")
+    iri_signatures = [
+        obj for _subj, pred, obj in triples
+        if pred == CP + "signature" and not obj.startswith('"')
+    ]
+    if iri_signatures:
+        problems.append("signature values are not literals")
+    format_recordings = [
+        subject for subject in types
+        if "/recording-version/" in subject and subject.rsplit("/", 1)[-1] in {"digital", "physical"}
+    ]
+    if format_recordings:
+        problems.append("distribution formats were modeled as recordings")
+    click = builder.nodes.get(("blackpink", 28060), {})
+    click_recording = click.get("recording")
+    click_durations = {obj for subj, pred, obj in triples if subj == click_recording and pred == SCHEMA + "duration"}
+    if '"PT5M18S"^^xsd:duration' in click_durations:
+        problems.append("Click physical total was placed on the song recording")
+    click_release = click.get("release")
+    release_durations = {obj for subj, pred, obj in triples if subj == click_release and pred == SCHEMA + "duration"}
+    if '"PT5M18S"^^xsd:duration' not in release_durations:
+        problems.append("Click physical total was not kept on the release")
+    edition_releases = {
+        subject for subject, pred, obj in triples
+        if pred == RDF_TYPE and obj == SCHEMA + "MusicRelease" and subject.startswith(CP + "id/release/") and subject.rstrip("/").split("/")[-1].isdigit() and subject.rstrip("/").split("/")[-2].isdigit()
+    }
+    linked = {obj for _subj, pred, obj in triples if pred == SCHEMA + "albumRelease"}
+    unlinked_editions = edition_releases - linked
+    report["edition_releases"] = len(edition_releases)
+    if unlinked_editions:
+        problems.append(f"{len(unlinked_editions)} edition releases are not linked to a release group")
+    if problems:
+        raise SystemExit("RDF check failed: " + "; ".join(problems))
+    return report
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Transform extracted Contrepoint data to RDF")
+    parser.add_argument("--output", type=Path, default=ROOT / "data" / "rdf" / "contrepoint.ttl")
+    args = parser.parse_args()
+    builder = Builder()
+    builder.load()
+    builder.build_pages()
+    builder.emit_matches()
+    builder.emit_musicbrainz()
+    report = check(builder)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    builder.graph.write(str(args.output))
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main()
