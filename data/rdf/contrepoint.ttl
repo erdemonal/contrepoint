@@ -19505,6 +19505,8 @@
     cp:personalLegalName "Julien Schwarzer" ;
     cp:sortName "SCH" .
 
+<https://musicbrainz.org/artist/08444411-1cb2-43e6-962b-8fa2fe04615b> schema:member <https://w3id.org/contrepoint/id/mb-role/71ff695e-896a-4043-aea4-93eadde08d09/08444411-1cb2-43e6-962b-8fa2fe04615b/2006> .
+
 <https://musicbrainz.org/artist/09d741fe-48c8-47c0-b0b1-ff92bbdf9b61> cp:tributeTo <https://musicbrainz.org/artist/faabb55d-3c9e-4c23-8779-732ac2ee2c0d> .
 
 <https://musicbrainz.org/artist/0a9bcd32-8099-47bf-a6f0-a75c51a8e40c> rdf:type prov:Entity ;
@@ -19667,7 +19669,6 @@
     schema:keywords "t-pop" ;
     schema:keywords "thai" ;
     schema:memberOf <https://musicbrainz.org/artist/17780ec8-35e5-4f92-9ee7-02fed482371f> ;
-    schema:memberOf <https://w3id.org/contrepoint/id/mb-role/30aeb57f-bb16-47fa-86ca-79fc57b4d12c/48646387-1664-4c9a-9139-9bfd091b823c/2016-08-08> ;
     schema:name "LISA" ;
     schema:sameAs <http://viaf.org/viaf/457162664392455001922> ;
     schema:sameAs <https://www.allmusic.com/artist/mn0004040519> ;
@@ -19830,6 +19831,10 @@
     schema:keywords "hip hop" ;
     schema:keywords "k-pop" ;
     schema:keywords "pop" ;
+    schema:member <https://w3id.org/contrepoint/id/mb-role/30aeb57f-bb16-47fa-86ca-79fc57b4d12c/48646387-1664-4c9a-9139-9bfd091b823c/2016-08-08> ;
+    schema:member <https://w3id.org/contrepoint/id/mb-role/779351de-0da5-4943-928b-495a3c40e8c0/48646387-1664-4c9a-9139-9bfd091b823c/2016-08-08> ;
+    schema:member <https://w3id.org/contrepoint/id/mb-role/7f233cda-eacb-4235-b681-5f7be343a1a2/48646387-1664-4c9a-9139-9bfd091b823c/2016-08-08> ;
+    schema:member <https://w3id.org/contrepoint/id/mb-role/f906154a-7011-49c3-8f6a-44ca83311b08/48646387-1664-4c9a-9139-9bfd091b823c/2016-08-08> ;
     schema:name "BLACKPINK" ;
     schema:sameAs <http://viaf.org/viaf/190150468299104171934> ;
     schema:sameAs <http://viaf.org/viaf/5158185816320062812> ;
@@ -19908,6 +19913,8 @@
 <https://musicbrainz.org/artist/497a0e14-be2d-491b-b9ac-5d05bacc89e2> cp:supportingPerformer <https://musicbrainz.org/artist/7f233cda-eacb-4235-b681-5f7be343a1a2> .
 
 <https://musicbrainz.org/artist/4a7e03fb-c7da-4cdd-ba95-d0910de45ced> cp:supportingPerformer <https://musicbrainz.org/artist/8ef1df30-ae4f-4dbd-9351-1a32b208a01e> .
+
+<https://musicbrainz.org/artist/4bc09c51-5d42-4c93-9ba6-8cc21a0edb8d> schema:member <https://w3id.org/contrepoint/id/mb-role/dbecd515-aac9-4e7b-808e-bca22809c316/4bc09c51-5d42-4c93-9ba6-8cc21a0edb8d/2009> .
 
 <https://musicbrainz.org/artist/4cece400-073b-4b2e-999e-c52b250cc487> schema:memberOf <https://musicbrainz.org/artist/db15e7aa-7b0b-400a-b8e3-dcb17e646e4a> .
 
@@ -20237,7 +20244,6 @@
     schema:keywords "rap fr" ;
     schema:keywords "rap" ;
     schema:keywords "trap" ;
-    schema:memberOf <https://w3id.org/contrepoint/id/mb-role/71ff695e-896a-4043-aea4-93eadde08d09/08444411-1cb2-43e6-962b-8fa2fe04615b/2006> ;
     schema:name "Damso" ;
     schema:sameAs <https://www.discogs.com/artist/4723212> ;
     schema:sameAs <https://www.wikidata.org/wiki/Q26255308> ;
@@ -20333,7 +20339,6 @@
     schema:keywords "k-pop" ;
     schema:keywords "pop" ;
     schema:keywords "rock" ;
-    schema:memberOf <https://w3id.org/contrepoint/id/mb-role/779351de-0da5-4943-928b-495a3c40e8c0/48646387-1664-4c9a-9139-9bfd091b823c/2016-08-08> ;
     schema:name "JENNIE" ;
     schema:sameAs <http://viaf.org/viaf/6155707102522412614> ;
     schema:sameAs <https://www.allmusic.com/artist/mn0003320990> ;
@@ -20431,6 +20436,11 @@
     schema:url <https://www.youtube.com/channel/UCNZzXf_9Vl1zKUG7ozbHVjA> ;
     cp:sortName "Ballerini, Kelsea" .
 
+<https://musicbrainz.org/artist/7a2e6b55-f149-4e74-be6a-30a1b1a387bb> schema:member <https://w3id.org/contrepoint/id/mb-role/dbecd515-aac9-4e7b-808e-bca22809c316/7a2e6b55-f149-4e74-be6a-30a1b1a387bb/1997> .
+
+<https://musicbrainz.org/artist/7dc8f5bd-9d0b-4087-9f73-dc164950bbd8> schema:member <https://w3id.org/contrepoint/id/mb-role/dbecd515-aac9-4e7b-808e-bca22809c316/7dc8f5bd-9d0b-4087-9f73-dc164950bbd8/1995> ;
+    schema:member <https://w3id.org/contrepoint/id/mb-role/dbecd515-aac9-4e7b-808e-bca22809c316/7dc8f5bd-9d0b-4087-9f73-dc164950bbd8/1996> .
+
 <https://musicbrainz.org/artist/7e9bd05a-117f-4cce-87bc-e011527a8b18> schema:parent <https://musicbrainz.org/artist/63e8d6f9-e247-45c9-aaf2-e079cddbdd54> .
 
 <https://musicbrainz.org/artist/7f233cda-eacb-4235-b681-5f7be343a1a2> mo:origin <https://w3id.org/contrepoint/id/name/musicbrainz/Place/South%20Korea> ;
@@ -20484,7 +20494,6 @@
     schema:keywords "k-pop" ;
     schema:keywords "korean ballad" ;
     schema:keywords "pop" ;
-    schema:memberOf <https://w3id.org/contrepoint/id/mb-role/7f233cda-eacb-4235-b681-5f7be343a1a2/48646387-1664-4c9a-9139-9bfd091b823c/2016-08-08> ;
     schema:name "ROSÉ" ;
     schema:sameAs <https://www.allmusic.com/artist/mn0004036243> ;
     schema:sameAs <https://www.discogs.com/artist/6771910> ;
@@ -20660,6 +20669,8 @@
     cp:personalLegalName "Alicia Dean" ;
     cp:sortName "Keys, Alicia" .
 
+<https://musicbrainz.org/artist/9968756b-d504-4c90-a184-776ba1dd32ea> schema:member <https://w3id.org/contrepoint/id/mb-role/e1f5c993-6f38-4471-aa04-36b22e3adae9/9968756b-d504-4c90-a184-776ba1dd32ea/1986> .
+
 <https://musicbrainz.org/artist/9b2b66ba-9548-4587-ac79-70273e1022f1> mo:origin <https://w3id.org/contrepoint/id/name/musicbrainz/Place/United%20Kingdom> ;
     rdf:type mo:MusicArtist ;
     rdf:type prov:Entity ;
@@ -20742,6 +20753,8 @@
     schema:url <https://www.youtube.com/channel/UCxrOSjIQ1MbK1hUohxZNwpA> ;
     cp:personalLegalName "Brandi Marie Carlile" ;
     cp:sortName "Carlile, Brandi" .
+
+<https://musicbrainz.org/artist/bc5e6e42-73ba-44fa-a41e-3379402f0429> schema:member <https://w3id.org/contrepoint/id/mb-role/dbecd515-aac9-4e7b-808e-bca22809c316/bc5e6e42-73ba-44fa-a41e-3379402f0429/1996> .
 
 <https://musicbrainz.org/artist/c4ac4b97-2eac-46f6-85ae-f916c93847e4> mo:origin <https://w3id.org/contrepoint/id/name/musicbrainz/Place/Nigeria> ;
     rdf:type mo:MusicArtist ;
@@ -20952,13 +20965,6 @@
     schema:memberOf <https://musicbrainz.org/artist/145a162f-1755-4c15-921d-916d4732b1e7> ;
     schema:memberOf <https://musicbrainz.org/artist/37b4f556-b4a6-492c-aeed-e46350a93d82> ;
     schema:memberOf <https://musicbrainz.org/artist/b9a9487b-abf6-4a95-a8fd-238cc093e99b> ;
-    schema:memberOf <https://w3id.org/contrepoint/id/mb-role/dbecd515-aac9-4e7b-808e-bca22809c316/4bc09c51-5d42-4c93-9ba6-8cc21a0edb8d/2009> ;
-    schema:memberOf <https://w3id.org/contrepoint/id/mb-role/dbecd515-aac9-4e7b-808e-bca22809c316/7a2e6b55-f149-4e74-be6a-30a1b1a387bb/1997> ;
-    schema:memberOf <https://w3id.org/contrepoint/id/mb-role/dbecd515-aac9-4e7b-808e-bca22809c316/7dc8f5bd-9d0b-4087-9f73-dc164950bbd8/1995> ;
-    schema:memberOf <https://w3id.org/contrepoint/id/mb-role/dbecd515-aac9-4e7b-808e-bca22809c316/7dc8f5bd-9d0b-4087-9f73-dc164950bbd8/1996> ;
-    schema:memberOf <https://w3id.org/contrepoint/id/mb-role/dbecd515-aac9-4e7b-808e-bca22809c316/bc5e6e42-73ba-44fa-a41e-3379402f0429/1996> ;
-    schema:memberOf <https://w3id.org/contrepoint/id/mb-role/dbecd515-aac9-4e7b-808e-bca22809c316/de11b037-d880-40e0-8901-0397c768c457/1998> ;
-    schema:memberOf <https://w3id.org/contrepoint/id/mb-role/dbecd515-aac9-4e7b-808e-bca22809c316/ea0f2a37-7007-4217-a812-396227f5013a/1987> ;
     schema:name "Josh Homme" ;
     schema:sameAs <http://viaf.org/viaf/120632167> ;
     schema:sameAs <https://www.allmusic.com/artist/mn0000828897> ;
@@ -21029,6 +21035,8 @@
 
 <https://musicbrainz.org/artist/dd2458f0-3422-4843-89b7-ca446303ee84> cp:partner <https://musicbrainz.org/artist/89aa5ecb-59ad-46f5-b3eb-2d424e941f19> .
 
+<https://musicbrainz.org/artist/de11b037-d880-40e0-8901-0397c768c457> schema:member <https://w3id.org/contrepoint/id/mb-role/dbecd515-aac9-4e7b-808e-bca22809c316/de11b037-d880-40e0-8901-0397c768c457/1998> .
+
 <https://musicbrainz.org/artist/e03c5f07-71e9-4e3c-a9fd-2a90e61d2f2e> mo:origin <https://w3id.org/contrepoint/id/name/musicbrainz/Place/United%20States> ;
     rdf:type mo:MusicArtist ;
     rdf:type prov:Entity ;
@@ -21065,7 +21073,6 @@
     schema:memberOf <https://musicbrainz.org/artist/7d44be1f-0d6c-48b6-9f89-6d071550aa2c> ;
     schema:memberOf <https://musicbrainz.org/artist/88c58dad-43bb-4a0c-a3ba-8b848f417a71> ;
     schema:memberOf <https://musicbrainz.org/artist/cc1e1fbe-4a41-4fa5-b4fb-80b6e57857dd> ;
-    schema:memberOf <https://w3id.org/contrepoint/id/mb-role/e1f5c993-6f38-4471-aa04-36b22e3adae9/9968756b-d504-4c90-a184-776ba1dd32ea/1986> ;
     schema:name "Mark McGrath" ;
     schema:sameAs <http://viaf.org/viaf/75070290> ;
     schema:sameAs <http://www.markmcgrath.com/> ;
@@ -21212,6 +21219,8 @@
     cp:personalLegalName "Juan Luis Londoño Arias" ;
     cp:sortName "Maluma" .
 
+<https://musicbrainz.org/artist/ea0f2a37-7007-4217-a812-396227f5013a> schema:member <https://w3id.org/contrepoint/id/mb-role/dbecd515-aac9-4e7b-808e-bca22809c316/ea0f2a37-7007-4217-a812-396227f5013a/1987> .
+
 <https://musicbrainz.org/artist/ee5acbd5-d291-4fe1-a06a-88060b131b77> mo:origin <https://w3id.org/contrepoint/id/name/musicbrainz/Place/France> ;
     rdf:type mo:MusicArtist ;
     rdf:type prov:Entity ;
@@ -21295,7 +21304,6 @@
     schema:keywords "3rd gen k-pop" ;
     schema:keywords "k-pop" ;
     schema:memberOf <https://musicbrainz.org/artist/09ba018a-7bff-4b8e-b069-a0c939c5c147> ;
-    schema:memberOf <https://w3id.org/contrepoint/id/mb-role/f906154a-7011-49c3-8f6a-44ca83311b08/48646387-1664-4c9a-9139-9bfd091b823c/2016-08-08> ;
     schema:name "JISOO" ;
     schema:sameAs <http://viaf.org/viaf/23161272220247442664> ;
     schema:sameAs <https://www.allmusic.com/artist/mn0004040518> ;
@@ -31052,7 +31060,12 @@
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Loyal> ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Patrick%20Moukambou> ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Seysey%20Producer> ;
+    cp:issuedSingle <https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/Oumou%20Sangar%C3%A9%20%28song%29> ;
+    cp:issuedSingle <https://w3id.org/contrepoint/id/song/aya_nakamura/273> ;
     cp:issuedSingle <https://w3id.org/contrepoint/id/song/aya_nakamura/279> ;
+    cp:issuedSingle <https://w3id.org/contrepoint/id/song/aya_nakamura/340> ;
+    cp:issuedSingle <https://w3id.org/contrepoint/id/song/aya_nakamura/342> ;
+    cp:issuedSingle <https://w3id.org/contrepoint/id/song/aya_nakamura/385> ;
     cp:nextItem <https://w3id.org/contrepoint/id/album/aya_nakamura/159> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282018%29> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/153> ;
@@ -31122,7 +31135,12 @@
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Van%20%26%20Cleef> ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Vladimir%20Boudnikoff> ;
     schema:producer <https://w3id.org/contrepoint/id/person/aya_nakamura/145> ;
+    cp:issuedSingle <https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/40%25> ;
+    cp:issuedSingle <https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/La%20dot> ;
+    cp:issuedSingle <https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/Soldat> ;
     cp:issuedSingle <https://w3id.org/contrepoint/id/song/aya_nakamura/290> ;
+    cp:issuedSingle <https://w3id.org/contrepoint/id/song/aya_nakamura/337> ;
+    cp:issuedSingle <https://w3id.org/contrepoint/id/song/aya_nakamura/438> ;
     cp:nextItem <https://w3id.org/contrepoint/id/album/aya_nakamura/187> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282020%29> ;
     cp:previousItem <https://w3id.org/contrepoint/id/album/aya_nakamura/153> ;
@@ -31193,7 +31211,10 @@
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Timo> ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Vladimir%20Boudnikoff> ;
     schema:producer <https://w3id.org/contrepoint/id/person/aya_nakamura/145> ;
+    cp:issuedSingle <https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/Doudou> ;
     cp:issuedSingle <https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/Jolie%20nana> ;
+    cp:issuedSingle <https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/Plus%20jamais> ;
+    cp:issuedSingle <https://w3id.org/contrepoint/id/song/aya_nakamura/465> ;
     cp:nextItem <https://w3id.org/contrepoint/id/album/aya_nakamura/200> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282023%29> ;
     cp:previousItem <https://w3id.org/contrepoint/id/album/aya_nakamura/159> ;
@@ -31254,7 +31275,9 @@
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Timo> ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Vladimir%20Boudnikoff> ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Yeuss> ;
+    cp:issuedSingle <https://w3id.org/contrepoint/id/song/aya_nakamura/308> ;
     cp:issuedSingle <https://w3id.org/contrepoint/id/song/aya_nakamura/309> ;
+    cp:issuedSingle <https://w3id.org/contrepoint/id/song/aya_nakamura/310> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282025%29> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Destin%25C3%25A9e> ;
     cp:previousItem <https://w3id.org/contrepoint/id/album/aya_nakamura/187> ;
@@ -31381,6 +31404,9 @@
     schema:name "Destinée" ;
     schema:name "Destinée"@en ;
     cp:issuedSingle <https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/Baddies> ;
+    cp:issuedSingle <https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/D%C3%A9sarmer> ;
+    cp:issuedSingle <https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/Kouma> ;
+    cp:issuedSingle <https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/No%20Stress> ;
     cp:previousItem <https://w3id.org/contrepoint/id/album/aya_nakamura/200> ;
     cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282023%29> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/153> ;
@@ -33132,6 +33158,8 @@
     schema:image <https://static.wikia.nocookie.net/blinks/images/d/d5/BLACKPINK_Square_Up_Black_ver._cover_art.png/revision/latest?cb=20250824034349> ;
     schema:image <https://w3id.org/contrepoint/id/image/4897/latest%3Fcb%3D20250824033517> ;
     schema:image <https://w3id.org/contrepoint/id/image/4897/latest%3Fcb%3D20250824034349> ;
+    schema:inLanguage "English" ;
+    schema:inLanguage "Korean" ;
     schema:name "Square Up" ;
     schema:name "Square Up"@en ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/24> ;
@@ -34241,6 +34269,14 @@
     schema:genre "Simulation" ;
     schema:genre "Stylized" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/8/8a/BLACKPINK_THE_GAME_Icon.jpg/revision/latest?cb=20260411073140> ;
+    schema:inLanguage "Chinese" ;
+    schema:inLanguage "Dutch" ;
+    schema:inLanguage "English" ;
+    schema:inLanguage "French" ;
+    schema:inLanguage "Indonesian" ;
+    schema:inLanguage "Japanese" ;
+    schema:inLanguage "Korean" ;
+    schema:inLanguage "Thai" ;
     schema:name "BLACKPINK: The Game" ;
     schema:name "BLACKPINK: The Game"@en ;
     schema:operatingSystem "*Android\n*iOS" ;
@@ -34258,6 +34294,9 @@
     schema:genre "Entertainment" ;
     schema:genre "Rhythm Game" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/3/3b/SuperStar_YG_App_Icon.png/revision/latest?cb=20260501165102> ;
+    schema:inLanguage "English" ;
+    schema:inLanguage "Japanese" ;
+    schema:inLanguage "Korean" ;
     schema:name "SuperStar YG" ;
     schema:name "SuperStar YG"@en ;
     schema:operatingSystem "*Android\n*iOS" ;
@@ -34277,6 +34316,8 @@
     schema:genre "Rhythm Game" ;
     schema:identifier "com.xd.global.and.beatevo" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/e/e0/BeatEVO_YG_App_Icon.png/revision/latest?cb=20260616035458> ;
+    schema:inLanguage "Chinese" ;
+    schema:inLanguage "English" ;
     schema:name "BeatEVO YG" ;
     schema:name "BeatEVO YG"@en ;
     schema:operatingSystem "*Android\n*iOS" ;
@@ -34291,6 +34332,8 @@
     schema:genre "Entertainment" ;
     schema:genre "Music" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/f/f0/SuperStar_THE_BLACK_LABEL_Icon.png/revision/latest?cb=20260708215650> ;
+    schema:inLanguage "English" ;
+    schema:inLanguage "Korean" ;
     schema:name "SuperStar THE BLACK LABEL" ;
     schema:name "SuperStar THE BLACK LABEL"@en ;
     schema:operatingSystem "*Android\n*iOS" ;
@@ -34560,11 +34603,13 @@
 <https://w3id.org/contrepoint/id/country/US> rdf:type schema:Country ;
     schema:identifier "US" .
 
-<https://w3id.org/contrepoint/id/country/XE> rdf:type schema:Country ;
-    schema:identifier "XE" .
+<https://w3id.org/contrepoint/id/country/XE> rdf:type schema:Place ;
+    schema:identifier "XE" ;
+    schema:name "Europe" .
 
-<https://w3id.org/contrepoint/id/country/XW> rdf:type schema:Country ;
-    schema:identifier "XW" .
+<https://w3id.org/contrepoint/id/country/XW> rdf:type schema:Place ;
+    schema:identifier "XW" ;
+    schema:name "[Worldwide]" .
 
 <https://w3id.org/contrepoint/id/event/blackpink/27470> rdf:type prov:Entity ;
     rdf:type schema:Event ;
@@ -40691,6 +40736,7 @@
     schema:description "Vogue France (formely Vogue Paris) is the French edition of Vogue magazine. The magazine is based in Paris, France and has been operating since 1920. Nakamura was interviewed by Sylvia Jorif. Nakamura's Vogue France cover was photographed by Carlijn Jacobs. She was praised by Vogue France Head of Editorial Content Eugénie Trochu in her first editorial: Translation: Freedom. The freedom to dress as you like, to think differently, to put every color on your nails, your hair, your cheeks… To proclaim your identity loud and..." ;
     schema:image <https://static.wikia.nocookie.net/ayanakamura/images/2/28/Aya-Nakamura-Vogue-France-2021-Cover.jpg/revision/latest?cb=20240829230631> ;
     schema:image <https://w3id.org/contrepoint/id/image/468/latest%3Fcb%3D20240829230631> ;
+    schema:inLanguage "French" ;
     schema:name "Vogue France" ;
     schema:name "Vogue France"@en ;
     schema:publisher <https://w3id.org/contrepoint/id/name/aya_nakamura/Organization/Cond%C3%A9%20Nast> ;
@@ -40732,6 +40778,7 @@
     schema:image <https://static.wikia.nocookie.net/ayanakamura/images/b/bf/Aya-Nakamura-CR-Fashion-Book-2024-Cover-01.jpg/revision/latest?cb=20240928184430> ;
     schema:image <https://w3id.org/contrepoint/id/image/478/latest%3Fcb%3D20240928184430> ;
     schema:image <https://w3id.org/contrepoint/id/image/478/latest%3Fcb%3D20240928184453> ;
+    schema:inLanguage "English" ;
     schema:name "CR Fashion Book" ;
     schema:name "CR Fashion Book"@en ;
     schema:url <https://crfashionbook.com/> ;
@@ -44655,11 +44702,13 @@
 <https://w3id.org/contrepoint/id/mb-publication/017265fb-afac-4ad3-a5eb-28d56ff958b2> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/017265fb-afac-4ad3-a5eb-28d56ff958b2> ;
+    schema:location <https://w3id.org/contrepoint/id/country/GB> ;
     schema:startDate "2022-09-16"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/025e7777-a0c3-4612-a8b6-44528b343f03> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/025e7777-a0c3-4612-a8b6-44528b343f03> ;
+    schema:location <https://w3id.org/contrepoint/id/country/US> ;
     schema:startDate "1993"^^xsd:gYear .
 
 <https://w3id.org/contrepoint/id/mb-publication/02fdcd6b-879b-4fc3-a8cc-c3952ebf42c4> rdf:type prov:Entity ;
@@ -44675,26 +44724,31 @@
 <https://w3id.org/contrepoint/id/mb-publication/0421d937-7eb6-4242-9567-d1303c82b29c> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/0421d937-7eb6-4242-9567-d1303c82b29c> ;
+    schema:location <https://w3id.org/contrepoint/id/country/JP> ;
     schema:startDate "2021-09-10"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/049ff7d1-d5a2-4af3-9b12-3150fafabf2f> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/049ff7d1-d5a2-4af3-9b12-3150fafabf2f> ;
+    schema:location <https://w3id.org/contrepoint/id/country/JP> ;
     schema:startDate "2023-03-31"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/04b6d213-74ee-4253-b7c1-e3e2e3f5ee39> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/04b6d213-74ee-4253-b7c1-e3e2e3f5ee39> ;
+    schema:location <https://w3id.org/contrepoint/id/country/US> ;
     schema:startDate "2003-11-18"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/07371968-a390-4621-9e7d-402e6ca811cf> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/07371968-a390-4621-9e7d-402e6ca811cf> ;
+    schema:location <https://w3id.org/contrepoint/id/country/FR> ;
     schema:startDate "2020-10-02"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/0777c316-7bb5-41bb-848f-16d49cbfe05e> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/0777c316-7bb5-41bb-848f-16d49cbfe05e> ;
+    schema:location <https://w3id.org/contrepoint/id/country/CA> ;
     schema:startDate "2024-12-06"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/089e6632-f090-4e81-9bcb-92a171ed26d4> rdf:type prov:Entity ;
@@ -44705,16 +44759,19 @@
 <https://w3id.org/contrepoint/id/mb-publication/0dcadb66-de65-4352-b0bc-c5b99312bb1e> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/0dcadb66-de65-4352-b0bc-c5b99312bb1e> ;
+    schema:location <https://w3id.org/contrepoint/id/country/TH> ;
     schema:startDate "2026-10-23"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/10ae36ae-b252-487b-bc2d-8ff8f1fa1413> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/10ae36ae-b252-487b-bc2d-8ff8f1fa1413> ;
+    schema:location <https://w3id.org/contrepoint/id/country/XW> ;
     schema:startDate "2021-01-01"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/11c124d3-87f4-4153-8c96-0d40511bdb8f> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/11c124d3-87f4-4153-8c96-0d40511bdb8f> ;
+    schema:location <https://w3id.org/contrepoint/id/country/XE> ;
     schema:startDate "2002"^^xsd:gYear .
 
 <https://w3id.org/contrepoint/id/mb-publication/13113543-6121-4dfd-9312-347c1097fb3b> rdf:type prov:Entity ;
@@ -44725,51 +44782,61 @@
 <https://w3id.org/contrepoint/id/mb-publication/131873ad-e261-47f8-8a34-e75b828227f6> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/131873ad-e261-47f8-8a34-e75b828227f6> ;
+    schema:location <https://w3id.org/contrepoint/id/country/US> ;
     schema:startDate "2026-10-30"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/151ea278-f592-489f-a93f-b90ecd3eae7e> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/151ea278-f592-489f-a93f-b90ecd3eae7e> ;
+    schema:location <https://w3id.org/contrepoint/id/country/JP> ;
     schema:startDate "2023-10-06"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/1991d34b-d041-4884-9ce8-1b4a7bd746fa> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/1991d34b-d041-4884-9ce8-1b4a7bd746fa> ;
+    schema:location <https://w3id.org/contrepoint/id/country/US> ;
     schema:startDate "2026-02-27"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/1f74b0fd-a9b3-4fc6-991a-053698773a60> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/1f74b0fd-a9b3-4fc6-991a-053698773a60> ;
+    schema:location <https://w3id.org/contrepoint/id/country/US> ;
     schema:startDate "1995"^^xsd:gYear .
 
 <https://w3id.org/contrepoint/id/mb-publication/227ce977-5390-474e-b1b9-ba9132004f7e> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/227ce977-5390-474e-b1b9-ba9132004f7e> ;
+    schema:location <https://w3id.org/contrepoint/id/country/XW> ;
     schema:startDate "2015-03-02"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/2a604916-9b40-4b14-ba66-8635eecc89d1> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/2a604916-9b40-4b14-ba66-8635eecc89d1> ;
+    schema:location <https://w3id.org/contrepoint/id/country/XW> ;
     schema:startDate "2023-01-26"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/2d4af533-841d-46bf-b37b-b90cfab32601> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/2d4af533-841d-46bf-b37b-b90cfab32601> ;
+    schema:location <https://w3id.org/contrepoint/id/country/US> ;
     schema:startDate "1998"^^xsd:gYear .
 
 <https://w3id.org/contrepoint/id/mb-publication/3370f549-72e2-4110-98b5-042038b8926c> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/3370f549-72e2-4110-98b5-042038b8926c> ;
+    schema:location <https://w3id.org/contrepoint/id/country/JP> ;
     schema:startDate "2019-10-16"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/3614ffee-22d2-4182-a015-9328a8c2790e> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/3614ffee-22d2-4182-a015-9328a8c2790e> ;
+    schema:location <https://w3id.org/contrepoint/id/country/XW> ;
     schema:startDate "2026-07-24"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/37b0bce3-58cf-40d5-bc61-360070f3edef> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/37b0bce3-58cf-40d5-bc61-360070f3edef> ;
+    schema:location <https://w3id.org/contrepoint/id/country/XW> ;
     schema:startDate "2026-04-08"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/42414fc7-bd1f-4250-8b2d-8f26d33fa062> rdf:type prov:Entity ;
@@ -44780,31 +44847,37 @@
 <https://w3id.org/contrepoint/id/mb-publication/42911e58-a29f-451b-91a4-38938ac19608> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/42911e58-a29f-451b-91a4-38938ac19608> ;
+    schema:location <https://w3id.org/contrepoint/id/country/KR> ;
     schema:startDate "2025-02-14"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/42b3ce83-c07a-4784-a3ae-ddd49ce4cab7> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/42b3ce83-c07a-4784-a3ae-ddd49ce4cab7> ;
+    schema:location <https://w3id.org/contrepoint/id/country/AF> ;
     schema:startDate "2022-07-26"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/431d2477-4509-4fdc-8527-cec50f4107c1> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/431d2477-4509-4fdc-8527-cec50f4107c1> ;
+    schema:location <https://w3id.org/contrepoint/id/country/US> ;
     schema:startDate "2024-07-25"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/4361ccb8-f195-4298-b184-8a421bcac34b> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/4361ccb8-f195-4298-b184-8a421bcac34b> ;
+    schema:location <https://w3id.org/contrepoint/id/country/XE> ;
     schema:startDate "2023-02-03"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/45da3476-7571-49a8-9e89-833dd96cb8a0> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/45da3476-7571-49a8-9e89-833dd96cb8a0> ;
+    schema:location <https://w3id.org/contrepoint/id/country/XW> ;
     schema:startDate "2019-10-25"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/475d61df-fb2a-4331-a905-6e9bc9cf6ef3> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/475d61df-fb2a-4331-a905-6e9bc9cf6ef3> ;
+    schema:location <https://w3id.org/contrepoint/id/country/XW> ;
     schema:startDate "2020-05-14"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/489cb339-c7e5-4dcd-8bfd-24e9af7391d4> rdf:type prov:Entity ;
@@ -44815,51 +44888,61 @@
 <https://w3id.org/contrepoint/id/mb-publication/4b7ab7ad-c9f6-494c-bfa2-867803afccfe> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/4b7ab7ad-c9f6-494c-bfa2-867803afccfe> ;
+    schema:location <https://w3id.org/contrepoint/id/country/AU> ;
     schema:startDate "2004"^^xsd:gYear .
 
 <https://w3id.org/contrepoint/id/mb-publication/4c0ae35a-ce5f-418b-8f04-3ed4fc8dcc85> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/4c0ae35a-ce5f-418b-8f04-3ed4fc8dcc85> ;
+    schema:location <https://w3id.org/contrepoint/id/country/XW> ;
     schema:startDate "2020-11-13"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/4f07f060-5485-43a4-b514-62f8e5f7aea0> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/4f07f060-5485-43a4-b514-62f8e5f7aea0> ;
+    schema:location <https://w3id.org/contrepoint/id/country/CA> ;
     schema:startDate "1997"^^xsd:gYear .
 
 <https://w3id.org/contrepoint/id/mb-publication/599dfeed-2f46-4e8f-bac9-7279203e3ddd> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/599dfeed-2f46-4e8f-bac9-7279203e3ddd> ;
+    schema:location <https://w3id.org/contrepoint/id/country/XE> ;
     schema:startDate "2001"^^xsd:gYear .
 
 <https://w3id.org/contrepoint/id/mb-publication/5b5895ce-1eb8-4dee-973a-ec2851751aa7> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/5b5895ce-1eb8-4dee-973a-ec2851751aa7> ;
+    schema:location <https://w3id.org/contrepoint/id/country/BR> ;
     schema:startDate "2017"^^xsd:gYear .
 
 <https://w3id.org/contrepoint/id/mb-publication/5d045b79-55d6-42aa-ac84-7ce0fef1f594> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/5d045b79-55d6-42aa-ac84-7ce0fef1f594> ;
+    schema:location <https://w3id.org/contrepoint/id/country/US> ;
     schema:startDate "1999"^^xsd:gYear .
 
 <https://w3id.org/contrepoint/id/mb-publication/6985f966-a6cc-4d4e-9182-20e75adfceb0> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/6985f966-a6cc-4d4e-9182-20e75adfceb0> ;
+    schema:location <https://w3id.org/contrepoint/id/country/CH> ;
     schema:startDate "2017-08-25"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/6f9ea04e-cd54-4699-b351-f293feb94141> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/6f9ea04e-cd54-4699-b351-f293feb94141> ;
+    schema:location <https://w3id.org/contrepoint/id/country/XW> ;
     schema:startDate "2021-10-22"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/70195d7f-8eb1-4503-848e-4e5343c00861> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/70195d7f-8eb1-4503-848e-4e5343c00861> ;
+    schema:location <https://w3id.org/contrepoint/id/country/US> ;
     schema:startDate "2001-11-20"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/71617431-9de1-4543-bd6b-80c3a203f331> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/71617431-9de1-4543-bd6b-80c3a203f331> ;
+    schema:location <https://w3id.org/contrepoint/id/country/JP> ;
     schema:startDate "2018-12-05"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/788697aa-467b-4a32-ad3f-577bf5e3c245> rdf:type prov:Entity ;
@@ -44870,6 +44953,7 @@
 <https://w3id.org/contrepoint/id/mb-publication/805b484d-52ad-4342-80ec-a0a423719151> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/805b484d-52ad-4342-80ec-a0a423719151> ;
+    schema:location <https://w3id.org/contrepoint/id/country/US> ;
     schema:startDate "2001"^^xsd:gYear .
 
 <https://w3id.org/contrepoint/id/mb-publication/80f2998c-17e5-4a2c-8c7a-3866252c3110> rdf:type prov:Entity ;
@@ -44885,21 +44969,25 @@
 <https://w3id.org/contrepoint/id/mb-publication/83a3fa67-5dc0-4fc5-b6e6-5794dbab61ac> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/83a3fa67-5dc0-4fc5-b6e6-5794dbab61ac> ;
+    schema:location <https://w3id.org/contrepoint/id/country/FR> ;
     schema:startDate "2018"^^xsd:gYear .
 
 <https://w3id.org/contrepoint/id/mb-publication/8cdc95e8-7914-4266-bb7b-6183923422ec> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/8cdc95e8-7914-4266-bb7b-6183923422ec> ;
+    schema:location <https://w3id.org/contrepoint/id/country/XW> ;
     schema:startDate "2025-11-21"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/92147c78-8b46-4d0f-885b-e25c1c6c1d44> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/92147c78-8b46-4d0f-885b-e25c1c6c1d44> ;
+    schema:location <https://w3id.org/contrepoint/id/country/JP> ;
     schema:startDate "2021-08-03"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/973d135a-a6e6-4ea9-9a09-872e2d306b18> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/973d135a-a6e6-4ea9-9a09-872e2d306b18> ;
+    schema:location <https://w3id.org/contrepoint/id/country/KR> ;
     schema:startDate "2018-06-15"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/99eadfab-0e75-4f0b-93af-6dab49c69001> rdf:type prov:Entity ;
@@ -44910,26 +44998,31 @@
 <https://w3id.org/contrepoint/id/mb-publication/9d9f17ae-9b41-4b33-b39f-0e25752b0858> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/9d9f17ae-9b41-4b33-b39f-0e25752b0858> ;
+    schema:location <https://w3id.org/contrepoint/id/country/CA> ;
     schema:startDate "2024-12-06"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/9e89ffd0-2d58-46f8-8313-88d6847efc6d> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/9e89ffd0-2d58-46f8-8313-88d6847efc6d> ;
+    schema:location <https://w3id.org/contrepoint/id/country/CA> ;
     schema:startDate "2004"^^xsd:gYear .
 
 <https://w3id.org/contrepoint/id/mb-publication/a1967fe5-a8a0-4479-a8d6-6945bdda963e> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/a1967fe5-a8a0-4479-a8d6-6945bdda963e> ;
+    schema:location <https://w3id.org/contrepoint/id/country/JP> ;
     schema:startDate "2020-06-26"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/b260dfa8-3cf2-470b-be25-f28029522732> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/b260dfa8-3cf2-470b-be25-f28029522732> ;
+    schema:location <https://w3id.org/contrepoint/id/country/XW> ;
     schema:startDate "2026-04-08"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/b7cf94fe-6db6-4c02-a6d6-ba5ec0e0acec> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/b7cf94fe-6db6-4c02-a6d6-ba5ec0e0acec> ;
+    schema:location <https://w3id.org/contrepoint/id/country/XW> ;
     schema:startDate "2025-02-28"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/b8104446-2cc4-4567-8b43-b07767ab083c> rdf:type prov:Entity ;
@@ -44940,26 +45033,31 @@
 <https://w3id.org/contrepoint/id/mb-publication/b9c80687-9d31-4240-8d93-b7b155098d85> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/b9c80687-9d31-4240-8d93-b7b155098d85> ;
+    schema:location <https://w3id.org/contrepoint/id/country/KR> ;
     schema:startDate "2026-09-04"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/c89cbdaa-a266-4db8-9035-8bfe44449e73> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/c89cbdaa-a266-4db8-9035-8bfe44449e73> ;
+    schema:location <https://w3id.org/contrepoint/id/country/KR> ;
     schema:startDate "2016-08-08"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/ceaeb21e-a3b3-4c15-a78c-4caba3accfe2> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/ceaeb21e-a3b3-4c15-a78c-4caba3accfe2> ;
+    schema:location <https://w3id.org/contrepoint/id/country/KR> ;
     schema:startDate "2018-06-20"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/e22cb74a-46ef-4bab-bd25-ae04a5ef4275> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/e22cb74a-46ef-4bab-bd25-ae04a5ef4275> ;
+    schema:location <https://w3id.org/contrepoint/id/country/XW> ;
     schema:startDate "2021-10-22"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/e6b40b22-6deb-4a85-9fa9-9b8782cc15c4> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/release/e6b40b22-6deb-4a85-9fa9-9b8782cc15c4> ;
+    schema:location <https://w3id.org/contrepoint/id/country/KR> ;
     schema:startDate "2020-07-17"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-publication/eed35d64-ba30-4c4e-a592-a3e2e62f3d8a> rdf:type prov:Entity ;
@@ -44973,59 +45071,59 @@
     schema:startDate "2017-08-29"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-role/30aeb57f-bb16-47fa-86ca-79fc57b4d12c/48646387-1664-4c9a-9139-9bfd091b823c/2016-08-08> rdf:type schema:OrganizationRole ;
-    schema:member <https://musicbrainz.org/artist/48646387-1664-4c9a-9139-9bfd091b823c> ;
+    schema:member <https://musicbrainz.org/artist/30aeb57f-bb16-47fa-86ca-79fc57b4d12c> ;
     schema:startDate "2016-08-08"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-role/71ff695e-896a-4043-aea4-93eadde08d09/08444411-1cb2-43e6-962b-8fa2fe04615b/2006> rdf:type schema:OrganizationRole ;
     schema:endDate "2014"^^xsd:gYear ;
-    schema:member <https://musicbrainz.org/artist/08444411-1cb2-43e6-962b-8fa2fe04615b> ;
+    schema:member <https://musicbrainz.org/artist/71ff695e-896a-4043-aea4-93eadde08d09> ;
     schema:startDate "2006"^^xsd:gYear .
 
 <https://w3id.org/contrepoint/id/mb-role/779351de-0da5-4943-928b-495a3c40e8c0/48646387-1664-4c9a-9139-9bfd091b823c/2016-08-08> rdf:type schema:OrganizationRole ;
-    schema:member <https://musicbrainz.org/artist/48646387-1664-4c9a-9139-9bfd091b823c> ;
+    schema:member <https://musicbrainz.org/artist/779351de-0da5-4943-928b-495a3c40e8c0> ;
     schema:startDate "2016-08-08"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-role/7f233cda-eacb-4235-b681-5f7be343a1a2/48646387-1664-4c9a-9139-9bfd091b823c/2016-08-08> rdf:type schema:OrganizationRole ;
-    schema:member <https://musicbrainz.org/artist/48646387-1664-4c9a-9139-9bfd091b823c> ;
+    schema:member <https://musicbrainz.org/artist/7f233cda-eacb-4235-b681-5f7be343a1a2> ;
     schema:startDate "2016-08-08"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-role/dbecd515-aac9-4e7b-808e-bca22809c316/4bc09c51-5d42-4c93-9ba6-8cc21a0edb8d/2009> rdf:type schema:OrganizationRole ;
-    schema:member <https://musicbrainz.org/artist/4bc09c51-5d42-4c93-9ba6-8cc21a0edb8d> ;
+    schema:member <https://musicbrainz.org/artist/dbecd515-aac9-4e7b-808e-bca22809c316> ;
     schema:startDate "2009"^^xsd:gYear .
 
 <https://w3id.org/contrepoint/id/mb-role/dbecd515-aac9-4e7b-808e-bca22809c316/7a2e6b55-f149-4e74-be6a-30a1b1a387bb/1997> rdf:type schema:OrganizationRole ;
-    schema:member <https://musicbrainz.org/artist/7a2e6b55-f149-4e74-be6a-30a1b1a387bb> ;
+    schema:member <https://musicbrainz.org/artist/dbecd515-aac9-4e7b-808e-bca22809c316> ;
     schema:startDate "1997"^^xsd:gYear .
 
 <https://w3id.org/contrepoint/id/mb-role/dbecd515-aac9-4e7b-808e-bca22809c316/7dc8f5bd-9d0b-4087-9f73-dc164950bbd8/1995> rdf:type schema:OrganizationRole ;
     schema:endDate "1996"^^xsd:gYear ;
-    schema:member <https://musicbrainz.org/artist/7dc8f5bd-9d0b-4087-9f73-dc164950bbd8> ;
+    schema:member <https://musicbrainz.org/artist/dbecd515-aac9-4e7b-808e-bca22809c316> ;
     schema:startDate "1995"^^xsd:gYear .
 
 <https://w3id.org/contrepoint/id/mb-role/dbecd515-aac9-4e7b-808e-bca22809c316/7dc8f5bd-9d0b-4087-9f73-dc164950bbd8/1996> rdf:type schema:OrganizationRole ;
-    schema:member <https://musicbrainz.org/artist/7dc8f5bd-9d0b-4087-9f73-dc164950bbd8> ;
+    schema:member <https://musicbrainz.org/artist/dbecd515-aac9-4e7b-808e-bca22809c316> ;
     schema:startDate "1996"^^xsd:gYear .
 
 <https://w3id.org/contrepoint/id/mb-role/dbecd515-aac9-4e7b-808e-bca22809c316/bc5e6e42-73ba-44fa-a41e-3379402f0429/1996> rdf:type schema:OrganizationRole ;
     schema:endDate "1998"^^xsd:gYear ;
-    schema:member <https://musicbrainz.org/artist/bc5e6e42-73ba-44fa-a41e-3379402f0429> ;
+    schema:member <https://musicbrainz.org/artist/dbecd515-aac9-4e7b-808e-bca22809c316> ;
     schema:startDate "1996"^^xsd:gYear .
 
 <https://w3id.org/contrepoint/id/mb-role/dbecd515-aac9-4e7b-808e-bca22809c316/de11b037-d880-40e0-8901-0397c768c457/1998> rdf:type schema:OrganizationRole ;
-    schema:member <https://musicbrainz.org/artist/de11b037-d880-40e0-8901-0397c768c457> ;
+    schema:member <https://musicbrainz.org/artist/dbecd515-aac9-4e7b-808e-bca22809c316> ;
     schema:startDate "1998"^^xsd:gYear .
 
 <https://w3id.org/contrepoint/id/mb-role/dbecd515-aac9-4e7b-808e-bca22809c316/ea0f2a37-7007-4217-a812-396227f5013a/1987> rdf:type schema:OrganizationRole ;
     schema:endDate "1995-10"^^xsd:gYearMonth ;
-    schema:member <https://musicbrainz.org/artist/ea0f2a37-7007-4217-a812-396227f5013a> ;
+    schema:member <https://musicbrainz.org/artist/dbecd515-aac9-4e7b-808e-bca22809c316> ;
     schema:startDate "1987"^^xsd:gYear .
 
 <https://w3id.org/contrepoint/id/mb-role/e1f5c993-6f38-4471-aa04-36b22e3adae9/9968756b-d504-4c90-a184-776ba1dd32ea/1986> rdf:type schema:OrganizationRole ;
-    schema:member <https://musicbrainz.org/artist/9968756b-d504-4c90-a184-776ba1dd32ea> ;
+    schema:member <https://musicbrainz.org/artist/e1f5c993-6f38-4471-aa04-36b22e3adae9> ;
     schema:startDate "1986"^^xsd:gYear .
 
 <https://w3id.org/contrepoint/id/mb-role/f906154a-7011-49c3-8f6a-44ca83311b08/48646387-1664-4c9a-9139-9bfd091b823c/2016-08-08> rdf:type schema:OrganizationRole ;
-    schema:member <https://musicbrainz.org/artist/48646387-1664-4c9a-9139-9bfd091b823c> ;
+    schema:member <https://musicbrainz.org/artist/f906154a-7011-49c3-8f6a-44ca83311b08> ;
     schema:startDate "2016-08-08"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/mb-work/00b30614-3fb6-4f36-a947-fead0bb57bb2> rdf:type prov:Entity ;
@@ -46664,11 +46762,15 @@
     schema:countryOfOrigin <https://w3id.org/contrepoint/id/name/blackpink/Country/United%20States> ;
     schema:description "Blackpink: Light Up the Sky (stylized as BLΛƆKPIИK: Light Up the Sky) is a documentary film which tells the story of how BLACKPINK rose to fame. The all-access documentary covers the four years since BLACKPINK's debut in 2016 with video footages from their training days, a look into their day-to-day life, behind-the-scenes stories, and interviews with the members. It follows the trials and tribulations of being a K-pop star, the recording process of the group's debut album The Album and member Rosé's then-upcoming solo..." ;
     schema:director <https://w3id.org/contrepoint/id/name/blackpink/Person/Carolina%20Suh> ;
+    schema:duration "PT79M"^^xsd:duration ;
     schema:editor <https://w3id.org/contrepoint/id/name/blackpink/Person/Peter%20Holmes> ;
     schema:genre "Documentary Films" ;
     schema:genre "Music & Concerts Documentaries" ;
     schema:genre "Social & Cultural Docs" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/d/d1/Light_Up_The_Sky_Cover_Image.jpg/revision/latest?cb=20201007213253> ;
+    schema:inLanguage "English" ;
+    schema:inLanguage "Korean" ;
+    schema:inLanguage "Thai" ;
     schema:name "BLACKPINK: Light Up The Sky"@en ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/Cara%20Mones> ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/David%20Sirulnick> ;
@@ -46704,7 +46806,10 @@
     schema:description "BLACKPINK: The Movie (also stylized as BLACKPINK THE MOVIE) is a movie that aired in theaters on August 4, 2021. It was released globally in over 100 countries. On June 16, 2021, YG announced that BLACKPINK THE MOVIE will be released sometime in August as part of their \"4+1 PROJECT\" to celebrate the groups fifth anniversary. The movie will feature various sequence, includes \"The Room of Memory\" in which shares the 5 years of BLACKPINK's memory together after debut, \"Beauty\" which contain images cut of the Four Members..." ;
     schema:director <https://w3id.org/contrepoint/id/name/blackpink/Person/Jung%20Su%20Yee> ;
     schema:director <https://w3id.org/contrepoint/id/name/blackpink/Person/Oh%20Yoon%20Dong> ;
+    schema:duration "PT100M"^^xsd:duration ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/1/1f/BLACKPINK_THE_MOVIE_Main_Poster.jpeg/revision/latest?cb=20210624011539> ;
+    schema:inLanguage "English" ;
+    schema:inLanguage "Korean" ;
     schema:name "BLACKPINK: The Movie" ;
     schema:name "BLACKPINK: The Movie"@en ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/CJ%204DPlex%20Screenx%20Studio> ;
@@ -46734,6 +46839,7 @@
     schema:editor <https://w3id.org/contrepoint/id/name/shaniapedia/Person/Alex%20Freitas> ;
     schema:editor <https://w3id.org/contrepoint/id/name/shaniapedia/Person/Julia%20Juaniz> ;
     schema:image <https://static.wikia.nocookie.net/shania-twain/images/4/49/Trading_Paint.jpg/revision/latest?cb=20260226003602> ;
+    schema:inLanguage "English" ;
     schema:musicBy <https://w3id.org/contrepoint/id/name/shaniapedia/Person/Victor%20Reyes> ;
     schema:name "Trading Paint"@en ;
     schema:producer <https://w3id.org/contrepoint/id/name/shaniapedia/Person/Alberto%20Burgue%C3%B1o> ;
@@ -46763,9 +46869,11 @@
     schema:countryOfOrigin <https://w3id.org/contrepoint/id/name/shaniapedia/Country/United%20States> ;
     schema:description "I Still Believe is a 2020 American biographical Christian romantic drama film directed by the Erwin brothers and starring KJ Apa, Britt Robertson, Shania Twain, Melissa Roxburgh, and Gary Sinise. It is based on the life of American contemporary Christian music singer-songwriter Jeremy Camp and his first wife, Melissa Lynn Henning-Camp, who was diagnosed with ovarian cancer shortly before they married. Camp's song \"I Still Believe\" is the film's namesake. The film is the first production by Kingdom Story Company, the..." ;
     schema:director <https://w3id.org/contrepoint/id/name/shaniapedia/Person/Erwin%20brothers> ;
+    schema:duration "PT116M"^^xsd:duration ;
     schema:editor <https://w3id.org/contrepoint/id/name/shaniapedia/Person/Ben%20Smallbone> ;
     schema:editor <https://w3id.org/contrepoint/id/name/shaniapedia/Person/Parker%20Adams> ;
     schema:image <https://static.wikia.nocookie.net/shania-twain/images/c/c3/I_Still_Believe.jpg/revision/latest?cb=20260226004759> ;
+    schema:inLanguage "English" ;
     schema:musicBy <https://w3id.org/contrepoint/id/name/shaniapedia/Person/John%20Debney> ;
     schema:name "I Still Believe"@en ;
     schema:producer <https://w3id.org/contrepoint/id/name/shaniapedia/Person/Andrew%20Erwin> ;
@@ -46799,6 +46907,7 @@
     schema:duration "PT1H43M0S"^^xsd:duration ;
     schema:editor <https://w3id.org/contrepoint/id/name/shaniapedia/Person/Leo%20Trombetta> ;
     schema:editor <https://w3id.org/contrepoint/id/name/shaniapedia/Person/Peter%20Teschner> ;
+    schema:inLanguage "English" ;
     schema:musicBy <https://w3id.org/contrepoint/id/name/shaniapedia/Person/Keefus%20Ciancia> ;
     schema:name "Easy's Waltz"@en ;
     schema:producer <https://w3id.org/contrepoint/id/name/shaniapedia/Person/Christopher%20Lemole> ;
@@ -46827,6 +46936,7 @@
     schema:duration "PT1H27M0S"^^xsd:duration ;
     schema:editor <https://w3id.org/contrepoint/id/name/shaniapedia/Person/James%20Collett> ;
     schema:image <https://static.wikia.nocookie.net/shania-twain/images/0/00/BeautyAndTheBeast30thAnniversary.jpg/revision/latest?cb=20260502212730> ;
+    schema:inLanguage "English" ;
     schema:name "Beauty And The Beast: A 30th Celebration"@en ;
     schema:producer <https://w3id.org/contrepoint/id/name/shaniapedia/Person/Rita%20Maye%20Bland> ;
     schema:productionCompany <https://w3id.org/contrepoint/id/name/shaniapedia/Organization/Done%20and%20Dusted> ;
@@ -46896,15 +47006,61 @@
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
     schema:name "opening ceremony" .
 
+<https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/40%25> rdf:type prov:Entity ;
+    rdf:type schema:MusicComposition ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
+    schema:name "40%" .
+
 <https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/Baddies> rdf:type prov:Entity ;
     rdf:type schema:MusicComposition ;
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
     schema:name "Baddies" .
 
+<https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/D%C3%A9sarmer> rdf:type prov:Entity ;
+    rdf:type schema:MusicComposition ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
+    schema:name "Désarmer" .
+
+<https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/Doudou> rdf:type prov:Entity ;
+    rdf:type schema:MusicComposition ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
+    schema:name "Doudou" .
+
 <https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/Jolie%20nana> rdf:type prov:Entity ;
     rdf:type schema:MusicComposition ;
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
     schema:name "Jolie nana" .
+
+<https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/Kouma> rdf:type prov:Entity ;
+    rdf:type schema:MusicComposition ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
+    schema:name "Kouma" .
+
+<https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/La%20dot> rdf:type prov:Entity ;
+    rdf:type schema:MusicComposition ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
+    schema:name "La dot" .
+
+<https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/No%20Stress> rdf:type prov:Entity ;
+    rdf:type schema:MusicComposition ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
+    schema:name "No Stress" .
+
+<https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/Oumou%20Sangar%C3%A9%20%28song%29> rdf:type prov:Entity ;
+    rdf:type schema:MusicComposition ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
+    schema:name "Oumou Sangaré (song)" ;
+    schema:publication <https://w3id.org/contrepoint/id/publication/aya_nakamura/153/single-5> .
+
+<https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/Plus%20jamais> rdf:type prov:Entity ;
+    rdf:type schema:MusicComposition ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
+    schema:name "Plus jamais" .
+
+<https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/Soldat> rdf:type prov:Entity ;
+    rdf:type schema:MusicComposition ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
+    schema:name "Soldat" .
 
 <https://w3id.org/contrepoint/id/name/aya_nakamura/Organization/Cond%C3%A9%20Nast> rdf:type prov:Entity ;
     rdf:type schema:Organization ;
@@ -48319,6 +48475,11 @@
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
     schema:name "Avex Trax" .
 
+<https://w3id.org/contrepoint/id/name/blackpink/Organization/BLACKPINK> rdf:type prov:Entity ;
+    rdf:type schema:Organization ;
+    prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
+    schema:name "BLACKPINK" .
+
 <https://w3id.org/contrepoint/id/name/blackpink/Organization/BLISSOO> rdf:type prov:Entity ;
     rdf:type schema:Organization ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
@@ -48369,6 +48530,16 @@
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
     schema:name "Columbia Records (2024-present)" .
 
+<https://w3id.org/contrepoint/id/name/blackpink/Organization/Disney%2B> rdf:type prov:Entity ;
+    rdf:type schema:Organization ;
+    prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
+    schema:name "Disney+" .
+
+<https://w3id.org/contrepoint/id/name/blackpink/Organization/Drama%20House> rdf:type prov:Entity ;
+    rdf:type schema:Organization ;
+    prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
+    schema:name "Drama House" .
+
 <https://w3id.org/contrepoint/id/name/blackpink/Organization/English> rdf:type prov:Entity ;
     rdf:type schema:Organization ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
@@ -48379,10 +48550,20 @@
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
     schema:name "Genie Music (former)" .
 
+<https://w3id.org/contrepoint/id/name/blackpink/Organization/HBO> rdf:type prov:Entity ;
+    rdf:type schema:Organization ;
+    prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
+    schema:name "HBO" .
+
 <https://w3id.org/contrepoint/id/name/blackpink/Organization/HBO%20Entertainment> rdf:type prov:Entity ;
     rdf:type schema:Organization ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
     schema:name "HBO Entertainment" .
+
+<https://w3id.org/contrepoint/id/name/blackpink/Organization/Hotstar> rdf:type prov:Entity ;
+    rdf:type schema:Organization ;
+    prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
+    schema:name "Hotstar" .
 
 <https://w3id.org/contrepoint/id/name/blackpink/Organization/Interscope> rdf:type prov:Entity ;
     rdf:type schema:Organization ;
@@ -48403,6 +48584,21 @@
     rdf:type schema:Organization ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
     schema:name "Interscope Records (2018–2023)" .
+
+<https://w3id.org/contrepoint/id/name/blackpink/Organization/JTBC> rdf:type prov:Entity ;
+    rdf:type schema:Organization ;
+    prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
+    schema:name "JTBC" .
+
+<https://w3id.org/contrepoint/id/name/blackpink/Organization/JTBC%20Studios> rdf:type prov:Entity ;
+    rdf:type schema:Organization ;
+    prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
+    schema:name "JTBC Studios" .
+
+<https://w3id.org/contrepoint/id/name/blackpink/Organization/JTBC2> rdf:type prov:Entity ;
+    rdf:type schema:Organization ;
+    prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
+    schema:name "JTBC2" .
 
 <https://w3id.org/contrepoint/id/name/blackpink/Organization/KOZ%20Entertainment> rdf:type prov:Entity ;
     rdf:type schema:Organization ;
@@ -48593,6 +48789,16 @@
     rdf:type schema:Organization ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
     schema:name "YG PLUS (current)" .
+
+<https://w3id.org/contrepoint/id/name/blackpink/Organization/YouTube> rdf:type prov:Entity ;
+    rdf:type schema:Organization ;
+    prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
+    schema:name "YouTube" .
+
+<https://w3id.org/contrepoint/id/name/blackpink/Organization/YouTube%20Premium> rdf:type prov:Entity ;
+    rdf:type schema:Organization ;
+    prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
+    schema:name "YouTube Premium" .
 
 <https://w3id.org/contrepoint/id/name/blackpink/Organization/iQiyi> rdf:type prov:Entity ;
     rdf:type schema:Organization ;
@@ -50267,6 +50473,11 @@
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
     schema:name "Xeryus" .
 
+<https://w3id.org/contrepoint/id/name/blackpink/Person/YG%20Entertainment> rdf:type prov:Entity ;
+    rdf:type schema:Person ;
+    prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
+    schema:name "YG Entertainment" .
+
 <https://w3id.org/contrepoint/id/name/blackpink/Person/Yang%20Hyun%20Suk> rdf:type prov:Entity ;
     rdf:type schema:Person ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
@@ -50373,6 +50584,11 @@
     rdf:type schema:Place ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
     schema:name "Gunpo, Gyeonggi Province, South Korea" .
+
+<https://w3id.org/contrepoint/id/name/blackpink/Place/Honolulu%2C%20Hawaii> rdf:type prov:Entity ;
+    rdf:type schema:Place ;
+    prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
+    schema:name "Honolulu, Hawaii" .
 
 <https://w3id.org/contrepoint/id/name/blackpink/Place/Seoul%2C%20South%20Korea> rdf:type prov:Entity ;
     rdf:type schema:Place ;
@@ -50963,6 +51179,11 @@
     rdf:type schema:Organization ;
     prov:wasDerivedFrom <https://shania-twain.fandom.com/> ;
     schema:name "New Door" .
+
+<https://w3id.org/contrepoint/id/name/shaniapedia/Organization/Oprah%20Winfrey%20Network> rdf:type prov:Entity ;
+    rdf:type schema:Organization ;
+    prov:wasDerivedFrom <https://shania-twain.fandom.com/> ;
+    schema:name "Oprah Winfrey Network" .
 
 <https://w3id.org/contrepoint/id/name/shaniapedia/Organization/Paradox%20Studios> rdf:type prov:Entity ;
     rdf:type schema:Organization ;
@@ -56753,6 +56974,36 @@
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/wiki/Journal_intime> ;
     schema:startDate "2017-08-25"^^xsd:date .
 
+<https://w3id.org/contrepoint/id/publication/aya_nakamura/153/single-1> rdf:type prov:Entity ;
+    rdf:type schema:PublicationEvent ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/wiki/Journal_intime> ;
+    schema:startDate "2015-06-18"^^xsd:date .
+
+<https://w3id.org/contrepoint/id/publication/aya_nakamura/153/single-2> rdf:type prov:Entity ;
+    rdf:type schema:PublicationEvent ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/wiki/Journal_intime> ;
+    schema:startDate "2016-02-15"^^xsd:date .
+
+<https://w3id.org/contrepoint/id/publication/aya_nakamura/153/single-3> rdf:type prov:Entity ;
+    rdf:type schema:PublicationEvent ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/wiki/Journal_intime> ;
+    schema:startDate "2016-06-02"^^xsd:date .
+
+<https://w3id.org/contrepoint/id/publication/aya_nakamura/153/single-4> rdf:type prov:Entity ;
+    rdf:type schema:PublicationEvent ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/wiki/Journal_intime> ;
+    schema:startDate "2017-06-27"^^xsd:date .
+
+<https://w3id.org/contrepoint/id/publication/aya_nakamura/153/single-5> rdf:type prov:Entity ;
+    rdf:type schema:PublicationEvent ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/wiki/Journal_intime> ;
+    schema:startDate "2017-08-18"^^xsd:date .
+
+<https://w3id.org/contrepoint/id/publication/aya_nakamura/153/single-6> rdf:type prov:Entity ;
+    rdf:type schema:PublicationEvent ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/wiki/Journal_intime> ;
+    schema:startDate "2017-11-03"^^xsd:date .
+
 <https://w3id.org/contrepoint/id/publication/aya_nakamura/187/187> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/wiki/Aya> ;
@@ -57202,6 +57453,11 @@
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Playing_With_Fire> ;
     schema:startDate "2016-11-01"^^xsd:date .
+
+<https://w3id.org/contrepoint/id/publication/blackpink/25456/25456> rdf:type prov:Entity ;
+    rdf:type schema:PublicationEvent ;
+    prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Born_Pink_Memories> ;
+    schema:startDate "2022-12-02"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/publication/blackpink/26068/26068> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
@@ -65149,6 +65405,7 @@
     rdf:type prov:Entity ;
     rdf:type schema:MusicRelease ;
     prov:wasDerivedFrom <https://shania-twain.fandom.com/wiki/The_Specials> ;
+    schema:duration "PT90M"^^xsd:duration ;
     schema:name "The Specials" ;
     schema:publication <https://w3id.org/contrepoint/id/publication/shaniapedia/475/475> ;
     schema:recordLabel <https://w3id.org/contrepoint/id/name/shaniapedia/Organization/Mercury%20Nashville> ;
@@ -65260,8 +65517,11 @@
     schema:actor <https://w3id.org/contrepoint/id/person/blackpink/99> ;
     schema:countryOfOrigin <https://w3id.org/contrepoint/id/name/blackpink/Country/South%20Korea> ;
     schema:description "Summer Diary in Hawaii was released on September 9, 2019 to celebrate BLACKPINK's third anniversary. It was all filmed in Honolulu, Hawaii. The package contained a 168 page photo book filled with pictures of the members in which they took during photo shoots, a DVD featuring the members playing games and trying out activities in Hawaii. Photo book (168 pages). DVD Random Postcard Set : 8 Sheets 1 set (Random page out of 2) Random Photo card Set : Random 2 out of 8 9 Sheet Sticker Sheet Tattoo Sticker PVC Pouch Double..." ;
+    schema:duration "PT90M"^^xsd:duration ;
     schema:genre "Vlog & Photobook" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/d/dc/BLACKPINK_Summer_Diary_in_Hawaii.jpg/revision/latest?cb=20190904211126> ;
+    schema:inLanguage "Korean\nChinese, Japanese & English (subtitles)" ;
+    schema:locationCreated <https://w3id.org/contrepoint/id/name/blackpink/Place/Honolulu%2C%20Hawaii> ;
     schema:name "Summer Diary In Hawaii"@en ;
     schema:publication <https://w3id.org/contrepoint/id/publication/blackpink/10140/10140> ;
     cp:distributor <https://w3id.org/contrepoint/id/name/blackpink/Organization/YG%20Entertainment> ;
@@ -65281,8 +65541,11 @@
     schema:actor <https://w3id.org/contrepoint/id/person/blackpink/99> ;
     schema:countryOfOrigin <https://w3id.org/contrepoint/id/name/blackpink/Country/South%20Korea> ;
     schema:description "Blackpink 2020 Welcoming Collection was released on March 4, 2020 to celebrate the new year. The package contained a 132 page photo book, a 168 page diary and a DVD featuring the members taking part in games as well as a photo shoot making film. As well as this it contained many goodies including stickers and a desk calendar. \"BLINK ~ I even hand wrote the dates myself! Spend each and every day joyfully and happily~ >.< No matter how many times I see you I still miss you … Love you \" \"Hi BLINK Please take care of me this..." ;
+    schema:duration "PT45M"^^xsd:duration ;
     schema:genre "DVD & Photobook" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/9/98/ERrUX2FUEAEhg6Q.jpeg/revision/latest?cb=20230804045726> ;
+    schema:inLanguage "Korean (with subtitles available in Chinese, Japanese, and English)" ;
+    schema:locationCreated <https://w3id.org/contrepoint/id/name/blackpink/Place/South%20Korea> ;
     schema:name "Blackpink 2020 Welcoming Collection"@en ;
     schema:publication <https://w3id.org/contrepoint/id/publication/blackpink/10569/10569> ;
     cp:distributor <https://w3id.org/contrepoint/id/name/blackpink/Organization/YG%20Entertainment> ;
@@ -65297,12 +65560,17 @@
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/24/365_with_BLACKPINK> ;
     schema:actor <https://w3id.org/contrepoint/id/group/blackpink/96> ;
     schema:countryOfOrigin <https://w3id.org/contrepoint/id/name/blackpink/Country/South%20Korea> ;
+    schema:creator <https://w3id.org/contrepoint/id/person/blackpink/99> ;
     schema:description "24/365 with BLACKPINK is a reality show featuring the members of BLACKPINK. It first aired on June 13, 2020 on YouTube. The title of the show was created by Lisa, and was chosen by Blink's via an Instagram poll on BLACKPINK's official Instagram story. The other name options created by other members include the following; Rosé: \"Behind The Pinks\", Jisoo: \"BLACKPINK Log\" and Jennie: \"BLACKPINK is?\". The show was officially announced on May 31, 2020 through an Instagram story on BLACKPINK's official Instagram account that..." ;
     schema:genre "Reality" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/5/5f/24_365_With_Blackpink.webp/revision/latest?cb=20250529190413> ;
+    schema:inLanguage "English" ;
+    schema:inLanguage "Korean" ;
+    schema:locationCreated <https://w3id.org/contrepoint/id/name/blackpink/Place/Seoul%2C%20South%20Korea> ;
     schema:name "24/365 with BLACKPINK" ;
     schema:name "24/365 with BLACKPINK"@en ;
     schema:numberOfEpisodes "16"^^xsd:integer ;
+    schema:publisher <https://w3id.org/contrepoint/id/name/blackpink/Organization/YouTube> ;
     cp:distributor <https://w3id.org/contrepoint/id/name/blackpink/Organization/YG%20Entertainment> ;
     cp:openingTheme <https://w3id.org/contrepoint/id/song/blackpink/183> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/10987> ;
@@ -65328,8 +65596,12 @@
     schema:actor <https://w3id.org/contrepoint/id/person/blackpink/97> ;
     schema:actor <https://w3id.org/contrepoint/id/person/blackpink/99> ;
     schema:description "2020 BLACKPINK's Summer Diary in Seoul is BLACKPINK's third photobook and non-tour/concert DVD, released on March 4, 2020." ;
+    schema:duration "PT45M"^^xsd:duration ;
     schema:genre "DVD & Photobook" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/d/d1/2020_BLACKPINK%27s_Summer_Diary_in_Seoul_preview.jpg/revision/latest?cb=20200814120310> ;
+    schema:inLanguage "Korean" ;
+    schema:location <https://w3id.org/contrepoint/id/name/blackpink/Place/Seoul%2C%20South%20Korea> ;
+    schema:locationCreated <https://w3id.org/contrepoint/id/name/blackpink/Place/South%20Korea> ;
     schema:name "2020 BLACKPINK's Summer Diary in Seoul"@en ;
     schema:publication <https://w3id.org/contrepoint/id/publication/blackpink/11547/11547> ;
     cp:distributor <https://w3id.org/contrepoint/id/name/blackpink/Organization/YG%20Entertainment> ;
@@ -65384,10 +65656,13 @@
     schema:actor <https://w3id.org/contrepoint/id/person/blackpink/99> ;
     schema:countryOfOrigin <https://w3id.org/contrepoint/id/name/blackpink/Country/South%20Korea> ;
     schema:description "Blackpink 2021 Season's Greetings was released on December 30, 2020. 1 Desk Calendar 1 Standing Calendar 1 Mini Calendar 1 Scheduler 4 Mini Brochure 1 Special DVD 12 Fortune Photocards 1 Fortune Sticker 4 Fortune Postcards" ;
+    schema:duration "PT40M"^^xsd:duration ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/1/13/BLACKPINK_2021_Season%27s_Greetings_KiT_cover.jpeg/revision/latest?cb=20210803084226> ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/9/91/BLACKPINK_2021_Season%27s_Greetings_cover.jpg/revision/latest?cb=20210803084224> ;
     schema:image <https://w3id.org/contrepoint/id/image/14864/latest%3Fcb%3D20210803084224> ;
     schema:image <https://w3id.org/contrepoint/id/image/14864/latest%3Fcb%3D20210803084226> ;
+    schema:inLanguage "Korean" ;
+    schema:locationCreated <https://w3id.org/contrepoint/id/name/blackpink/Place/South%20Korea> ;
     schema:name "Blackpink 2021 Season's Greetings"@en ;
     schema:publication <https://w3id.org/contrepoint/id/publication/blackpink/14864/14864> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/person/blackpink/101> ;
@@ -65404,10 +65679,13 @@
     schema:actor <https://w3id.org/contrepoint/id/person/blackpink/99> ;
     schema:countryOfOrigin <https://w3id.org/contrepoint/id/name/blackpink/Country/South%20Korea> ;
     schema:description "BLACKPINK 2021 Summer Diary was released on August 25, 2021 as part of the \"4+1\" anniversary project. Package Box Summer Diary DVD: 1 Disc Summer Diary Photobook: 152 pages Summer Diary Mini Book: 32 pages Mouse Pad: 13 each 4Cut Photo: 3 each Photocard: 1 each (Random 1 of 4) Toploader: 1 each Polaroid Set: 4 each (Random 1 of 2) Graphic Sticker: 1 each Special Coaster: 1 each Photo Fan: 1 each (Pre-order Only) DVD Details Duration: Approx 70 minutes Subtitles: Korean, English, Japanese, Chinese Region Code: All Sound..." ;
+    schema:duration "PT70M"^^xsd:duration ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/1/17/BLACKPINK_2021_Summer_Diary_DVD_cover.jpeg/revision/latest?cb=20210830184108> ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/5/54/BLACKPINK_2021_Summer_Diary_KiT_cover.jpeg/revision/latest?cb=20210830184109> ;
     schema:image <https://w3id.org/contrepoint/id/image/19214/latest%3Fcb%3D20210830184108> ;
     schema:image <https://w3id.org/contrepoint/id/image/19214/latest%3Fcb%3D20210830184109> ;
+    schema:inLanguage "Korean" ;
+    schema:locationCreated <https://w3id.org/contrepoint/id/name/blackpink/Place/South%20Korea> ;
     schema:name "BLACKPINK 2021 Summer Diary"@en ;
     schema:publication <https://w3id.org/contrepoint/id/publication/blackpink/19214/19214> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/person/blackpink/101> ;
@@ -65428,12 +65706,21 @@
     schema:alternateName "SNOWDROP," ;
     schema:alternateName "설강화"@ko ;
     schema:countryOfOrigin <https://w3id.org/contrepoint/id/name/blackpink/Country/South%20Korea> ;
+    schema:creator <https://w3id.org/contrepoint/id/name/blackpink/Organization/Drama%20House> ;
+    schema:creator <https://w3id.org/contrepoint/id/name/blackpink/Organization/JTBC%20Studios> ;
     schema:description "Snowdrop (설강화, stylised in all uppercase) is a South Korean political drama that aired on Saturdays and Sundays at 10:30 pm KST on JTBC from December 18, 2021-January 30, 2022 for a total of 16 episodes. It's also available on streaming platforms Disney+ and Hotstar for international viewers. Snowdrop is set in 1987 during South Korea's Democracy Movement, which was a mass protest that lead to the end of authoritarian rule, and the establishment of South Korea's present-day democratic government. The show follows Im..." ;
+    schema:duration "PT1H25M"^^xsd:duration ;
+    schema:endDate "2022-01-30"^^xsd:date ;
     schema:genre "Romance" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/4/46/Snowdrop_Teaser_Poster_1.webp/revision/latest?cb=20261112220752> ;
+    schema:inLanguage "Korean" ;
     schema:name "Snowdrop" ;
     schema:name "Snowdrop"@en ;
     schema:numberOfEpisodes "16"^^xsd:integer ;
+    schema:publisher <https://w3id.org/contrepoint/id/name/blackpink/Organization/Disney%2B> ;
+    schema:publisher <https://w3id.org/contrepoint/id/name/blackpink/Organization/Hotstar> ;
+    schema:publisher <https://w3id.org/contrepoint/id/name/blackpink/Organization/JTBC> ;
+    schema:startDate "2021-12-18"^^xsd:date ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/character/blackpink/23592> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/person/blackpink/90> .
 
@@ -65446,10 +65733,15 @@
     schema:actor <https://w3id.org/contrepoint/id/person/blackpink/99> ;
     schema:countryOfOrigin <https://w3id.org/contrepoint/id/name/blackpink/Country/China> ;
     schema:description "Youth With You Season 2 (Chinese: 青春有你2; pinyin: Qīngchūn yǒu nǐ 2) is the second season of the Chinese reality survival show, Youth With You. The show features 109 female trainees who compete to debut by performing dance and vocal covers. The show is hosted by KUN and broadcasted on iQiyi. It features Lalisa Manoban (dance), Jony J (rap), and Ella Chen (vocal) as the mentors. Color key Four mentors arrive at the welcome party and met the 109 trainees. In the last seasons, the mentors would only be able to meet the..." ;
+    schema:endDate "2020-05-30"^^xsd:date ;
     schema:genre "Survival Show" ;
+    schema:inLanguage "Chinese" ;
     schema:name "Youth With You Season 2" ;
     schema:name "Youth With You Season 2"@en ;
+    schema:numberOfEpisodes "23"^^xsd:integer ;
     schema:productionCompany <https://w3id.org/contrepoint/id/name/blackpink/Organization/iQiyi> ;
+    schema:publisher <https://w3id.org/contrepoint/id/name/blackpink/Organization/iQiyi> ;
+    schema:startDate "2020-03-12"^^xsd:date ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/10093> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/105> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/107> ;
@@ -65497,12 +65789,17 @@
     schema:countryOfOrigin <https://w3id.org/contrepoint/id/name/blackpink/Country/United%20States> ;
     schema:description "The Idol is an American drama television series created by The Weeknd, Reza Fahim, and Sam Levinson for HBO. It premiered at the 2023 Cannes Film Festival, and first aired on June 4, 2023. On the show, Jennie plays the role of Dyanne.[3] The show is rated for mature audiences only.[4] Set against the backdrop of the music industry, The Idol centers on a self-help guru and leader of a modern-day cult, who develops a complicated relationship with an up-and-coming pop idol. Lily-Rose Depp as Jocelyn, an aspiring young..." ;
     schema:genre "Drama" ;
+    schema:inLanguage "English" ;
     schema:name "The Idol" ;
     schema:name "The Idol"@en ;
+    schema:numberOfEpisodes "6"^^xsd:integer ;
     schema:productionCompany <https://w3id.org/contrepoint/id/name/blackpink/Organization/A24> ;
     schema:productionCompany <https://w3id.org/contrepoint/id/name/blackpink/Organization/Bron%20Creative> ;
     schema:productionCompany <https://w3id.org/contrepoint/id/name/blackpink/Organization/HBO%20Entertainment> ;
     schema:productionCompany <https://w3id.org/contrepoint/id/name/blackpink/Organization/Little%20Lamb> ;
+    schema:publisher <https://w3id.org/contrepoint/id/name/blackpink/Organization/HBO> ;
+    schema:startDate "2023-06-04"^^xsd:date ;
+    schema:temporalCoverage "June 4, 2023 –\npresent" ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/person/blackpink/97> .
 
 <https://w3id.org/contrepoint/id/series/blackpink/25456> rdf:type prov:Entity ;
@@ -65515,9 +65812,13 @@
     schema:countryOfOrigin <https://w3id.org/contrepoint/id/name/blackpink/Country/South%20Korea> ;
     schema:description "Born Pink Memories, abbreviated as B.P.M., is a series of YouTube videos that follows BLACKPINK members on their Born Pink World Tour. On Thursday, December 1st, 2022, Blackpink released a teaser on their official Youtube Channel titled 'BLACKPINK - 'B.P.M.' TEASER', with the video indicating that 'B.P.M.' stood for Born Pink Memories. From the way the teaser was presented, it is speculated that it could be a DVD or a Documentary of the group's 2022-2023 Born Pink World Tour. BLACKPINK - 'B.P.M.' TEASER" ;
     schema:genre "Reality show" ;
+    schema:inLanguage "Korean" ;
     schema:name "Born Pink Memories" ;
     schema:name "Born Pink Memories"@en ;
+    schema:numberOfEpisodes "34"^^xsd:integer ;
     schema:productionCompany <https://w3id.org/contrepoint/id/name/blackpink/Organization/YG%20Entertainment> ;
+    schema:publication <https://w3id.org/contrepoint/id/publication/blackpink/25456/25456> ;
+    schema:publisher <https://w3id.org/contrepoint/id/name/blackpink/Organization/YouTube> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/23709> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/group/blackpink/96> .
 
@@ -65528,11 +65829,15 @@
     schema:alternateName "뉴토피아"@ko ;
     schema:countryOfOrigin <https://w3id.org/contrepoint/id/name/blackpink/Country/South%20Korea> ;
     schema:description "Newtopia (Korean: 뉴토피아) is a 2025 South Korean romantic fantasy zombie comedy television series starring Park Jeong-min and Kim Ji-soo. The series premiered on February 7, 2025.[1] A couple who have recently broken up attempt to reunite following the emergence of a zombie outbreak that overtakes South Korea.[2][3] Park Jeong-min as Lee Jae-yoon (A soldier) Kim Ji-soo as Kang Young-ju (Jae-yoon's girlfriend) Im Sung-jae as In-ho (Jae-yoon's successor) Hong Seo-hee as Oh Soo-jung (A VIP lounge employee) Tang Jun-sang as..." ;
+    schema:endDate "2025-03-21"^^xsd:date ;
     schema:genre "Romantic fantasy" ;
     schema:genre "Zombie comedy" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/5/5f/Newtopia_Main_Poster.webp/revision/latest?cb=20250325004446> ;
+    schema:inLanguage "Korean" ;
     schema:name "Newtopia" ;
     schema:name "Newtopia"@en ;
+    schema:numberOfEpisodes "6"^^xsd:integer ;
+    schema:startDate "2025-02-07"^^xsd:date ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/26056> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/27056> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/28071> ;
@@ -65561,11 +65866,14 @@
     schema:director <https://w3id.org/contrepoint/id/name/blackpink/Person/Sue%20Kim> ;
     schema:genre "Documentary" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/1/16/Always_Lalisa_Poster.jpg/revision/latest?cb=20261118014946> ;
+    schema:inLanguage "English" ;
     schema:name "Always Lalisa" ;
     schema:name "Always Lalisa"@en ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/Courtney%20Crockett> ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/Sue%20Kim> ;
+    schema:producer <https://w3id.org/contrepoint/id/person/blackpink/99> ;
     schema:publication <https://w3id.org/contrepoint/id/publication/blackpink/29216/29216> ;
+    schema:publisher <https://w3id.org/contrepoint/id/name/blackpink/Organization/YouTube%20Premium> ;
     cp:distributor <https://w3id.org/contrepoint/id/name/blackpink/Organization/Trafalgar%20Releasing> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/19745> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/26912> ;
@@ -65625,6 +65933,7 @@
     schema:director <https://w3id.org/contrepoint/id/name/blackpink/Person/Mun%20Min-jeong%20%28%EB%AC%B8%EB%AF%BC%EC%A0%95%29> ;
     schema:director <https://w3id.org/contrepoint/id/name/blackpink/Person/Yun%20Yeo-jun%20%28%EC%9C%A4%EC%97%AC%EC%A4%80%29> ;
     schema:genre "Reality Television" ;
+    schema:inLanguage "Korean" ;
     schema:name "Knowing Bros" ;
     schema:name "Knowing Bros"@en ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/group/blackpink/96> .
@@ -65638,12 +65947,20 @@
     schema:actor <https://w3id.org/contrepoint/id/person/blackpink/99> ;
     schema:alternateName "BLACKPINK HOUSE" ;
     schema:countryOfOrigin <https://w3id.org/contrepoint/id/name/blackpink/Country/South%20Korea> ;
+    schema:creator <https://w3id.org/contrepoint/id/name/blackpink/Organization/YG%20Entertainment> ;
     schema:description "BLACKPINK: House (Korean: 블핑하우스, Beulping Hauseu, stylised as BLACKPINK HOUSE) is a South Korean variety show by BLACKPINK broadcasted by the South Korean television station JTBC. The show is about the members and what they do in their everyday life. The first episode of the show aired on JTBC2 Channel on January 6, 2018 and the last episode aired on August 18, 2018. On November 3, 2017, YG Entertainment released a video a teaser video on BLACKPINK's YouTube account. In the teaser, the members of BLACKPINK were fooled by..." ;
+    schema:duration "PT60M"^^xsd:duration ;
+    schema:endDate "2018-08-18"^^xsd:date ;
     schema:genre "Reality show" ;
     schema:genre "Variety show" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/8/80/Blackpink_TV_Logo.png/revision/latest?cb=20171228190047> ;
+    schema:inLanguage "Korean" ;
     schema:name "BLACKPINK: House" ;
     schema:name "BLACKPINK: House"@en ;
+    schema:numberOfEpisodes "12"^^xsd:integer ;
+    schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/YG%20Entertainment> ;
+    schema:publisher <https://w3id.org/contrepoint/id/name/blackpink/Organization/JTBC2> ;
+    schema:startDate "2018-01-06"^^xsd:date ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/group/blackpink/96> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/4087> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/891> ;
@@ -65660,10 +65977,15 @@
     schema:actor <https://w3id.org/contrepoint/id/person/blackpink/97> ;
     schema:actor <https://w3id.org/contrepoint/id/person/blackpink/99> ;
     schema:description "BLACKPINK Diaries is a series of videos that are uploaded on BLACKPINK's official YouTube channel, showing exclusive moments through the world tour. The first episode was uploaded on Saturday, February 16 at 4:00PM KST. The last episode was uploaded on October 26, 2019. On February 16, 2019, YG Entertainment released the first episode of BLACKPINK diaries on BLACKPINK's YouTube account. The first episode was set in Bangkok in Thailand, it showed what the members got up during the concert and backstage. Some BLINKS were..." ;
+    schema:endDate "2019-10-26"^^xsd:date ;
     schema:genre "Reality show" ;
+    schema:inLanguage "Korean" ;
     schema:name "BLACKPINK DIARIES" ;
     schema:name "BLACKPINK DIARIES"@en ;
+    schema:numberOfEpisodes "16"^^xsd:integer ;
     schema:productionCompany <https://w3id.org/contrepoint/id/name/blackpink/Organization/YG%20Entertainment> ;
+    schema:publisher <https://w3id.org/contrepoint/id/name/blackpink/Organization/BLACKPINK> ;
+    schema:startDate "2019-02-15"^^xsd:date ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/group/blackpink/96> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/org/blackpink/1540> .
 
@@ -65673,8 +65995,11 @@
     schema:actor <https://w3id.org/contrepoint/id/person/shaniapedia/161> ;
     schema:countryOfOrigin <https://w3id.org/contrepoint/id/name/shaniapedia/Country/United%20States> ;
     schema:description "Why Not? with Shania Twain is an American docuseries series starring Canadian country music singer/songwriter Shania Twain. It premiered on the Oprah Winfrey Network on May 8, 2011. The series is a look at Twain's career, including her upbringing, as well as the musical hiatus she underwent during the first decade of the 21st century. The show covers details in the life and career of Shania Twain, a Canadian country music singer. Elements in the show's arc include her divorce from longtime husband and producer Robert..." ;
+    schema:duration "PT42M"^^xsd:duration ;
+    schema:endDate "2011-06-12"^^xsd:date ;
     schema:genre "Documentary" ;
     schema:image <https://static.wikia.nocookie.net/shania-twain/images/3/33/Why_Not_with_Shania_Twain.jpg/revision/latest?cb=20251231215841> ;
+    schema:inLanguage "English" ;
     schema:name "Why Not? with Shania Twain"@en ;
     schema:numberOfEpisodes "6"^^xsd:integer ;
     schema:numberOfSeasons "1"^^xsd:integer ;
@@ -65682,6 +66007,8 @@
     schema:producer <https://w3id.org/contrepoint/id/name/shaniapedia/Person/Gay%20Rosenthal> ;
     schema:producer <https://w3id.org/contrepoint/id/person/shaniapedia/161> ;
     schema:productionCompany <https://w3id.org/contrepoint/id/name/shaniapedia/Organization/Gay%20Rosenthal%20Productions> ;
+    schema:publisher <https://w3id.org/contrepoint/id/name/shaniapedia/Organization/Oprah%20Winfrey%20Network> ;
+    schema:startDate "2011-05-08"^^xsd:date ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/person/shaniapedia/161> .
 
 <https://w3id.org/contrepoint/id/song/aya_nakamura/196> rdf:type prov:Entity ;
@@ -66260,6 +66587,7 @@
     schema:name "Oublier" ;
     schema:name "Oublier"@en ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Dany%20Synth%C3%A9> ;
+    schema:publication <https://w3id.org/contrepoint/id/publication/aya_nakamura/153/single-2> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20J%27ai%20mal%20%28Part%202%29%20%22> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282016%29> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Super%20h%25C3%25A9ros> ;
@@ -66314,6 +66642,7 @@
     schema:name "Brisé" ;
     schema:name "Brisé"@en ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Christopher%20Ghenda> ;
+    schema:publication <https://w3id.org/contrepoint/id/publication/aya_nakamura/153/single-1> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Fuego%20%22> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Love%20d%27un%20voyou%20%22> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282015%29> ;
@@ -66868,6 +67197,7 @@
     schema:name "Comportement"@en ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Camara%20Dembo> ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Christopher%20Ghenda> ;
+    schema:publication <https://w3id.org/contrepoint/id/publication/aya_nakamura/153/single-4> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Oumou%20Sangar%C3%A9%20%22> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Soir%C3%A9e%20parisienne%20%22> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282017%29> ;
@@ -66925,6 +67255,7 @@
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Christopher%20Ghenda> ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Loyal> ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Seysey> ;
+    schema:publication <https://w3id.org/contrepoint/id/publication/aya_nakamura/153/single-6> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Drogu%C3%A9%20%22> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Oumou%20Sangar%C3%A9%20%22> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282018%29> ;
@@ -66979,6 +67310,7 @@
     schema:name "Super héros" ;
     schema:name "Super héros"@en ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Heezy%20Lee> ;
+    schema:publication <https://w3id.org/contrepoint/id/publication/aya_nakamura/153/single-3> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282017%29> ;
     cp:nextItem <https://w3id.org/contrepoint/id/song/aya_nakamura/273> ;
     cp:nextItem <https://w3id.org/contrepoint/id/song/aya_nakamura/386> ;
@@ -74475,6 +74807,8 @@
     schema:genre "Hip Hop" ;
     schema:genre "Rap" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/0/05/Kill_This_Love_-_Pink%2BDigital_Version.jpg/revision/latest?cb=20231012212849> ;
+    schema:inLanguage "English" ;
+    schema:inLanguage "Korean" ;
     schema:lyricist <https://w3id.org/contrepoint/id/name/blackpink/Person/Bekuh%20Boom> ;
     schema:lyricist <https://w3id.org/contrepoint/id/name/blackpink/Person/Teddy> ;
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/9127/eng> ;

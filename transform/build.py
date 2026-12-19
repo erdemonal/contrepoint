@@ -358,6 +358,54 @@ def one_date(value: str) -> tuple[str, str] | None:
     return None
 
 
+def language_values(value: str) -> list[str]:
+    text = plain(value)
+    if re.search(r"subtitle", text, re.I):
+        return [text] if text else []
+    found = []
+    for part in re.split(r"\n+|,|&|•|\band\b", text, flags=re.I):
+        name = part.strip(" *-")
+        if name and not blank(name):
+            found.append(name)
+    return found
+
+
+def minute_duration(value: str) -> str | None:
+    text = plain(value)
+    if re.search(r"\d+\s*[-–]\s*\d+", text):
+        return None
+    hours = re.search(r"(\d+)\s*hours?", text, re.I)
+    minutes = re.search(r"(\d+)\s*minutes?", text, re.I)
+    if not hours and not minutes:
+        return None
+    body = ""
+    if hours:
+        body += f"{int(hours.group(1))}H"
+    if minutes:
+        body += f"{int(minutes.group(1))}M"
+    return "PT" + body
+
+
+def leading_count(value: str) -> str | None:
+    match = re.match(r"(\d+)", plain(value))
+    return match.group(1) if match else None
+
+
+def date_bounds(value: str) -> tuple[tuple[str, str], tuple[str, str]] | None:
+    value = re.sub(r"<ref\b[^>]*>.*?(?:</ref>|$)", " ", value or "", flags=re.I | re.S)
+    text = re.sub(r"\s+", " ", plain(value))
+    parts = re.split(r"\s*[–—-]\s*", text)
+    if len(parts) != 2:
+        return None
+    start = one_date(parts[0])
+    end = one_date(parts[1])
+    if start and start[1].endswith("gMonthDay") and end and end[1].endswith("#date"):
+        start = (end[0][:4] + start[0][1:], XSD + "date")
+    if start and end:
+        return start, end
+    return None
+
+
 def span_text(value: str) -> str | None:
     text = plain(value)
     if re.search(r"\d{4}\s*[-–/]\s*(?:\d{4}|present|current)", text, re.I):
@@ -1070,8 +1118,56 @@ class Builder:
             if raw and (nodes.get("movie") or nodes.get("series")):
                 for piece in chunks(raw):
                     name = plain(piece)
-                    if name and "," not in name:
+                    if not name:
+                        continue
+                    if "," in name:
+                        self.add(holder, SCHEMA + "location", self.ensure_named(wiki, name, SCHEMA + "Place"))
+                    else:
                         self.add(holder, SCHEMA + "countryOfOrigin", self.ensure_named(wiki, name, SCHEMA + "Country"))
+        if holder not in {nodes.get("person"), nodes.get("group"), nodes.get("animal"), nodes.get("org")}:
+            for key in ("language", "languages", "original language(s)", "original_language"):
+                for value in values(key):
+                    for name in language_values(value):
+                        self.add(holder, SCHEMA + "inLanguage", literal(name))
+        for key in ("location(s)", "locations"):
+            if nodes.get("series") and text(key):
+                for piece in chunks(text(key)):
+                    name = plain(piece)
+                    if name:
+                        self.add(holder, SCHEMA + "locationCreated", self.ensure_named(wiki, name, SCHEMA + "Place"))
+        for key in ("original network", "network", "airing"):
+            if nodes.get("series"):
+                for value in values(key):
+                    for iri in self.referents(wiki, value, "org", SCHEMA + "Organization", commas=True):
+                        self.add(holder, SCHEMA + "publisher", iri)
+        for key in ("created by", "created_by"):
+            if nodes.get("series"):
+                for value in values(key):
+                    fallback = SCHEMA + "Organization" if re.search(r"entertainment|studio|production|records", value, re.I) else SCHEMA + "Person"
+                    for iri in self.referents(wiki, value, "artist", fallback, commas=True):
+                        self.add(holder, SCHEMA + "creator", iri)
+        if nodes.get("series"):
+            for key in ("original release", "airdate", "release"):
+                raw = re.sub(r"<ref\b[^>]*>.*?(?:</ref>|$)", " ", text(key), flags=re.I | re.S)
+                bounds = date_bounds(raw)
+                if bounds:
+                    self.add(holder, SCHEMA + "startDate", literal(bounds[0][0], datatype=bounds[0][1]))
+                    self.add(holder, SCHEMA + "endDate", literal(bounds[1][0], datatype=bounds[1][1]))
+                    continue
+                cleaned = plain(raw)
+                if re.search(r"present|current", cleaned, re.I):
+                    start = one_date(re.split(r"\s*[–—-]\s*", cleaned)[0])
+                    if start:
+                        self.add(holder, SCHEMA + "startDate", literal(start[0], datatype=start[1]))
+                    self.add(holder, SCHEMA + "temporalCoverage", literal(cleaned))
+                    continue
+                single = one_date(raw)
+                if single and key in {"airdate", "release"}:
+                    event = local("publication", wiki, page["pageid"], holder.rsplit("/", 1)[-1])
+                    self.typ(event, SCHEMA + "PublicationEvent")
+                    self.derive(event, source)
+                    self.add(event, SCHEMA + "startDate", literal(single[0], datatype=single[1]))
+                    self.add(holder, SCHEMA + "publication", event)
         released = one_date(text("released") or text("release_date") or text("date") or text("original release"))
         if released:
             host = release or work or album or holder
@@ -1088,7 +1184,7 @@ class Builder:
             elif span_text(recorded):
                 self.add(recording, CP + "recordingPeriod", literal(span_text(recorded) or ""))
         for key in ("length", "running time", "runtime", "running_time"):
-            target = recording or release or nodes.get("movie") or nodes.get("event")
+            target = recording or release or nodes.get("movie") or nodes.get("event") or nodes.get("series")
             if kind_is_album(nodes) and release:
                 target = release
             for value in values(key):
@@ -1115,7 +1211,12 @@ class Builder:
                         host = self.version_recording(wiki, page, nodes, note) if version_key(note) else recording
                         self.add(host, SCHEMA + "duration", literal(duration, datatype=XSD + "duration"))
                 else:
-                    for duration in durations(value):
+                    parsed_durations = durations(value)
+                    if not parsed_durations:
+                        clock = minute_duration(value)
+                        if clock:
+                            parsed_durations = [clock]
+                    for duration in parsed_durations:
                         if target:
                             self.add(target, SCHEMA + "duration", literal(duration, datatype=XSD + "duration"))
         for key in ("genre", "genres"):
@@ -1167,7 +1268,7 @@ class Builder:
             self.derive(role, source)
             self.add(role, SCHEMA + "roleName", literal(plain(text("position"))))
             self.add(person, SCHEMA + "memberOf", role)
-        for key in ("producer", "producers", "producer(s)", "produced_by", "executive_producers"):
+        for key in ("producer", "producers", "producer(s)", "produced_by", "executive_producers", "executive producer(s)"):
             for value in values(key):
                 for iri in self.referents(wiki, value, "artist", SCHEMA + "Person", commas=True):
                     self.add(work or album or nodes.get("movie") or holder, SCHEMA + "producer", iri)
@@ -1205,11 +1306,20 @@ class Builder:
                 for iri in self.referents(wiki, value, "work", SCHEMA + "MusicComposition", commas=True):
                     if work:
                         self.add(work, predicate, iri)
-        for key in ("single-1", "single-2", "single-3", "single-4", "single-5", "single-6", "single_1"):
-            for value in values(key):
-                for iri in self.referents(wiki, value, "work", SCHEMA + "MusicComposition"):
-                    if album:
-                        self.add(album, CP + "issuedSingle", iri)
+        for number in range(1, 13):
+            for key in (f"single-{number}", f"single_{number}"):
+                for value in values(key):
+                    link = text(key + "_link") or text(f"single_{number}_link")
+                    for iri in self.referents(wiki, link or value, "work", SCHEMA + "MusicComposition"):
+                        if album:
+                            self.add(album, CP + "issuedSingle", iri)
+                        released = one_date(text(key + "_released") or text(f"single_{number}_released"))
+                        if released:
+                            event = local("publication", wiki, page["pageid"], f"single-{number}")
+                            self.typ(event, SCHEMA + "PublicationEvent")
+                            self.derive(event, source)
+                            self.add(event, SCHEMA + "startDate", literal(released[0], datatype=released[1]))
+                            self.add(iri, SCHEMA + "publication", event)
         for key, predicate in (
             ("previous", CP + "previousItem"), ("previous1", CP + "previousItem"), ("previous2", CP + "previousItem"),
             ("next", CP + "nextItem"), ("next1", CP + "nextItem"), ("next2", CP + "nextItem"),
@@ -1380,8 +1490,9 @@ class Builder:
         if product_date and nodes.get("product"):
             self.add(nodes["product"], SCHEMA + "releaseDate", literal(product_date[0], datatype=product_date[1]))
         for key in ("no. of episodes", "num episodes", "no._of_episodes"):
-            if text(key).isdigit():
-                self.add(holder, SCHEMA + "numberOfEpisodes", literal(plain(text(key)), datatype=XSD + "integer"))
+            count = leading_count(text(key))
+            if count:
+                self.add(holder, SCHEMA + "numberOfEpisodes", literal(count, datatype=XSD + "integer"))
         if text("no._of_seasons").isdigit():
             self.add(holder, SCHEMA + "numberOfSeasons", literal(plain(text("no._of_seasons")), datatype=XSD + "integer"))
         if text("handle"):
@@ -1822,12 +1933,12 @@ class Builder:
                     group_id = group.rsplit("/", 1)[-1]
                     role = local("mb-role", person_id, group_id, relation.get("begin") or "open")
                     self.typ(role, SCHEMA + "OrganizationRole")
-                    self.add(role, SCHEMA + "member", group)
+                    self.add(group, SCHEMA + "member", role)
+                    self.add(role, SCHEMA + "member", person)
                     if begin:
                         self.add(role, SCHEMA + "startDate", literal(begin[0], datatype=begin[1]))
                     if end:
                         self.add(role, SCHEMA + "endDate", literal(end[0], datatype=end[1]))
-                    self.add(person, SCHEMA + "memberOf", role)
                 else:
                     self.add(person, SCHEMA + "memberOf", group)
             elif kind == "parent":
@@ -1871,17 +1982,27 @@ class Builder:
             self.add(iri, MO + "release_status", status)
         if release.get("barcode"):
             self.add(iri, MO + "gtin", literal(str(release["barcode"])))
+        place = None
         if release.get("country"):
-            country = local("country", release["country"])
-            self.typ(country, SCHEMA + "Country")
-            self.add(country, SCHEMA + "identifier", literal(release["country"]))
-            self.add(iri, MO + "publishing_location", country)
+            code = release["country"]
+            place = local("country", code)
+            special = {"XE": "Europe", "XW": "[Worldwide]"}
+            if code in special:
+                self.typ(place, SCHEMA + "Place")
+                self.add(place, SCHEMA + "name", literal(special[code]))
+            else:
+                self.typ(place, SCHEMA + "Country")
+            self.add(place, SCHEMA + "identifier", literal(code))
+            self.add(iri, MO + "publishing_location", place)
         parsed = one_date(release.get("date") or "")
-        if parsed:
+        if parsed or place:
             event = local("mb-publication", release["id"])
             self.typ(event, SCHEMA + "PublicationEvent")
             self.derive(event, source)
-            self.add(event, SCHEMA + "startDate", literal(parsed[0], datatype=parsed[1]))
+            if parsed:
+                self.add(event, SCHEMA + "startDate", literal(parsed[0], datatype=parsed[1]))
+            if place:
+                self.add(event, SCHEMA + "location", place)
             self.add(iri, SCHEMA + "publication", event)
         for credit in release.get("artist-credit") or []:
             artist = (credit.get("artist") or {}).get("id")
@@ -2249,6 +2370,32 @@ def check(builder: Builder) -> dict[str, int]:
     report["edition_releases"] = len(edition_releases)
     if unlinked_editions:
         problems.append(f"{len(unlinked_editions)} edition releases are not linked to a release group")
+    journal = builder.nodes.get(("aya_nakamura", 153), {})
+    brise = builder.nodes.get(("aya_nakamura", 279), {})
+    if journal.get("album") and brise.get("work"):
+        if (journal["album"], CP + "issuedSingle", brise["work"]) not in triples:
+            problems.append("Journal intime is missing its numbered single Brisé")
+    why = builder.nodes.get(("shaniapedia", 337), {})
+    why_langs = {lexical(obj)[0] for subj, pred, obj in triples if subj == why.get("series") and pred == SCHEMA + "inLanguage"}
+    if "English" not in why_langs:
+        problems.append("Why Not? with Shania Twain is missing its language")
+    why_episodes = {obj for subj, pred, obj in triples if subj == why.get("series") and pred == SCHEMA + "numberOfEpisodes"}
+    if '"6"^^xsd:integer' not in why_episodes:
+        problems.append("Why Not? with Shania Twain is missing its episode count")
+    for code in ("XE", "XW"):
+        place = CP + "id/country/" + code
+        if SCHEMA + "Country" in types.get(place, set()):
+            problems.append(f"MusicBrainz region {code} is typed as a country")
+    bad_roles = 0
+    for subject, kinds in types.items():
+        if SCHEMA + "OrganizationRole" not in kinds:
+            continue
+        members = [obj for subj, pred, obj in triples if subj == subject and pred == SCHEMA + "member"]
+        holders = [subj for subj, pred, obj in triples if pred == SCHEMA + "member" and obj == subject]
+        if not members or not holders or any(SCHEMA + "MusicGroup" in types.get(member, set()) for member in members):
+            bad_roles += 1
+    if bad_roles:
+        problems.append(f"{bad_roles} organization roles do not follow the schema.org member pattern")
     if problems:
         raise SystemExit("RDF check failed: " + "; ".join(problems))
     return report
