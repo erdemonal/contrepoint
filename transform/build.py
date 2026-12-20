@@ -360,14 +360,15 @@ def one_date(value: str) -> tuple[str, str] | None:
 
 def language_values(value: str) -> list[str]:
     text = plain(value)
-    if re.search(r"subtitle", text, re.I):
-        return [text] if text else []
+    text = re.sub(r"\bwith subtitles available in\b", ",", text, flags=re.I)
+    text = re.sub(r"\([^)]*\bsubtitles?\b[^)]*\)", " ", text, flags=re.I)
+    text = re.sub(r"\bsubtitles?\b", " ", text, flags=re.I)
     found = []
     for part in re.split(r"\n+|,|&|•|\band\b", text, flags=re.I):
-        name = part.strip(" *-")
+        name = part.strip(" *-()").strip()
         if name and not blank(name):
             found.append(name)
-    return found
+    return list(dict.fromkeys(found))
 
 
 def minute_duration(value: str) -> str | None:
@@ -840,10 +841,10 @@ class Builder:
                 self.pages[(wiki, page["pageid"])] = page
                 self.by_exact[(wiki, page["title"])] = page["pageid"]
                 self.by_fold.setdefault((wiki, page["title"].casefold()), []).append(page["pageid"])
-        self.matches = [json.loads(line) for line in (RAW / "musicbrainz" / "matches.jsonl").open()]
-        self.artists = [json.loads(line) for line in (RAW / "musicbrainz" / "artists.jsonl").open()]
-        self.groups = [json.loads(line) for line in (RAW / "musicbrainz" / "release_groups.jsonl").open()]
-        self.releases = [json.loads(line) for line in (RAW / "musicbrainz" / "releases.jsonl").open()]
+        self.matches = [json.loads(line) for line in (RAW / "musicbrainz" / "matches.jsonl").open(encoding="utf-8")]
+        self.artists = [json.loads(line) for line in (RAW / "musicbrainz" / "artists.jsonl").open(encoding="utf-8")]
+        self.groups = [json.loads(line) for line in (RAW / "musicbrainz" / "release_groups.jsonl").open(encoding="utf-8")]
+        self.releases = [json.loads(line) for line in (RAW / "musicbrainz" / "releases.jsonl").open(encoding="utf-8")]
         for wiki in WIKIS:
             path = RAW / wiki / "media.jsonl"
             if not path.exists():
@@ -999,14 +1000,18 @@ class Builder:
 
     def emit_redirect(self, wiki: str, page: dict) -> None:
         target = self.page_by_title(wiki, page.get("redirect_target") or "")
-        if not target or target.get("pageid") == page.get("pageid"):
+        if target and target.get("pageid") != page.get("pageid"):
+            self.add(page["url"], SCHEMA + "relatedLink", target["url"])
+            nodes = self.nodes.get((wiki, target["pageid"]))
+            if nodes:
+                self.add(page["url"], SCHEMA + "mainEntity", nodes["primary"])
+                self.add_name(nodes["primary"], SCHEMA + "alternateName", page["title"], page.get("pagelanguage"))
+                return
+        name = (page.get("redirect_target") or page["title"]).replace("_", " ").strip()
+        if not name:
             return
-        self.add(page["url"], SCHEMA + "relatedLink", target["url"])
-        nodes = self.nodes.get((wiki, target["pageid"]))
-        if not nodes:
-            return
-        self.add(page["url"], SCHEMA + "mainEntity", nodes["primary"])
-        self.add_name(nodes["primary"], SCHEMA + "alternateName", page["title"], page.get("pagelanguage"))
+        stub = self.ensure_named(wiki, name, SCHEMA + "Thing")
+        self.add(page["url"], SCHEMA + "mainEntity", stub)
 
     def emit_page(self, wiki: str, page: dict, kind: str, nodes: dict[str, str]) -> None:
         page_iri = page["url"]
@@ -1044,6 +1049,7 @@ class Builder:
                 self.linked_releases.add(release)
         person = nodes.get("person") or nodes.get("group")
         holder = nodes["primary"]
+        page_lang = page.get("pagelanguage") or "en"
 
         def values(key: str) -> list[str]:
             return [item for item in params.get(key, []) if not blank(item)]
@@ -1060,7 +1066,7 @@ class Builder:
             hint = FIELD_LANG.get(key)
             for value in values(key):
                 for name, lang, name_kind in marked_names(value):
-                    tagged = lang or hint
+                    tagged = lang or hint or page_lang
                     predicate = SCHEMA + "name" if key in {"name", "title", "title1"} and not name_kind else SCHEMA + "alternateName"
                     if person and name_kind == "legal":
                         self.add_name(person, CP + "personalLegalName", name, tagged)
@@ -1071,7 +1077,7 @@ class Builder:
         for key in ("birth name", "birth_name"):
             for value in values(key):
                 for name, lang, _ in marked_names(value):
-                    self.add_name(holder, CP + "birthName", name, lang)
+                    self.add_name(holder, CP + "birthName", name, lang or page_lang)
         for key in ("birth date", "birthdate", "born"):
             parsed = find_date(text(key))
             if person and parsed and nodes.get("person"):
@@ -1826,11 +1832,23 @@ class Builder:
                     self.albums.add(album)
                 self.add(album, OWL_SAME, mb("release-group", match["mbid"]))
 
+    def stub_related_artist(self, artist: dict) -> None:
+        identifier = artist.get("id")
+        if not identifier or identifier in self.dumped_artists:
+            return
+        iri = mb("artist", identifier)
+        source = f"https://musicbrainz.org/ws/2/artist/{identifier}"
+        kind = artist.get("type") or "Person"
+        self.typ(source, PROV + "Entity")
+        self.typ(iri, SCHEMA + "MusicGroup" if kind == "Group" else SCHEMA + "Person")
+        self.derive(iri, source)
+        if artist.get("name"):
+            self.label(iri, artist["name"])
+
     def emit_musicbrainz(self) -> None:
-        artist_ids = set()
+        self.dumped_artists = {artist["id"] for artist in self.artists}
         for artist in self.artists:
             iri = mb("artist", artist["id"])
-            artist_ids.add(artist["id"])
             source = f"https://musicbrainz.org/ws/2/artist/{artist['id']}"
             self.typ(source, PROV + "Entity")
             self.typ(iri, SCHEMA + "Person" if artist.get("type") == "Person" else SCHEMA + "MusicGroup")
@@ -1864,7 +1882,7 @@ class Builder:
                     continue
                 if alias.get("type") is None and not alias.get("locale"):
                     continue
-                tagged = language_tag(alias.get("locale")) or script_lang(alias["name"])
+                tagged = language_tag(alias.get("locale")) or script_lang(alias["name"]) or "und"
                 if alias_type == "legal name" and artist.get("type") == "Person":
                     self.add_name(iri, CP + "personalLegalName", alias["name"], tagged)
                 else:
@@ -1916,9 +1934,11 @@ class Builder:
                     predicate = SCHEMA + "image"
                 self.add(iri, predicate, url)
                 continue
-            other = (relation.get("artist") or {}).get("id")
+            other_artist = relation.get("artist") or {}
+            other = other_artist.get("id")
             if not other:
                 continue
+            self.stub_related_artist(other_artist)
             target = mb("artist", other)
             forward = relation.get("direction") != "backward"
             source, dest = (iri, target) if forward else (target, iri)

@@ -1,0 +1,596 @@
+@prefix shape: <https://w3id.org/contrepoint/shapes/> .
+@prefix cp: <https://w3id.org/contrepoint/> .
+@prefix schema: <https://schema.org/> .
+@prefix mo: <http://purl.org/ontology/mo/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+shape:Name a sh:PropertyShape ;
+    sh:path schema:name ;
+    sh:minCount 1 ;
+    sh:nodeKind sh:Literal ;
+    sh:minLength 1 .
+
+shape:PageEntityPresence a sh:PropertyShape ;
+    sh:path schema:mainEntity ;
+    sh:minCount 1 ;
+    sh:severity sh:Warning ;
+    sh:message "No entity has been resolved for this wiki page."@en .
+
+shape:LanguageValue a sh:PropertyShape ;
+    sh:targetSubjectsOf schema:inLanguage ;
+    sh:path schema:inLanguage ;
+    sh:not [ sh:pattern "subtitle" ; sh:flags "i" ] ;
+    sh:severity sh:Warning ;
+    sh:message "A subtitle note is not a language value."@en .
+
+shape:WebPageShape
+    a sh:NodeShape ;
+    sh:targetClass schema:WebPage ;
+    sh:property shape:Name ;
+    sh:property [ sh:path schema:inLanguage ; sh:nodeKind sh:Literal ] ;
+    sh:property [ sh:path schema:description ; sh:nodeKind sh:Literal ] ;
+    sh:property [ sh:path schema:relatedLink ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:mainEntity ; sh:nodeKind sh:IRI ; sh:maxCount 1 ] ;
+    sh:property shape:PageEntityPresence .
+
+shape:ThingShape
+    a sh:NodeShape ;
+    sh:targetClass schema:Thing ;
+    sh:property shape:Name .
+
+shape:EntityShape
+    a sh:NodeShape ;
+    sh:targetClass prov:Entity ;
+    sh:nodeKind sh:IRI ;
+    sh:property [ sh:path prov:wasDerivedFrom ; sh:nodeKind sh:IRI ] .
+
+shape:PersonShape
+    a sh:NodeShape ;
+    sh:targetClass schema:Person ;
+    dcterms:source <https://ayanakamura.fandom.com/wiki/Template:AyaNakamuraInfobox>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_Person>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_person>, <https://blackpink.fandom.com/wiki/Template:InfoboxMember>, <https://blackpink.fandom.com/wiki/Template:Infobox_Members>, <https://blackpink.fandom.com/wiki/Template:Infobox_Person>, <https://shania-twain.fandom.com/wiki/Template:Artist> ;
+    sh:property shape:Name ;
+    sh:property [ sh:path schema:birthDate ; sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gMonthDay ] ) ] ;
+    sh:property [ sh:path schema:deathDate ; sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gMonthDay ] ) ] ;
+    sh:property [ sh:path schema:birthPlace ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:deathPlace ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:spouse ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:parent ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:sibling ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:nationality ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:alumniOf ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:jobTitle ; sh:nodeKind sh:Literal ] ;
+    sh:property [ sh:path schema:alternateName ; sh:nodeKind sh:Literal ] .
+
+shape:MusicGroupShape
+    a sh:NodeShape ;
+    sh:targetClass schema:MusicGroup ;
+    dcterms:source <https://blackpink.fandom.com/wiki/Template:Infobox_Artist>, <https://shania-twain.fandom.com/wiki/Template:Band> ;
+    sh:property shape:Name ;
+    sh:property [ sh:path schema:member ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:memberOf ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:foundingLocation ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:foundingDate ; sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gMonthDay ] ) ] .
+
+shape:OrganizationShape
+    a sh:NodeShape ;
+    sh:targetClass schema:Organization ;
+    dcterms:source <https://ayanakamura.fandom.com/wiki/Template:Infobox_Company>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_Company/Organization>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_company>, <https://blackpink.fandom.com/wiki/Template:Infobox_Company> ;
+    sh:property shape:Name ;
+    sh:property [ sh:path schema:founder ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:parentOrganization ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:subOrganization ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:location ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:foundingDate ; sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gMonthDay ] ) ] .
+
+shape:EducationalOrganizationShape
+    a sh:NodeShape ;
+    sh:targetClass schema:EducationalOrganization ;
+    sh:property shape:Name .
+
+shape:MusicCompositionShape
+    a sh:NodeShape ;
+    sh:targetClass schema:MusicComposition ;
+    dcterms:source <https://ayanakamura.fandom.com/wiki/Template:Infobox_Single>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_Single/Song>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_Song>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_single>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_song>, <https://blackpink.fandom.com/wiki/Template:Infobox_Single>, <https://blackpink.fandom.com/wiki/Template:Infobox_Song>, <https://shania-twain.fandom.com/wiki/Template:Single>, <https://shania-twain.fandom.com/wiki/Template:Song>, <https://shania-twain.fandom.com/wiki/Template:Song/Single> ;
+    sh:property shape:Name ;
+    sh:property [ sh:path schema:composer ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:lyricist ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:creator ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:producer ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:lyrics ; sh:class cp:LyricsText ] ;
+    sh:property [ sh:path schema:publication ; sh:class schema:PublicationEvent ] .
+
+shape:MusicRecordingShape
+    a sh:NodeShape ;
+    sh:targetClass schema:MusicRecording ;
+    dcterms:source <https://ayanakamura.fandom.com/wiki/Template:Infobox_Single>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_Single/Song>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_Song>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_single>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_song>, <https://blackpink.fandom.com/wiki/Template:Infobox_Single>, <https://blackpink.fandom.com/wiki/Template:Infobox_Song>, <https://shania-twain.fandom.com/wiki/Template:Single>, <https://shania-twain.fandom.com/wiki/Template:Song>, <https://shania-twain.fandom.com/wiki/Template:Song/Single> ;
+    sh:property shape:Name ;
+    sh:property [ sh:path schema:duration ; sh:datatype xsd:duration ] ;
+    sh:property [ sh:path schema:byArtist ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:locationCreated ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:dateCreated ; sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gMonthDay ] ) ] ;
+    sh:property [ sh:path schema:recordingOf ; sh:class schema:MusicComposition ] ;
+    sh:property [ sh:path schema:inAlbum ; sh:class schema:MusicAlbum ] .
+
+shape:MusicAlbumShape
+    a sh:NodeShape ;
+    sh:targetClass schema:MusicAlbum ;
+    dcterms:source <https://ayanakamura.fandom.com/wiki/Template:Infobox_Album>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_Single>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_Single/Song>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_Song>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_album>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_single>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_song>, <https://blackpink.fandom.com/wiki/Template:Infobox_Album>, <https://blackpink.fandom.com/wiki/Template:Infobox_Single>, <https://blackpink.fandom.com/wiki/Template:Infobox_Song>, <https://shania-twain.fandom.com/wiki/Template:Demo_album>, <https://shania-twain.fandom.com/wiki/Template:Live_album>, <https://shania-twain.fandom.com/wiki/Template:Single>, <https://shania-twain.fandom.com/wiki/Template:Song>, <https://shania-twain.fandom.com/wiki/Template:Song/Single>, <https://shania-twain.fandom.com/wiki/Template:Studio_album>, <https://shania-twain.fandom.com/wiki/Template:Video_album> ;
+    sh:property shape:Name ;
+    sh:property [ sh:path schema:byArtist ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:albumProductionType ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:albumReleaseType ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:datePublished ; sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gMonthDay ] ) ] ;
+    sh:property [ sh:path schema:albumRelease ; sh:class schema:MusicRelease ] ;
+    sh:property [ sh:path schema:track ; sh:class schema:ItemList ] .
+
+shape:MusicReleaseShape
+    a sh:NodeShape ;
+    sh:targetClass schema:MusicRelease ;
+    dcterms:source <https://ayanakamura.fandom.com/wiki/Template:Infobox_Album>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_Single>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_Single/Song>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_Song>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_album>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_single>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_song>, <https://blackpink.fandom.com/wiki/Template:Infobox_Album>, <https://blackpink.fandom.com/wiki/Template:Infobox_Single>, <https://blackpink.fandom.com/wiki/Template:Infobox_Song>, <https://shania-twain.fandom.com/wiki/Template:Demo_album>, <https://shania-twain.fandom.com/wiki/Template:Live_album>, <https://shania-twain.fandom.com/wiki/Template:Single>, <https://shania-twain.fandom.com/wiki/Template:Song>, <https://shania-twain.fandom.com/wiki/Template:Song/Single>, <https://shania-twain.fandom.com/wiki/Template:Studio_album>, <https://shania-twain.fandom.com/wiki/Template:Video_album> ;
+    sh:property shape:Name ;
+    sh:property [ sh:path schema:byArtist ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:recordLabel ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:musicReleaseFormat ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:duration ; sh:datatype xsd:duration ] ;
+    sh:property [ sh:path schema:track ; sh:class schema:ItemList ] ;
+    sh:property [ sh:path schema:publication ; sh:class schema:PublicationEvent ] .
+
+shape:MusicArtistShape
+    a sh:NodeShape ;
+    sh:targetClass mo:MusicArtist ;
+    sh:property shape:Name ;
+    sh:property [ sh:path mo:origin ; sh:nodeKind sh:IRI ] .
+
+shape:ReleaseShape
+    a sh:NodeShape ;
+    sh:targetClass mo:Release ;
+    sh:property shape:Name ;
+    sh:property [ sh:path mo:gtin ; sh:nodeKind sh:Literal ] ;
+    sh:property [ sh:path mo:release_status ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path mo:publishing_location ; sh:nodeKind sh:IRI ] .
+
+shape:PublicationEventShape
+    a sh:NodeShape ;
+    sh:targetClass schema:PublicationEvent ;
+    sh:or ( [ sh:property [ sh:path schema:startDate ; sh:minCount 1 ] ] [ sh:property [ sh:path schema:location ; sh:minCount 1 ] ] ) ;
+    sh:property [ sh:path schema:startDate ; sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gMonthDay ] ) ] ;
+    sh:property [ sh:path schema:endDate ; sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gMonthDay ] ) ] ;
+    sh:property [ sh:path schema:location ; sh:nodeKind sh:IRI ] .
+
+shape:ItemListShape
+    a sh:NodeShape ;
+    sh:targetClass schema:ItemList ;
+    sh:property [ sh:path schema:itemListElement ; sh:minCount 1 ; sh:class schema:ListItem ] ;
+    sh:property [ sh:path schema:itemListOrder ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:position ; sh:datatype xsd:integer ; sh:minInclusive 0 ] .
+
+shape:ListItemShape
+    a sh:NodeShape ;
+    sh:targetClass schema:ListItem ;
+    sh:property [ sh:path schema:item ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path schema:position ; sh:minCount 1 ; sh:maxCount 1 ; sh:or ( [ sh:datatype xsd:integer ; sh:minInclusive 1 ] [ sh:datatype xsd:string ; sh:minLength 1 ] ) ] .
+
+shape:ImageObjectShape
+    a sh:NodeShape ;
+    sh:targetClass schema:ImageObject ;
+    sh:property [ sh:path schema:contentUrl ; sh:nodeKind sh:IRI ; sh:minCount 1 ] ;
+    sh:property [ sh:path schema:caption ; sh:nodeKind sh:Literal ] .
+
+shape:PlaceShape
+    a sh:NodeShape ;
+    sh:targetClass schema:Place ;
+    sh:property shape:Name .
+
+shape:CountryShape
+    a sh:NodeShape ;
+    sh:targetClass schema:Country ;
+    sh:or ( [ sh:property [ sh:path schema:name ; sh:minCount 1 ] ] [ sh:property [ sh:path schema:identifier ; sh:minCount 1 ] ] ) ;
+    sh:property [ sh:path schema:name ; sh:nodeKind sh:Literal ] ;
+    sh:property [ sh:path schema:identifier ; sh:nodeKind sh:Literal ] .
+
+shape:RoleShape
+    a sh:NodeShape ;
+    sh:targetClass schema:Role ;
+    sh:property [ sh:path schema:roleName ; sh:nodeKind sh:Literal ] ;
+    sh:property [ sh:path schema:startDate ; sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gMonthDay ] ) ] ;
+    sh:property [ sh:path schema:endDate ; sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gMonthDay ] ) ] .
+
+shape:OrganizationRoleShape
+    a sh:NodeShape ;
+    sh:targetClass schema:OrganizationRole ;
+    sh:property [ sh:path schema:member ; sh:nodeKind sh:IRI ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path schema:startDate ; sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gMonthDay ] ) ] ;
+    sh:property [ sh:path schema:endDate ; sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gMonthDay ] ) ] ;
+    sh:property [ sh:path [ sh:inversePath schema:member ] ; sh:minCount 1 ] .
+
+shape:EventShape
+    a sh:NodeShape ;
+    sh:targetClass schema:Event ;
+    dcterms:source <https://blackpink.fandom.com/wiki/Template:InfoboxSoloStage>, <https://blackpink.fandom.com/wiki/Template:Infobox_Event>, <https://blackpink.fandom.com/wiki/Template:Infobox_SoloStage>, <https://blackpink.fandom.com/wiki/Template:Infobox_event> ;
+    sh:property shape:Name ;
+    sh:property [ sh:path schema:startDate ; sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gMonthDay ] ) ] ;
+    sh:property [ sh:path schema:endDate ; sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gMonthDay ] ) ] ;
+    sh:property [ sh:path schema:location ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:performer ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:organizer ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:about ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:workPerformed ; sh:nodeKind sh:IRI ] .
+
+shape:EventSeriesShape
+    a sh:NodeShape ;
+    sh:targetClass schema:EventSeries ;
+    dcterms:source <https://ayanakamura.fandom.com/wiki/Template:Infobox_Concert/Tour/Performance>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_Tour>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_tour>, <https://blackpink.fandom.com/wiki/Template:InfoboxTour>, <https://blackpink.fandom.com/wiki/Template:Infobox_Tour>, <https://shania-twain.fandom.com/wiki/Template:World_Tour> ;
+    sh:property shape:Name ;
+    sh:property [ sh:path schema:startDate ; sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gMonthDay ] ) ] ;
+    sh:property [ sh:path schema:endDate ; sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gMonthDay ] ) ] ;
+    sh:property [ sh:path schema:location ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:performer ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:organizer ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:about ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:workPerformed ; sh:nodeKind sh:IRI ] .
+
+shape:MovieShape
+    a sh:NodeShape ;
+    sh:targetClass schema:Movie ;
+    dcterms:source <https://blackpink.fandom.com/wiki/Template:Infobox_Documentary>, <https://shania-twain.fandom.com/wiki/Template:Movie> ;
+    sh:property shape:Name ;
+    sh:property [ sh:path schema:actor ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:director ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:creator ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:producer ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:editor ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:productionCompany ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:publisher ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:musicBy ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:inLanguage ; sh:nodeKind sh:Literal ] ;
+    sh:property [ sh:path schema:startDate ; sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gMonthDay ] ) ] ;
+    sh:property [ sh:path schema:endDate ; sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gMonthDay ] ) ] ;
+    sh:property [ sh:path schema:datePublished ; sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gMonthDay ] ) ] ;
+    sh:property [ sh:path schema:duration ; sh:datatype xsd:duration ] ;
+    sh:property [ sh:path schema:numberOfEpisodes ; sh:datatype xsd:integer ; sh:minInclusive 0 ] ;
+    sh:property [ sh:path schema:numberOfSeasons ; sh:datatype xsd:integer ; sh:minInclusive 0 ] .
+
+shape:TVSeriesShape
+    a sh:NodeShape ;
+    sh:targetClass schema:TVSeries ;
+    dcterms:source <https://blackpink.fandom.com/wiki/Template:InfoboxShow>, <https://blackpink.fandom.com/wiki/Template:Infobox_Show>, <https://shania-twain.fandom.com/wiki/Template:TV_Series> ;
+    sh:property shape:Name ;
+    sh:property [ sh:path schema:actor ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:director ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:creator ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:producer ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:editor ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:productionCompany ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:publisher ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:musicBy ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:inLanguage ; sh:nodeKind sh:Literal ] ;
+    sh:property [ sh:path schema:startDate ; sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gMonthDay ] ) ] ;
+    sh:property [ sh:path schema:endDate ; sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gMonthDay ] ) ] ;
+    sh:property [ sh:path schema:datePublished ; sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gMonthDay ] ) ] ;
+    sh:property [ sh:path schema:duration ; sh:datatype xsd:duration ] ;
+    sh:property [ sh:path schema:numberOfEpisodes ; sh:datatype xsd:integer ; sh:minInclusive 0 ] ;
+    sh:property [ sh:path schema:numberOfSeasons ; sh:datatype xsd:integer ; sh:minInclusive 0 ] .
+
+shape:WebSiteShape
+    a sh:NodeShape ;
+    sh:targetClass schema:WebSite ;
+    dcterms:source <https://blackpink.fandom.com/wiki/Template:InfoboxYoutubeShow>, <https://shania-twain.fandom.com/wiki/Template:YouTube_Channel> ;
+    sh:property shape:Name ;
+    sh:property [ sh:path schema:url ; sh:nodeKind sh:IRI ] .
+
+shape:PeriodicalShape
+    a sh:NodeShape ;
+    sh:targetClass schema:Periodical ;
+    dcterms:source <https://ayanakamura.fandom.com/wiki/Template:Infobox_Magazine> ;
+    sh:property shape:Name ;
+    sh:property [ sh:path schema:publisher ; sh:nodeKind sh:IRI ] .
+
+shape:SoftwareApplicationShape
+    a sh:NodeShape ;
+    sh:targetClass schema:SoftwareApplication ;
+    dcterms:source <https://blackpink.fandom.com/wiki/Template:App> ;
+    sh:property shape:Name ;
+    sh:property [ sh:path schema:operatingSystem ; sh:nodeKind sh:Literal ] ;
+    sh:property [ sh:path schema:softwareVersion ; sh:nodeKind sh:Literal ] .
+
+shape:ProductShape
+    a sh:NodeShape ;
+    sh:targetClass schema:Product ;
+    dcterms:source <https://blackpink.fandom.com/wiki/Template:Infobox_Item>, <https://blackpink.fandom.com/wiki/Template:Infobox_item> ;
+    sh:property shape:Name ;
+    sh:property [ sh:path schema:manufacturer ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path schema:releaseDate ; sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] [ sh:datatype xsd:gMonthDay ] ) ] .
+
+shape:AnimalShape
+    a sh:NodeShape ;
+    sh:targetClass cp:Animal ;
+    dcterms:source <https://blackpink.fandom.com/wiki/Template:InfoboxAnimal>, <https://blackpink.fandom.com/wiki/Template:Infobox_Animal> ;
+    sh:property shape:Name ;
+    sh:property [ sh:path schema:owner ; sh:nodeKind sh:IRI ] .
+
+shape:FanPairingShape
+    a sh:NodeShape ;
+    sh:targetClass cp:FanPairing ;
+    dcterms:source <https://blackpink.fandom.com/wiki/Template:InfoboxPairing>, <https://blackpink.fandom.com/wiki/Template:Infobox_Pairing>, <https://blackpink.fandom.com/wiki/Template:Infobox_Ship> ;
+    sh:property shape:Name ;
+    sh:property [ sh:path cp:shippedPerson ; sh:minCount 2 ; sh:class schema:Person ] .
+
+shape:FictionalCharacterShape
+    a sh:NodeShape ;
+    sh:targetClass cp:FictionalCharacter ;
+    dcterms:source <https://blackpink.fandom.com/wiki/Template:Infobox_character> ;
+    sh:property shape:Name ;
+    sh:property [ sh:path schema:gender ; sh:nodeKind sh:Literal ] .
+
+shape:LyricsTextShape
+    a sh:NodeShape ;
+    sh:targetClass cp:LyricsText ;
+    dcterms:source <https://ayanakamura.fandom.com/wiki/Template:Infobox_Single>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_Single/Song>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_Song>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_single>, <https://ayanakamura.fandom.com/wiki/Template:Infobox_song>, <https://blackpink.fandom.com/wiki/Template:Infobox_Single>, <https://blackpink.fandom.com/wiki/Template:Infobox_Song>, <https://shania-twain.fandom.com/wiki/Template:Single>, <https://shania-twain.fandom.com/wiki/Template:Song>, <https://shania-twain.fandom.com/wiki/Template:Song/Single> ;
+    sh:property [ sh:path schema:text ; sh:nodeKind sh:Literal ; sh:minCount 1 ] ;
+    sh:property [ sh:path schema:inLanguage ; sh:nodeKind sh:Literal ] ;
+    sh:property [ sh:path schema:hasPart ; sh:class cp:LyricsText ] ;
+    sh:property [ sh:path schema:workTranslation ; sh:class cp:LyricsText ] .
+
+shape:aSideProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:aSide ;
+    sh:path cp:aSide ;
+    sh:class schema:MusicComposition .
+
+shape:agencyProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:agency ;
+    sh:path cp:agency ;
+    sh:or ( [ sh:class schema:Organization ] [ sh:class schema:MusicGroup ] [ sh:class schema:EducationalOrganization ] ) .
+
+shape:animalBirthDateProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:animalBirthDate ;
+    sh:path cp:animalBirthDate ;
+    sh:nodeKind sh:Literal .
+
+shape:animalColorProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:animalColor ;
+    sh:path cp:animalColor ;
+    sh:datatype xsd:string .
+
+shape:arrangerProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:arranger ;
+    sh:path cp:arranger ;
+    sh:nodeKind sh:IRI .
+
+shape:artistLabelProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:artistLabel ;
+    sh:path cp:artistLabel ;
+    sh:or ( [ sh:class schema:Organization ] [ sh:class schema:MusicGroup ] [ sh:class schema:EducationalOrganization ] ) .
+
+shape:associatedWithProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:associatedWith ;
+    sh:path cp:associatedWith ;
+    sh:nodeKind sh:IRI .
+
+shape:bSideProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:bSide ;
+    sh:path cp:bSide ;
+    sh:class schema:MusicComposition .
+
+shape:birthNameProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:birthName ;
+    sh:path cp:birthName ;
+    sh:datatype rdf:langString .
+
+shape:bloodTypeProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:bloodType ;
+    sh:path cp:bloodType ;
+    sh:datatype xsd:string .
+
+shape:boxOfficeProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:boxOffice ;
+    sh:path cp:boxOffice ;
+    sh:datatype xsd:string .
+
+shape:breedProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:breed ;
+    sh:path cp:breed ;
+    sh:datatype xsd:string .
+
+shape:childCountProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:childCount ;
+    sh:path cp:childCount ;
+    sh:datatype xsd:nonNegativeInteger .
+
+shape:cinematographerProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:cinematographer ;
+    sh:path cp:cinematographer ;
+    sh:class schema:Person .
+
+shape:collaborationProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:collaboration ;
+    sh:path cp:collaboration ;
+    sh:nodeKind sh:IRI .
+
+shape:distributorProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:distributor ;
+    sh:path cp:distributor ;
+    sh:or ( [ sh:class schema:Organization ] [ sh:class schema:MusicGroup ] [ sh:class schema:EducationalOrganization ] ) .
+
+shape:dressCodeProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:dressCode ;
+    sh:path cp:dressCode ;
+    sh:datatype xsd:string .
+
+shape:eyeColorProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:eyeColor ;
+    sh:path cp:eyeColor ;
+    sh:datatype xsd:string .
+
+shape:fandomNameProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:fandomName ;
+    sh:path cp:fandomName ;
+    sh:datatype xsd:string .
+
+shape:formerMemberOfProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:formerMemberOf ;
+    sh:path cp:formerMemberOf ;
+    sh:or ( [ sh:class schema:Organization ] [ sh:class schema:MusicGroup ] [ sh:class schema:EducationalOrganization ] ) .
+
+shape:hairColorProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:hairColor ;
+    sh:path cp:hairColor ;
+    sh:datatype xsd:string .
+
+shape:industryProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:industry ;
+    sh:path cp:industry ;
+    sh:datatype xsd:string .
+
+shape:instrumentTextProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:instrumentText ;
+    sh:path cp:instrumentText ;
+    sh:datatype xsd:string .
+
+shape:issuedSingleProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:issuedSingle ;
+    sh:path cp:issuedSingle ;
+    sh:class schema:MusicComposition .
+
+shape:languageCounterpartProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:languageCounterpart ;
+    sh:path cp:languageCounterpart ;
+    sh:nodeKind sh:IRI .
+
+shape:legCountProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:legCount ;
+    sh:path cp:legCount ;
+    sh:datatype xsd:string .
+
+shape:nextItemProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:nextItem ;
+    sh:path cp:nextItem ;
+    sh:nodeKind sh:IRI .
+
+shape:openingThemeProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:openingTheme ;
+    sh:path cp:openingTheme ;
+    sh:class schema:MusicComposition .
+
+shape:pairingStatusProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:pairingStatus ;
+    sh:path cp:pairingStatus ;
+    sh:datatype xsd:string .
+
+shape:partnerProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:partner ;
+    sh:path cp:partner ;
+    sh:class schema:Person .
+
+shape:performanceLyricsProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:performanceLyrics ;
+    sh:path cp:performanceLyrics ;
+    sh:class cp:LyricsText .
+
+shape:personalLegalNameProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:personalLegalName ;
+    sh:path cp:personalLegalName ;
+    sh:datatype rdf:langString .
+
+shape:previousItemProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:previousItem ;
+    sh:path cp:previousItem ;
+    sh:nodeKind sh:IRI .
+
+shape:priceTextProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:priceText ;
+    sh:path cp:priceText ;
+    sh:datatype xsd:string .
+
+shape:publicationFrequencyProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:publicationFrequency ;
+    sh:path cp:publicationFrequency ;
+    sh:datatype xsd:string .
+
+shape:recordingPeriodProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:recordingPeriod ;
+    sh:path cp:recordingPeriod ;
+    sh:datatype xsd:string .
+
+shape:relatedEntityProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:relatedEntity ;
+    sh:path cp:relatedEntity ;
+    sh:nodeKind sh:IRI .
+
+shape:removedDateProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:removedDate ;
+    sh:path cp:removedDate ;
+    sh:nodeKind sh:Literal .
+
+shape:reportedAttendanceProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:reportedAttendance ;
+    sh:path cp:reportedAttendance ;
+    sh:datatype xsd:string .
+
+shape:rivalPairingProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:rivalPairing ;
+    sh:path cp:rivalPairing ;
+    sh:class cp:FanPairing .
+
+shape:romanizationOfProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:romanizationOf ;
+    sh:path cp:romanizationOf ;
+    sh:nodeKind sh:IRI .
+
+shape:shippedPersonProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:shippedPerson ;
+    sh:path cp:shippedPerson ;
+    sh:class schema:Person .
+
+shape:showCountProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:showCount ;
+    sh:path cp:showCount ;
+    sh:datatype xsd:string .
+
+shape:signatureProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:signature ;
+    sh:path cp:signature ;
+    sh:datatype xsd:string .
+
+shape:sortNameProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:sortName ;
+    sh:path cp:sortName ;
+    sh:datatype xsd:string .
+
+shape:speciesNameProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:speciesName ;
+    sh:path cp:speciesName ;
+    sh:datatype xsd:string .
+
+shape:sungByProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:sungBy ;
+    sh:path cp:sungBy ;
+    sh:class schema:Person .
+
+shape:supportingPerformerProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:supportingPerformer ;
+    sh:path cp:supportingPerformer ;
+    sh:nodeKind sh:IRI .
+
+shape:tributeToProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:tributeTo ;
+    sh:path cp:tributeTo ;
+    sh:nodeKind sh:IRI .
+
+shape:videoCountProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:videoCount ;
+    sh:path cp:videoCount ;
+    sh:datatype xsd:nonNegativeInteger .
+
+shape:yearsActiveProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:yearsActive ;
+    sh:path cp:yearsActive ;
+    sh:datatype xsd:string .
+
+shape:zodiacSignProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:zodiacSign ;
+    sh:path cp:zodiacSign ;
+    sh:datatype xsd:string .
