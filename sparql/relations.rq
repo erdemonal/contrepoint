@@ -2,18 +2,40 @@ PREFIX owl: <http://www.w3.org/2002/07/owl#>
 
 SELECT DISTINCT ?direction ?subject ?predicate ?object
 WHERE {
-  VALUES ?entity { <{{ENTITY}}> }
-  ?entity (owl:sameAs|^owl:sameAs)* ?equivalent .
   {
-    ?equivalent ?predicate ?object .
-    BIND(?equivalent AS ?subject)
-    BIND("outgoing" AS ?direction)
+    SELECT ?direction ?subject ?predicate ?object
+    WHERE {
+      VALUES ?entity { <{{ENTITY}}> }
+      ?entity (owl:sameAs|^owl:sameAs)* ?equivalent .
+      ?equivalent ?predicate ?rawObject .
+      BIND(?entity AS ?subject)
+      BIND(
+        IF(
+          EXISTS { ?entity (owl:sameAs|^owl:sameAs)* ?rawObject },
+          ?entity,
+          ?rawObject
+        ) AS ?object
+      )
+      BIND("outgoing" AS ?direction)
+    }
   }
   UNION
   {
-    ?subject ?predicate ?equivalent .
-    BIND(?equivalent AS ?object)
-    BIND("incoming" AS ?direction)
+    SELECT ?direction ?subject ?predicate ?object
+    WHERE {
+      VALUES ?entity { <{{ENTITY}}> }
+      ?entity (owl:sameAs|^owl:sameAs)* ?equivalent .
+      ?rawSubject ?predicate ?equivalent .
+      BIND(?entity AS ?object)
+      BIND(
+        IF(
+          EXISTS { ?entity (owl:sameAs|^owl:sameAs)* ?rawSubject },
+          ?entity,
+          ?rawSubject
+        ) AS ?subject
+      )
+      BIND("incoming" AS ?direction)
+    }
   }
 }
 ORDER BY ?direction ?subject ?predicate ?object
