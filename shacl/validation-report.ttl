@@ -1,6 +1,43 @@
+@prefix schema: <https://schema.org/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix shape: <https://w3id.org/contrepoint/shapes/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 [] a sh:ValidationReport ;
-    sh:conforms true .
+    sh:conforms false ;
+    sh:result [ a sh:ValidationResult ;
+            sh:focusNode <https://blackpink.fandom.com/wiki/Intro:_Jane_(with_FKJ)> ;
+            sh:resultMessage "No entity has been resolved for this wiki page."@en ;
+            sh:resultPath schema:mainEntity ;
+            sh:resultSeverity sh:Warning ;
+            sh:sourceConstraintComponent sh:MinCountConstraintComponent ;
+            sh:sourceShape shape:PageEntityPresence ],
+        [ a sh:ValidationResult ;
+            sh:focusNode <https://blackpink.fandom.com/wiki/Userboxes> ;
+            sh:resultMessage "No entity has been resolved for this wiki page."@en ;
+            sh:resultPath schema:mainEntity ;
+            sh:resultSeverity sh:Warning ;
+            sh:sourceConstraintComponent sh:MinCountConstraintComponent ;
+            sh:sourceShape shape:PageEntityPresence ],
+        [ a sh:ValidationResult ;
+            sh:focusNode <https://blackpink.fandom.com/wiki/Action_Needed> ;
+            sh:resultMessage "No entity has been resolved for this wiki page."@en ;
+            sh:resultPath schema:mainEntity ;
+            sh:resultSeverity sh:Warning ;
+            sh:sourceConstraintComponent sh:MinCountConstraintComponent ;
+            sh:sourceShape shape:PageEntityPresence ],
+        [ a sh:ValidationResult ;
+            sh:focusNode <https://blackpink.fandom.com/wiki/Userboxes/Requests> ;
+            sh:resultMessage "No entity has been resolved for this wiki page."@en ;
+            sh:resultPath schema:mainEntity ;
+            sh:resultSeverity sh:Warning ;
+            sh:sourceConstraintComponent sh:MinCountConstraintComponent ;
+            sh:sourceShape shape:PageEntityPresence ],
+        [ a sh:ValidationResult ;
+            sh:focusNode <https://ayanakamura.fandom.com/wiki/Dale_X_Love_Therapy> ;
+            sh:resultMessage "No entity has been resolved for this wiki page."@en ;
+            sh:resultPath schema:mainEntity ;
+            sh:resultSeverity sh:Warning ;
+            sh:sourceConstraintComponent sh:MinCountConstraintComponent ;
+            sh:sourceShape shape:PageEntityPresence ] .
 

@@ -600,3 +600,14 @@ cp:videoCount
     rdfs:domain schema:WebSite ;
     rdfs:range xsd:nonNegativeInteger ;
     rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
+
+cp:subtitleLanguage
+    a owl:DatatypeProperty ;
+    rdfs:label "subtitle language"@en ;
+    rdfs:label "langue des sous-titres"@fr ;
+    rdfs:comment "Language in which subtitles are available, as written by the source."@en ;
+    rdfs:comment "Langue dans laquelle des sous-titres sont disponibles, telle qu'écrite par la source."@fr ;
+    skos:example "Blackpink 2020 Welcoming Collection, Chinese" ;
+    rdfs:domain schema:CreativeWork ;
+    rdfs:range xsd:string ;
+    rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
