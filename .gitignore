@@ -4,6 +4,7 @@ __pycache__/
 venv/
 .env
 .DS_Store
+.cache/
 
 data/raw/audit.json
 data/raw/*/audit.json
