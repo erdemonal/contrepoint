@@ -565,6 +565,11 @@ shape:speciesNameProperty a sh:PropertyShape ;
     sh:path cp:speciesName ;
     sh:datatype xsd:string .
 
+shape:subtitleLanguageProperty a sh:PropertyShape ;
+    sh:targetSubjectsOf cp:subtitleLanguage ;
+    sh:path cp:subtitleLanguage ;
+    sh:datatype xsd:string .
+
 shape:sungByProperty a sh:PropertyShape ;
     sh:targetSubjectsOf cp:sungBy ;
     sh:path cp:sungBy ;
