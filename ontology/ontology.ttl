@@ -13,8 +13,16 @@
     rdfs:label "Ontologie Contrepoint"@fr ;
     rdfs:comment "An ontology for musical artists, works and related entities."@en ;
     rdfs:comment "Une ontologie pour les artistes, les œuvres musicales et les entités associées."@fr ;
-    dcterms:creator "Erdem Önal" ;
-    dcterms:contributor "Fayadd21" .
+    dcterms:creator <https://orcid.org/0009-0006-6580-3711> ;
+    dcterms:creator <https://orcid.org/0009-0002-4350-3268> .
+
+<https://orcid.org/0009-0006-6580-3711>
+    a schema:Person ;
+    schema:name "Erdem Önal" .
+
+<https://orcid.org/0009-0002-4350-3268>
+    a schema:Person ;
+    schema:name "Dawood Fayad" .
 
 cp:Animal
     a owl:Class ;
