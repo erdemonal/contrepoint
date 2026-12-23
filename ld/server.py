@@ -56,13 +56,20 @@ def term_key(term: dict) -> tuple:
 
 
 def ask_exists(iri: str) -> bool:
+    if any(char in iri for char in ' <>"{}|^`\\'):
+        return False
     query = f"""
     ASK {{
       VALUES ?resource {{ <{iri}> }}
       {{ ?resource ?p ?o }} UNION {{ ?s ?resource ?o }} UNION {{ ?s ?p ?resource }}
     }}
     """
-    return bool(sparql(query).get("boolean"))
+    try:
+        return bool(sparql(query).get("boolean"))
+    except urllib.error.HTTPError as exc:
+        if exc.code == 400:
+            return False
+        raise
 
 
 def iri_candidates(path: str, query: str) -> list[str]:
@@ -230,8 +237,13 @@ def image_url(iri: str, relations: list[dict]) -> str | None:
     return None
 
 
+LINK_STYLE = os.environ.get("LD_LINK_STYLE", "local")
+
+
 def local_href(iri: str) -> str:
     if iri.startswith(NAMESPACE):
+        if LINK_STYLE == "canonical":
+            return iri
         return LOCAL_BASE + iri[len(NAMESPACE) :]
     return iri
 
@@ -310,10 +322,8 @@ def to_html(iri: str, classes: list[dict], relations: list[dict]) -> str:
 """
 
 
-def negotiate(accept: str | None) -> str | None:
-    if not accept or accept.strip() == "*/*":
-        return "html"
-    best = {"html": -1.0, "turtle": -1.0}
+def parse_accept(accept: str) -> list[tuple[str, float]]:
+    items: list[tuple[str, float]] = []
     for part in accept.split(","):
         item = part.strip()
         if not item:
@@ -322,21 +332,54 @@ def negotiate(accept: str | None) -> str | None:
         mime = pieces[0].lower()
         q = 1.0
         for param in pieces[1:]:
-            if param.startswith("q="):
+            if param.lower().startswith("q="):
                 try:
                     q = float(param[2:])
                 except ValueError:
                     q = 0.0
-        if mime in ("text/turtle", "application/x-turtle", "application/turtle"):
-            best["turtle"] = max(best["turtle"], q)
-        elif mime in ("text/html", "application/xhtml+xml"):
-            best["html"] = max(best["html"], q)
-        elif mime in ("*/*", "text/*", "application/*"):
-            best["html"] = max(best["html"], q)
-            best["turtle"] = max(best["turtle"], q * 0.9)
-    if best["turtle"] < 0 and best["html"] < 0:
+        items.append((mime, q))
+    return items
+
+
+def match_quality(items: list[tuple[str, float]], concrete: str) -> float | None:
+    type_, _subtype = concrete.split("/", 1)
+    best_spec = -1
+    best_q: float | None = None
+    for mime, q in items:
+        if mime == concrete:
+            spec = 3
+        elif mime == f"{type_}/*":
+            spec = 2
+        elif mime == "*/*":
+            spec = 1
+        else:
+            continue
+        if spec > best_spec:
+            best_spec = spec
+            best_q = q
+        elif spec == best_spec and best_q is not None:
+            best_q = max(best_q, q)
+    return best_q
+
+
+def negotiate(accept: str | None) -> str | None:
+    if not accept or not accept.strip():
+        return "html"
+    items = parse_accept(accept)
+    html_scores = [
+        match_quality(items, "text/html"),
+        match_quality(items, "application/xhtml+xml"),
+    ]
+    turtle_scores = [
+        match_quality(items, "text/turtle"),
+        match_quality(items, "application/x-turtle"),
+        match_quality(items, "application/turtle"),
+    ]
+    html_q = max((q for q in html_scores if q is not None), default=0.0)
+    turtle_q = max((q for q in turtle_scores if q is not None), default=0.0)
+    if html_q <= 0 and turtle_q <= 0:
         return None
-    if best["turtle"] > best["html"]:
+    if turtle_q > html_q:
         return "turtle"
     return "html"
 

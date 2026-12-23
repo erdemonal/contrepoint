@@ -36,6 +36,7 @@ MONTHS = {
 }
 FLAG_LANG = {"ko": "ko", "en": "en", "ja": "ja", "th": "th", "zh": "zh", "zh-cn": "zh"}
 LINK_RE = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]")
+EXT_LINK_RE = re.compile(r"\[(https?://[^\]\s]+)(?:\s+([^\]]+))?\]")
 SAME_URLS = {"wikidata", "viaf", "official homepage", "wikipedia", "imdb", "discogs", "allmusic"}
 STATUS = {
     "official": MO + "official",
@@ -151,6 +152,17 @@ def plain(value: str) -> str:
     return text.strip()
 
 
+def display_text(value: str) -> str:
+    text = EXT_LINK_RE.sub(lambda match: (match.group(2) or match.group(1)).strip(), plain(value))
+    return re.sub(r"[ \t]+", " ", text).strip()
+
+
+def iri_token(value: str) -> str:
+    text = display_text(value).replace("\r", " ").replace("\n", " ").replace("\t", " ")
+    text = re.sub(r" +", " ", text).strip()
+    return text.replace("/", "--")
+
+
 def blank(value: str) -> bool:
     return plain(value).casefold() in EMPTY
 
@@ -254,7 +266,7 @@ def name_lang(text: str, hint: str | None = None) -> str:
 
 
 def name_literals(text: str, hint: str | None = None) -> list[tuple[str, str]]:
-    cleaned = plain(text).replace("\u200b", "").strip()
+    cleaned = display_text(text).replace("\u200b", "").strip()
     if not cleaned or blank(cleaned):
         return []
     hangul = re.findall(r"[\uac00-\ud7af]+(?:\s+[\uac00-\ud7af]+)*", cleaned)
@@ -558,7 +570,12 @@ def edition_lists(wikitext: str) -> list[tuple[str, list[tuple[str, int | None, 
             quoted = re.search(r'"([^"]+)"', line) or re.search(r'#\s*"([^"\n]+?)\s+[–-]\s*\d+:\d{2}', line)
             if not quoted:
                 continue
-            title = plain(quoted.group(1))
+            raw_title = quoted.group(1)
+            linked = LINK_RE.search(line)
+            if linked and re.match(r"\[https?://", raw_title.strip()):
+                title = display_text((linked.group(2) or linked.group(1)).strip())
+            else:
+                title = display_text(raw_title)
             if not title or not re.search(r"[A-Za-z]", title):
                 continue
             note = None
@@ -745,12 +762,12 @@ class Builder:
         self.add(subject, PROV + "wasDerivedFrom", source)
 
     def ensure_named(self, wiki: str, name: str, type_iri: str) -> str:
-        key = (wiki, type_iri, plain(name).casefold())
+        key = (wiki, type_iri, iri_token(name).casefold())
         if key not in self.named:
-            iri = local("name", wiki, type_iri.rsplit("/", 1)[-1], plain(name))
+            iri = local("name", wiki, type_iri.rsplit("/", 1)[-1], iri_token(name))
             self.named[key] = iri
             self.typ(iri, type_iri)
-            self.label(iri, plain(name))
+            self.label(iri, display_text(name))
             source = self.wiki_base(wiki) if wiki in WIKIS else "https://musicbrainz.org/"
             self.typ(source, PROV + "Entity")
             self.derive(iri, source)

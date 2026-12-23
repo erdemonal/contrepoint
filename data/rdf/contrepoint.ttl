@@ -34579,7 +34579,7 @@
     schema:director <https://w3id.org/contrepoint/id/name/shaniapedia/Person/Beth%20McCarthy-Miller> ;
     schema:genre "Live" ;
     schema:image <https://static.wikia.nocookie.net/shania-twain/images/5/55/Up%21_Live_in_Chicago.png/revision/latest?cb=20260226000218> ;
-    schema:location <https://w3id.org/contrepoint/id/name/shaniapedia/Place/Hutchinson%20Field%2C%20Grant%20Park%0A%28Chicago%2C%20Illinois%29> ;
+    schema:location <https://w3id.org/contrepoint/id/name/shaniapedia/Place/Hutchinson%20Field%2C%20Grant%20Park%20%28Chicago%2C%20Illinois%29> ;
     schema:name "Up! Live in Chicago"@und ;
     schema:producer <https://w3id.org/contrepoint/id/name/shaniapedia/Person/Beth%20McCarthy-Miller> ;
     schema:track <https://w3id.org/contrepoint/id/tracklist/shaniapedia/456/0> ;
@@ -35401,7 +35401,7 @@
     schema:image <https://static.wikia.nocookie.net/blinks/images/8/8a/Viva_Lalisa_Original_Poster.jpeg/revision/latest?cb=20261113233516> ;
     schema:image <https://w3id.org/contrepoint/id/image/29078/latest%3Fcb%3D20261113233515> ;
     schema:image <https://w3id.org/contrepoint/id/image/29078/latest%3Fcb%3D20261113233516> ;
-    schema:location <https://w3id.org/contrepoint/id/name/blackpink/Place/The%20Colosseum%20at%20Caesars%20Palace%0ALas%20Vegas%2C%20Nevada%2C%20United%20States> ;
+    schema:location <https://w3id.org/contrepoint/id/name/blackpink/Place/The%20Colosseum%20at%20Caesars%20Palace%20Las%20Vegas%2C%20Nevada%2C%20United%20States> ;
     schema:name "Viva Lalisa"@und ;
     schema:organizer <https://w3id.org/contrepoint/id/name/blackpink/Organization/Lisa> ;
     schema:performer <https://w3id.org/contrepoint/id/person/blackpink/99> ;
@@ -38776,7 +38776,7 @@
     rdf:type schema:MusicRecording ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/BLACKPINK_Arena_Tour_2018_%22Special_Final_in_Kyocera_Dome_Osaka%22> ;
     schema:name "Let It Be / You & I / Only Look At Me"@und ;
-    schema:recordingOf <https://w3id.org/contrepoint/id/name/blackpink/MusicComposition/Let%20It%20Be%20%2F%20You%20%26%20I%20%2F%20Only%20Look%20At%20Me> .
+    schema:recordingOf <https://w3id.org/contrepoint/id/name/blackpink/MusicComposition/Let%20It%20Be%20--%20You%20%26%20I%20--%20Only%20Look%20At%20Me> .
 
 <https://w3id.org/contrepoint/id/listed-recording/blackpink/10942/0/21> rdf:type prov:Entity ;
     rdf:type schema:MusicRecording ;
@@ -38788,7 +38788,7 @@
     rdf:type schema:MusicRecording ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/BLACKPINK_Arena_Tour_2018_%22Special_Final_in_Kyocera_Dome_Osaka%22> ;
     schema:name "Last Christmas / Rudolph, the Red-Nosed Reindeer"@und ;
-    schema:recordingOf <https://w3id.org/contrepoint/id/name/blackpink/MusicComposition/Last%20Christmas%20%2F%20Rudolph%2C%20the%20Red-Nosed%20Reindeer> .
+    schema:recordingOf <https://w3id.org/contrepoint/id/name/blackpink/MusicComposition/Last%20Christmas%20--%20Rudolph%2C%20the%20Red-Nosed%20Reindeer> .
 
 <https://w3id.org/contrepoint/id/listed-recording/blackpink/10942/0/26> rdf:type prov:Entity ;
     rdf:type schema:MusicRecording ;
@@ -38958,7 +38958,7 @@
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/BLACKPINK_Arena_Tour_2018_%22Special_Final_in_Kyocera_Dome_Osaka%22> ;
     schema:duration "PT3M52S"^^xsd:duration ;
     schema:name "Last Christmas (Wham! cover) / Rudolph, the Red-Nosed Reindeer"@und ;
-    schema:recordingOf <https://w3id.org/contrepoint/id/name/blackpink/MusicComposition/Last%20Christmas%20%28Wham%21%20cover%29%20%2F%20Rudolph%2C%20the%20Red-Nosed%20Reindeer> .
+    schema:recordingOf <https://w3id.org/contrepoint/id/name/blackpink/MusicComposition/Last%20Christmas%20%28Wham%21%20cover%29%20--%20Rudolph%2C%20the%20Red-Nosed%20Reindeer> .
 
 <https://w3id.org/contrepoint/id/listed-recording/blackpink/10943/0/1> rdf:type prov:Entity ;
     rdf:type schema:MusicRecording ;
@@ -39304,12 +39304,6 @@
     schema:duration "PT2M39S"^^xsd:duration ;
     schema:name "Click (Instrumental)"@und ;
     schema:recordingOf <https://w3id.org/contrepoint/id/name/blackpink/MusicComposition/Click%20%28Instrumental%29> .
-
-<https://w3id.org/contrepoint/id/listed-recording/blackpink/6841/1/1> rdf:type prov:Entity ;
-    rdf:type schema:MusicRecording ;
-    prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Kiss_and_Make_Up> ;
-    schema:name "[https://en.wikipedia.org/wiki/Future_Nostalgia Future Nostalgia]"@und ;
-    schema:recordingOf <https://w3id.org/contrepoint/id/name/blackpink/MusicComposition/%5Bhttps%3A%2F%2Fen.wikipedia.org%2Fwiki%2FFuture_Nostalgia%20Future%20Nostalgia%5D> .
 
 <https://w3id.org/contrepoint/id/listed-recording/shaniapedia/164/0/14> rdf:type prov:Entity ;
     rdf:type schema:MusicRecording ;
@@ -48671,20 +48665,15 @@
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
     schema:name "United States"@und .
 
-<https://w3id.org/contrepoint/id/name/blackpink/MusicAlbum/%5Bhttps%3A%2F%2Fen.wikipedia.org%2Fwiki%2FClarity_%28Zedd_album%29%20Clarity%5D> rdf:type prov:Entity ;
-    rdf:type schema:MusicAlbum ;
-    prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
-    schema:name "[https://en.wikipedia.org/wiki/Clarity_(Zedd_album) Clarity]"@und .
-
-<https://w3id.org/contrepoint/id/name/blackpink/MusicAlbum/%5Bhttps%3A%2F%2Fen.wikipedia.org%2Fwiki%2FLet_It_Be_%28Beatles_album%29%20Let%20it%20Be%5D%20%28Original%29> rdf:type prov:Entity ;
-    rdf:type schema:MusicAlbum ;
-    prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
-    schema:name "[https://en.wikipedia.org/wiki/Let_It_Be_(Beatles_album) Let it Be] (Original)"@und .
-
 <https://w3id.org/contrepoint/id/name/blackpink/MusicAlbum/Chromatica> rdf:type prov:Entity ;
     rdf:type schema:MusicAlbum ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
     schema:name "Chromatica"@und .
+
+<https://w3id.org/contrepoint/id/name/blackpink/MusicAlbum/Clarity> rdf:type prov:Entity ;
+    rdf:type schema:MusicAlbum ;
+    prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
+    schema:name "Clarity"@und .
 
 <https://w3id.org/contrepoint/id/name/blackpink/MusicAlbum/Club%20Future%20Nostalgia> rdf:type prov:Entity ;
     rdf:type schema:MusicAlbum ;
@@ -48725,6 +48714,11 @@
     rdf:type schema:MusicAlbum ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
     schema:name "Kill This Love (song) -JP Ver.-"@und .
+
+<https://w3id.org/contrepoint/id/name/blackpink/MusicAlbum/Let%20it%20Be%20%28Original%29> rdf:type prov:Entity ;
+    rdf:type schema:MusicAlbum ;
+    prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
+    schema:name "Let it Be (Original)"@und .
 
 <https://w3id.org/contrepoint/id/name/blackpink/MusicAlbum/Let%27s%20Talk%20About%20Love%20%28Seungri%20EP%29> rdf:type prov:Entity ;
     rdf:type schema:MusicAlbum ;
@@ -48856,11 +48850,6 @@
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
     schema:name "(Japanese ver.)"@und .
 
-<https://w3id.org/contrepoint/id/name/blackpink/MusicComposition/%5Bhttps%3A%2F%2Fen.wikipedia.org%2Fwiki%2FFuture_Nostalgia%20Future%20Nostalgia%5D> rdf:type prov:Entity ;
-    rdf:type schema:MusicComposition ;
-    prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
-    schema:name "[https://en.wikipedia.org/wiki/Future_Nostalgia Future Nostalgia]"@und .
-
 <https://w3id.org/contrepoint/id/name/blackpink/MusicComposition/%EA%BD%83%20Flower> rdf:type prov:Entity ;
     rdf:type schema:MusicComposition ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
@@ -48942,17 +48931,17 @@
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
     schema:name "Kill This Love - Live"@und .
 
-<https://w3id.org/contrepoint/id/name/blackpink/MusicComposition/Last%20Christmas%20%28Wham%21%20cover%29%20%2F%20Rudolph%2C%20the%20Red-Nosed%20Reindeer> rdf:type prov:Entity ;
+<https://w3id.org/contrepoint/id/name/blackpink/MusicComposition/Last%20Christmas%20%28Wham%21%20cover%29%20--%20Rudolph%2C%20the%20Red-Nosed%20Reindeer> rdf:type prov:Entity ;
     rdf:type schema:MusicComposition ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
     schema:name "Last Christmas (Wham! cover) / Rudolph, the Red-Nosed Reindeer"@und .
 
-<https://w3id.org/contrepoint/id/name/blackpink/MusicComposition/Last%20Christmas%20%2F%20Rudolph%2C%20the%20Red-Nosed%20Reindeer> rdf:type prov:Entity ;
+<https://w3id.org/contrepoint/id/name/blackpink/MusicComposition/Last%20Christmas%20--%20Rudolph%2C%20the%20Red-Nosed%20Reindeer> rdf:type prov:Entity ;
     rdf:type schema:MusicComposition ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
     schema:name "Last Christmas / Rudolph, the Red-Nosed Reindeer"@und .
 
-<https://w3id.org/contrepoint/id/name/blackpink/MusicComposition/Let%20It%20Be%20%2F%20You%20%26%20I%20%2F%20Only%20Look%20At%20Me> rdf:type prov:Entity ;
+<https://w3id.org/contrepoint/id/name/blackpink/MusicComposition/Let%20It%20Be%20--%20You%20%26%20I%20--%20Only%20Look%20At%20Me> rdf:type prov:Entity ;
     rdf:type schema:MusicComposition ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
     schema:name "Let It Be / You & I / Only Look At Me"@und .
@@ -51244,7 +51233,7 @@
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
     schema:name "Thailand"@und .
 
-<https://w3id.org/contrepoint/id/name/blackpink/Place/The%20Colosseum%20at%20Caesars%20Palace%0ALas%20Vegas%2C%20Nevada%2C%20United%20States> rdf:type prov:Entity ;
+<https://w3id.org/contrepoint/id/name/blackpink/Place/The%20Colosseum%20at%20Caesars%20Palace%20Las%20Vegas%2C%20Nevada%2C%20United%20States> rdf:type prov:Entity ;
     rdf:type schema:Place ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
     schema:name "The Colosseum at Caesars Palace Las Vegas, Nevada, United States"@und .
@@ -52904,7 +52893,7 @@
     prov:wasDerivedFrom <https://shania-twain.fandom.com/> ;
     schema:name "Albion, Michigan, U.S."@und .
 
-<https://w3id.org/contrepoint/id/name/shaniapedia/Place/Australia%0AEurope%0ANorth%20America> rdf:type prov:Entity ;
+<https://w3id.org/contrepoint/id/name/shaniapedia/Place/Australia%20Europe%20North%20America> rdf:type prov:Entity ;
     rdf:type schema:Place ;
     prov:wasDerivedFrom <https://shania-twain.fandom.com/> ;
     schema:name "Australia Europe North America"@und .
@@ -52959,7 +52948,7 @@
     prov:wasDerivedFrom <https://shania-twain.fandom.com/> ;
     schema:name "Hollywood"@und .
 
-<https://w3id.org/contrepoint/id/name/shaniapedia/Place/Hutchinson%20Field%2C%20Grant%20Park%0A%28Chicago%2C%20Illinois%29> rdf:type prov:Entity ;
+<https://w3id.org/contrepoint/id/name/shaniapedia/Place/Hutchinson%20Field%2C%20Grant%20Park%20%28Chicago%2C%20Illinois%29> rdf:type prov:Entity ;
     rdf:type schema:Place ;
     prov:wasDerivedFrom <https://shania-twain.fandom.com/> ;
     schema:name "Hutchinson Field, Grant Park (Chicago, Illinois)"@und .
@@ -60420,7 +60409,7 @@
     schema:dateCreated "2018"^^xsd:gYear ;
     schema:duration "PT4M56S"^^xsd:duration ;
     schema:inAlbum <https://w3id.org/contrepoint/id/album/blackpink/10942> ;
-    schema:inAlbum <https://w3id.org/contrepoint/id/name/blackpink/MusicAlbum/%5Bhttps%3A%2F%2Fen.wikipedia.org%2Fwiki%2FLet_It_Be_%28Beatles_album%29%20Let%20it%20Be%5D%20%28Original%29> ;
+    schema:inAlbum <https://w3id.org/contrepoint/id/name/blackpink/MusicAlbum/Let%20it%20Be%20%28Original%29> ;
     schema:inAlbum <https://w3id.org/contrepoint/id/name/blackpink/MusicAlbum/Rose> ;
     schema:name "Let it Be"@und ;
     schema:recordingOf <https://w3id.org/contrepoint/id/song/blackpink/11501> .
@@ -62009,7 +61998,7 @@
     rdf:type schema:MusicRecording ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Clarity> ;
     schema:duration "PT4M11S"^^xsd:duration ;
-    schema:inAlbum <https://w3id.org/contrepoint/id/name/blackpink/MusicAlbum/%5Bhttps%3A%2F%2Fen.wikipedia.org%2Fwiki%2FClarity_%28Zedd_album%29%20Clarity%5D> ;
+    schema:inAlbum <https://w3id.org/contrepoint/id/name/blackpink/MusicAlbum/Clarity> ;
     schema:name "Clarity"@und ;
     schema:recordingOf <https://w3id.org/contrepoint/id/song/blackpink/8907> .
 
@@ -78115,7 +78104,7 @@
     schema:description "The Come On Over Tour was the debut concert tour by Canadian singer-songwriter Shania Twain, held in support of her third studio album, Come On Over (1997). The tour began on May 29, 1998, in Sudbury, and concluded on December 5, 1999, in West Palm Beach, with a total of 165 shows across North America, Australia and Europe. Deemed one of the most anticipated tours of the 1990s, the trek became the highest-grossing tour by a female country artist at the time. The tour was attended by over two million spectators and earned..." ;
     schema:endDate "1999-12-05"^^xsd:date ;
     schema:image <https://static.wikia.nocookie.net/shania-twain/images/5/56/St_cootposter.jpg/revision/latest?cb=20251227222853> ;
-    schema:location <https://w3id.org/contrepoint/id/name/shaniapedia/Place/Australia%0AEurope%0ANorth%20America> ;
+    schema:location <https://w3id.org/contrepoint/id/name/shaniapedia/Place/Australia%20Europe%20North%20America> ;
     schema:name "Come On Over Tour"@und ;
     schema:startDate "1998-05-28"^^xsd:date ;
     cp:boxOffice "$74.3 million ($143.34 million in 2024 dollars)" ;
@@ -79282,7 +79271,7 @@
     schema:position "6"^^xsd:integer .
 
 <https://w3id.org/contrepoint/id/track/blackpink/6841/1/1> rdf:type schema:ListItem ;
-    schema:item <https://w3id.org/contrepoint/id/listed-recording/blackpink/6841/1/1> ;
+    schema:item <https://w3id.org/contrepoint/id/recording/blackpink/12097> ;
     schema:position "1"^^xsd:integer .
 
 <https://w3id.org/contrepoint/id/track/blackpink/7495/0/1> rdf:type schema:ListItem ;

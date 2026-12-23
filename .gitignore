@@ -9,3 +9,5 @@ venv/
 data/raw/audit.json
 data/raw/*/audit.json
 data/raw/musicbrainz_run.log
+
+docs/
