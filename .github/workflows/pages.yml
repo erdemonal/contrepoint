@@ -34,6 +34,8 @@ jobs:
         run: bash sparql/start.sh
       - name: Generate static HTML and Turtle
         run: python3 ld/generate.py
+      - name: Generate ontology documentation
+        run: bash ld/widoco.sh
       - uses: actions/upload-pages-artifact@v4
         with:
           path: docs
