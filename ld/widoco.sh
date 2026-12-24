@@ -14,6 +14,10 @@ if [[ ! -d "$DOCS" ]]; then
   echo "Documentation folder $DOCS does not exist. Run python3 ld/generate.py first." >&2
   exit 1
 fi
+if [[ ! -f "$ROOT/ontology/diagram.svg" || ! -f "$ROOT/ld/widoco.css" ]]; then
+  echo "Missing ontology/diagram.svg or ld/widoco.css" >&2
+  exit 1
+fi
 
 mkdir -p "$CACHE"
 if [[ ! -f "$JAR" ]]; then
@@ -32,8 +36,15 @@ java -jar "$JAR" \
   -lang en-fr \
   -rewriteAll
 
-cp -a "$OUT"/. "$DOCS"/
+SRC="$OUT"
+if [[ -f "$OUT/doc/index-en.html" ]]; then
+  SRC="$OUT/doc"
+fi
+cp -a "$SRC"/. "$DOCS"/
+rm -rf "$DOCS/doc"
 cp "$ROOT/ontology/ontology.ttl" "$DOCS/ontology.ttl"
+cp "$ROOT/ontology/diagram.svg" "$DOCS/diagram.svg"
+cp "$ROOT/ld/widoco.css" "$DOCS/resources/widoco.css"
 
 python3 - "$DOCS" "$OUT" "$PAGES_BASE" "$ROOT/ontology/ontology.ttl" <<'PY'
 from pathlib import Path
@@ -101,8 +112,80 @@ for path in docs.rglob("*"):
         )
         text = text.replace('<div id="introduction"></div>\n', "")
         text = text.replace('<div id="references"></div>\n', "")
+        if 'href="resources/widoco.css"' not in text and 'resources/slider.css' in text:
+            text = text.replace(
+                '<link rel="stylesheet" href="resources/slider.css" media="screen"/>',
+                '<link rel="stylesheet" href="resources/slider.css" media="screen"/>\n<link rel="stylesheet" href="resources/widoco.css" media="screen"/>',
+            )
+        text = text.replace("Ontology Specification Draft", "Ontology Specification")
+        text = text.replace(
+            '<dd><a href="https://w3id.org/contrepoint/">https://w3id.org/contrepoint/</a></dd>',
+            '<dd><a href="https://w3id.org/contrepoint/ontology">https://w3id.org/contrepoint/ontology</a></dd>',
+        )
+        text = text.replace(
+            '"url":"https://w3id.org/contrepoint/"',
+            '"url":"https://w3id.org/contrepoint/ontology"',
+        )
+        text = text.replace(
+            "Document describing the ontology https://w3id.org/contrepoint/",
+            "Document describing the ontology https://w3id.org/contrepoint/ontology",
+        )
+        text = text.replace(
+            'webvowl/#iri=https://w3id.org/contrepoint/"',
+            'webvowl/#iri=https://w3id.org/contrepoint/ontology"',
+        )
+        text = text.replace(
+            '<img src="https://img.shields.io/badge/License-https://creativecommons.org/licenses/by/4.0/-blue.svg" alt="https://creativecommons.org/licenses/by/4.0/" />',
+            "CC BY 4.0",
+        )
+        citation = (
+            'Dawood Fayad, Erdem Önal. Contrepoint Ontology. 2027. '
+            '<a href="https://w3id.org/contrepoint/ontology">https://w3id.org/contrepoint/ontology</a>'
+        )
+        text = text.replace("<dd>Dawood Fayad, Erdem Önal.</dd>", f"<dd>{citation}</dd>")
+        text = text.replace(
+            "<dd>Dawood Fayad, Erdem Önal. Contrepoint Ontology. 2027. https://w3id.org/contrepoint/ontology</dd>",
+            f"<dd>{citation}</dd>",
+        )
+        if path.name in {"index-en.html", "ontology.html"} and "Mines Saint-Étienne" not in text:
+            text = text.replace(
+                "the program used to create the template used in this documentation.</p>",
+                "the program used to create the template used in this documentation.</p>\n"
+                "<p>The authors also thank <a href=\"https://www.emse.fr/~zimmermann/CV/\">Antoine Zimmermann</a> and <a href=\"https://www.vcharpenay.fr/\">Victor Charpenay</a> for teaching the <a href=\"https://www.emse.fr/~zimmermann/Teaching/SemWeb/\">Semantic Web</a> course at Mines Saint-Étienne.</p>",
+            )
+        if path.name == "index-fr.html" and "Mines Saint-Étienne" not in text:
+            text = text.replace(
+                "le programme utilis&eacute; pour cr&eacute;er le template de cette documentation.</p>",
+                "le programme utilis&eacute; pour cr&eacute;er le template de cette documentation.</p>\n"
+                "<p>Les auteurs remercient &eacute;galement <a href=\"https://www.emse.fr/~zimmermann/CV/\">Antoine Zimmermann</a> et <a href=\"https://www.vcharpenay.fr/\">Victor Charpenay</a> pour avoir enseign&eacute; le cours du <a href=\"https://www.emse.fr/~zimmermann/Teaching/SemWeb/\">Web s&eacute;mantique</a> &agrave; Mines Saint-&Eacute;tienne.</p>",
+            )
     if text != original:
         path.write_text(text, encoding="utf-8")
+
+diagrams = {
+    "en": (
+        '<figure class="ontology-diagram">\n'
+        '<a class="ontology-diagram-image" href="diagram.svg" target="_blank" rel="noopener">'
+        '<img src="diagram.svg" alt="Contrepoint ontology diagram"/></a>\n'
+        '<p><a href="diagram.svg" target="_blank" rel="noopener">Open full size</a></p>\n'
+        "</figure>\n"
+    ),
+    "fr": (
+        '<figure class="ontology-diagram">\n'
+        '<a class="ontology-diagram-image" href="diagram.svg" target="_blank" rel="noopener">'
+        '<img src="diagram.svg" alt="Diagramme de l\'ontologie Contrepoint"/></a>\n'
+        '<p><a href="diagram.svg" target="_blank" rel="noopener">Ouvrir en taille r&eacute;elle</a></p>\n'
+        "</figure>\n"
+    ),
+}
+for lang, figure in diagrams.items():
+    overview = docs / "sections" / f"overview-{lang}.html"
+    text = overview.read_text(encoding="utf-8")
+    if 'class="ontology-diagram"' not in text:
+        marker = "<h4>"
+        if marker not in text:
+            raise SystemExit(f"Overview section {overview} has no insertion point")
+        overview.write_text(text.replace(marker, figure + marker, 1), encoding="utf-8")
 
 if abstracts["en"]:
     (docs / "sections" / "abstract-en.html").write_text(
@@ -128,11 +211,47 @@ for name in (
     (docs / "index-en.html").read_text(encoding="utf-8"),
     encoding="utf-8",
 )
+
+import json
+
+authors = dict(
+    re.findall(
+        r'<(https://orcid\.org/[^>]+)>\s+a schema:Person ;\s+schema:name "([^"]+)"',
+        ontology_text,
+    )
+)
+vowl_path = docs / "webvowl" / "data" / "ontology.json"
+vowl = json.loads(vowl_path.read_text(encoding="utf-8"))
+header = vowl.setdefault("header", {})
+if "labels" in header:
+    header["title"] = header["labels"]
+if "comments" in header:
+    header["description"] = header["comments"]
+if isinstance(header.get("author"), list):
+    header["author"] = [authors.get(author, author) for author in header["author"]]
+for entries in (header.get("other") or {}).values():
+    if isinstance(entries, list):
+        for entry in entries:
+            if isinstance(entry, dict) and entry.get("value") in authors:
+                entry["value"] = authors[entry["value"]]
+                entry["type"] = "label"
+for cls in vowl.get("class", []):
+    for individual in cls.get("individuals", []) or []:
+        iri = individual.get("iri")
+        if iri in authors:
+            labels = individual.setdefault("labels", {})
+            labels["en"] = authors[iri]
+            labels["fr"] = authors[iri]
+            labels["undefined"] = authors[iri]
+vowl_path.write_text(json.dumps(vowl, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 PY
 
 test -f "$DOCS/ontology.html"
 test -f "$DOCS/index-en.html"
 test -f "$DOCS/webvowl/index.html"
 test -f "$DOCS/webvowl/data/ontology.json"
+test -f "$DOCS/diagram.svg"
+test -f "$DOCS/resources/widoco.css"
 cmp -s "$ROOT/ontology/ontology.ttl" "$DOCS/ontology.ttl"
+cmp -s "$ROOT/ontology/diagram.svg" "$DOCS/diagram.svg"
 echo "WIDOCO documentation written to $DOCS"

@@ -6,23 +6,38 @@
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix schema: <https://schema.org/> .
+@prefix vann: <http://purl.org/vocab/vann/> .
 
 <https://w3id.org/contrepoint/ontology>
     a owl:Ontology ;
     rdfs:label "Contrepoint Ontology"@en ;
     rdfs:label "Ontologie Contrepoint"@fr ;
-    rdfs:comment "An ontology for musical artists, works and related entities."@en ;
-    rdfs:comment "Une ontologie pour les artistes, les œuvres musicales et les entités associées."@fr ;
+    dcterms:title "Contrepoint Ontology"@en ;
+    dcterms:title "Ontologie Contrepoint"@fr ;
+    rdfs:comment "Contrepoint is an ontology for representing musical artists, compositions, recordings, releases, and related entities. It was developed to integrate knowledge from Shaniapedia, the BLACKPINK Wiki, the Aya Nakamura Wiki, and MusicBrainz. Its name refers to counterpoint, a musical technique combining independent melodic lines into a coherent whole."@en ;
+    rdfs:comment "Contrepoint est une ontologie pour représenter les artistes musicaux, les compositions, les enregistrements, les publications et les entités associées. Elle a été développée pour intégrer les connaissances de Shaniapedia, du wiki BLACKPINK, du wiki Aya Nakamura et de MusicBrainz. Son nom fait référence au contrepoint, une technique musicale qui combine des lignes mélodiques indépendantes en un tout cohérent."@fr ;
+    dcterms:description "Contrepoint is an ontology for representing musical artists, compositions, recordings, releases, and related entities. It was developed to integrate knowledge from Shaniapedia, the BLACKPINK Wiki, the Aya Nakamura Wiki, and MusicBrainz. Its name refers to counterpoint, a musical technique combining independent melodic lines into a coherent whole."@en ;
+    dcterms:description "Contrepoint est une ontologie pour représenter les artistes musicaux, les compositions, les enregistrements, les publications et les entités associées. Elle a été développée pour intégrer les connaissances de Shaniapedia, du wiki BLACKPINK, du wiki Aya Nakamura et de MusicBrainz. Son nom fait référence au contrepoint, une technique musicale qui combine des lignes mélodiques indépendantes en un tout cohérent."@fr ;
+    owl:versionInfo "1.0.0" ;
+    dcterms:created "2026-12-18"^^xsd:date ;
+    dcterms:modified "2026-12-24"^^xsd:date ;
+    dcterms:issued "2026-12-23"^^xsd:date ;
     dcterms:creator <https://orcid.org/0009-0006-6580-3711> ;
-    dcterms:creator <https://orcid.org/0009-0002-4350-3268> .
+    dcterms:creator <https://orcid.org/0009-0002-4350-3268> ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:bibliographicCitation "Dawood Fayad, Erdem Önal. Contrepoint Ontology. 2027. https://w3id.org/contrepoint/ontology"@en ;
+    vann:preferredNamespaceUri "https://w3id.org/contrepoint/" ;
+    vann:preferredNamespacePrefix "cp" .
 
 <https://orcid.org/0009-0006-6580-3711>
     a schema:Person ;
-    schema:name "Erdem Önal" .
+    schema:name "Erdem Önal" ;
+    rdfs:label "Erdem Önal" .
 
 <https://orcid.org/0009-0002-4350-3268>
     a schema:Person ;
-    schema:name "Dawood Fayad" .
+    schema:name "Dawood Fayad" ;
+    rdfs:label "Dawood Fayad" .
 
 cp:Animal
     a owl:Class ;

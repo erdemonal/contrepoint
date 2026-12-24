@@ -1,0 +1,20 @@
+.ontology-diagram {
+  margin: 1em 0 1.5em;
+}
+
+.ontology-diagram-image {
+  display: block;
+  width: 100%;
+  line-height: 0;
+}
+
+.ontology-diagram img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+}
+
+.ontology-diagram p {
+  margin: 0.4em 0 0;
+}
