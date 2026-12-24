@@ -139,12 +139,12 @@ for path in docs.rglob("*"):
             "CC BY 4.0",
         )
         citation = (
-            'Dawood Fayad, Erdem Önal. Contrepoint Ontology. 2027. '
+            'Dawood Fayad, Erdem Önal. Contrepoint Ontology. 2026. '
             '<a href="https://w3id.org/contrepoint/ontology">https://w3id.org/contrepoint/ontology</a>'
         )
         text = text.replace("<dd>Dawood Fayad, Erdem Önal.</dd>", f"<dd>{citation}</dd>")
         text = text.replace(
-            "<dd>Dawood Fayad, Erdem Önal. Contrepoint Ontology. 2027. https://w3id.org/contrepoint/ontology</dd>",
+            "<dd>Dawood Fayad, Erdem Önal. Contrepoint Ontology. 2026. https://w3id.org/contrepoint/ontology</dd>",
             f"<dd>{citation}</dd>",
         )
         if path.name in {"index-en.html", "ontology.html"} and "Mines Saint-Étienne" not in text:

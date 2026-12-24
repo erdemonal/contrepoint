@@ -25,7 +25,7 @@
     dcterms:creator <https://orcid.org/0009-0006-6580-3711> ;
     dcterms:creator <https://orcid.org/0009-0002-4350-3268> ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    dcterms:bibliographicCitation "Dawood Fayad, Erdem Önal. Contrepoint Ontology. 2027. https://w3id.org/contrepoint/ontology"@en ;
+    dcterms:bibliographicCitation "Dawood Fayad, Erdem Önal. Contrepoint Ontology. 2026. https://w3id.org/contrepoint/ontology"@en ;
     vann:preferredNamespaceUri "https://w3id.org/contrepoint/" ;
     vann:preferredNamespacePrefix "cp" .
 

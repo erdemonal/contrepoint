@@ -4,6 +4,7 @@ from __future__ import annotations
 import html
 import json
 import os
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -16,6 +17,8 @@ FUSEKI = os.environ.get("FUSEKI_URL", "http://127.0.0.1:3030/contrepoint/sparql"
 HOST = os.environ.get("LD_HOST", "127.0.0.1")
 PORT = int(os.environ.get("LD_PORT", "8080"))
 LOCAL_BASE = os.environ.get("LD_BASE", f"http://{HOST}:{PORT}/")
+PAGES_BASE = os.environ.get("LD_PAGES_BASE", "https://erdemonal.github.io/contrepoint/")
+ONTOLOGY_IRI = NAMESPACE + "ontology"
 
 CLASSES_QUERY = (ROOT / "sparql" / "classes.rq").read_text()
 RELATIONS_QUERY = (ROOT / "sparql" / "relations.rq").read_text()
@@ -29,6 +32,23 @@ PREFIXES = """\
 @prefix schema: <https://schema.org/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 """
+
+HTML_PREFIXES = (
+    ("schema", "https://schema.org/"),
+    ("cp", "https://w3id.org/contrepoint/"),
+    ("mo", "http://purl.org/ontology/mo/"),
+    ("prov", "http://www.w3.org/ns/prov#"),
+    ("owl", "http://www.w3.org/2002/07/owl#"),
+    ("rdf", "http://www.w3.org/1999/02/22-rdf-syntax-ns#"),
+    ("rdfs", "http://www.w3.org/2000/01/rdf-schema#"),
+    ("dcterms", "http://purl.org/dc/terms/"),
+    ("skos", "http://www.w3.org/2004/02/skos/core#"),
+    ("vann", "http://purl.org/vocab/vann/"),
+    ("xsd", "http://www.w3.org/2001/XMLSchema#"),
+)
+
+LABELS: dict[str, str] = {}
+LABELS_LOADED = False
 
 
 def sparql(query: str) -> dict:
@@ -238,6 +258,70 @@ def image_url(iri: str, relations: list[dict]) -> str | None:
 
 
 LINK_STYLE = os.environ.get("LD_LINK_STYLE", "local")
+RDF_TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
+LABEL_PREDICATES = {
+    "https://schema.org/name",
+    "http://www.w3.org/2000/01/rdf-schema#label",
+}
+PERCENT_ESCAPE = re.compile(r"%[0-9A-Fa-f]{2}")
+
+
+def label_rank(kind: str, lang: str | None) -> tuple[int, int]:
+    kind_rank = 0 if kind == "name" else 1
+    if lang in (None, "", "en"):
+        lang_rank = 0
+    elif lang == "und":
+        lang_rank = 1
+    else:
+        lang_rank = 2
+    return kind_rank, lang_rank
+
+
+def load_labels() -> None:
+    global LABELS_LOADED
+    query = """
+    PREFIX schema: <https://schema.org/>
+    PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+    SELECT ?iri ?text ?kind
+    WHERE {
+      {
+        ?iri schema:name ?text .
+        BIND("name" AS ?kind)
+      }
+      UNION
+      {
+        ?iri rdfs:label ?text .
+        BIND("label" AS ?kind)
+      }
+    }
+    """
+    chosen: dict[str, tuple[tuple[int, int], str]] = {}
+    for row in sparql(query)["results"]["bindings"]:
+        iri = row["iri"]["value"]
+        text = row["text"]["value"]
+        kind = row["kind"]["value"]
+        rank = label_rank(kind, row["text"].get("xml:lang"))
+        current = chosen.get(iri)
+        if current is None or rank < current[0]:
+            chosen[iri] = (rank, text)
+    LABELS.clear()
+    LABELS.update({iri: text for iri, (_rank, text) in chosen.items()})
+    LABELS_LOADED = True
+
+
+def resource_label(iri: str) -> str | None:
+    if not LABELS_LOADED:
+        load_labels()
+    return LABELS.get(iri)
+
+
+def prefixed_name(iri: str) -> str | None:
+    for prefix, namespace in HTML_PREFIXES:
+        if iri.startswith(namespace):
+            local = iri[len(namespace) :]
+            if local and "/" not in local and "#" not in local:
+                return f"{prefix}:{local}"
+    return None
 
 
 def local_href(iri: str) -> str:
@@ -248,75 +332,239 @@ def local_href(iri: str) -> str:
     return iri
 
 
-def html_value(term: dict) -> str:
+def publication_base() -> str:
+    return PAGES_BASE if LINK_STYLE == "canonical" else LOCAL_BASE
+
+
+def pages_relpath(iri: str) -> str:
+    rest = iri[len(NAMESPACE) :]
+    parts: list[str] = []
+    for segment in rest.split("/"):
+        protected = segment.replace("%2F", "\0").replace("%2f", "\0")
+        decoded = urllib.parse.unquote(protected).replace("\0", "%2F")
+        parts.append(decoded)
+    return "/".join(parts)
+
+
+def quote_relpath(relpath: str) -> str:
+    return "/".join(urllib.parse.quote(part, safe="") for part in relpath.split("/") if part)
+
+
+def representation_href(iri: str, suffix: str) -> str:
+    if not iri.startswith(NAMESPACE):
+        return iri
+    if LINK_STYLE == "canonical":
+        return publication_base() + quote_relpath(pages_relpath(iri)) + suffix
+    return LOCAL_BASE + iri[len(NAMESPACE) :] + suffix
+
+
+def ontology_href() -> str:
+    if LINK_STYLE == "canonical":
+        return publication_base() + "ontology.html"
+    return LOCAL_BASE + "ontology.html"
+
+
+DOC_ROOT = ROOT / "docs"
+DOC_TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
+    ".mjs": "application/javascript; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".gif": "image/gif",
+    ".json": "application/json",
+    ".ttl": "text/turtle; charset=utf-8",
+    ".ico": "image/x-icon",
+    ".icon": "image/png",
+    ".ttf": "font/ttf",
+    ".woff": "font/woff",
+    ".woff2": "font/woff2",
+    ".map": "application/json",
+    ".txt": "text/plain; charset=utf-8",
+}
+DOC_FILES = {"/ontology.html", "/index-en.html", "/index-fr.html", "/diagram.svg"}
+DOC_PREFIXES = ("/resources/", "/sections/", "/webvowl/")
+
+
+def documentation_file(path: str) -> Path | None:
+    if path not in DOC_FILES and not path.startswith(DOC_PREFIXES):
+        return None
+    target = (DOC_ROOT / path.lstrip("/")).resolve()
+    root = DOC_ROOT.resolve()
+    if root not in target.parents or not target.is_file():
+        return None
+    return target
+
+
+def stylesheet_href(iri: str) -> str:
+    if LINK_STYLE == "canonical":
+        depth = pages_relpath(iri).count("/")
+        return ("../" * depth) + "resource.css"
+    return publication_base() + "resource.css"
+
+
+def display_text(value: str) -> str:
+    if PERCENT_ESCAPE.search(value):
+        return urllib.parse.unquote(value)
+    return value
+
+
+def html_link(iri: str, text: str) -> str:
+    href = html.escape(local_href(iri), quote=True)
+    return f'<a href="{href}">{html.escape(text)}</a>'
+
+
+def html_property(iri: str) -> str:
+    return html_link(iri, prefixed_name(iri) or iri)
+
+
+def link_text(iri: str) -> str:
+    label = resource_label(iri)
+    if label:
+        return display_text(label)
+    tail = iri.rsplit("/", 1)[-1]
+    if iri.startswith(NAMESPACE) and PERCENT_ESCAPE.search(tail):
+        return display_text(tail)
+    return iri
+
+
+def html_value(term: dict, predicate: str | None = None) -> str:
     if term["type"] == "uri":
-        href = html.escape(local_href(term["value"]), quote=True)
-        label = html.escape(term["value"])
-        return f'<a href="{href}">{label}</a>'
-    text = html.escape(term["value"])
+        return html_link(term["value"], link_text(term["value"]))
+    raw = term["value"]
+    if predicate in LABEL_PREDICATES:
+        raw = display_text(raw)
+    text = html.escape(raw)
     lang = term.get("xml:lang")
     if lang:
         return f'{text} <small>@{html.escape(lang)}</small>'
     return text
 
 
-def short_text(value: str, limit: int = 500) -> str:
-    value = " ".join(value.split())
-    if len(value) <= limit:
-        return value
-    return value[: limit - 1].rstrip() + "…"
+def description_html(value: str) -> str:
+    return f'<p class="description">{html.escape(value)}</p>'
+
+
+def grouped_values(relations: list[dict], direction: str) -> list[tuple[str, list[str]]]:
+    groups: dict[str, list[str]] = {}
+    order: list[str] = []
+    seen: dict[str, set[str]] = {}
+    for row in relations:
+        if row["direction"]["value"] != direction:
+            continue
+        predicate = row["predicate"]["value"]
+        if direction == "outgoing" and predicate == RDF_TYPE:
+            continue
+        term = row["object"] if direction == "outgoing" else row["subject"]
+        rendered = html_value(term, predicate)
+        if predicate not in groups:
+            groups[predicate] = []
+            order.append(predicate)
+            seen[predicate] = set()
+        if rendered in seen[predicate]:
+            continue
+        seen[predicate].add(rendered)
+        groups[predicate].append(rendered)
+    return [(predicate, groups[predicate]) for predicate in order]
+
+
+def type_values(classes: list[dict], relations: list[dict], iri: str) -> list[str]:
+    values: list[str] = []
+    seen: set[str] = set()
+    for row in classes:
+        klass = row["class"]["value"]
+        if klass not in seen:
+            seen.add(klass)
+            values.append(html_value({"type": "uri", "value": klass}))
+    for row in relations:
+        if (
+            row["direction"]["value"] == "outgoing"
+            and row["subject"]["value"] == iri
+            and row["predicate"]["value"] == RDF_TYPE
+            and row["object"]["type"] == "uri"
+            and row["object"]["value"] not in seen
+        ):
+            seen.add(row["object"]["value"])
+            values.append(html_value(row["object"]))
+    return values
+
+
+def property_table(rows: list[tuple[str, list[str]]], value_header: str) -> str:
+    body = []
+    for predicate, values in rows:
+        cells = "".join(f'<div class="value">{value}</div>' for value in values)
+        body.append(
+            "<tr>"
+            f'<td class="property">{html_property(predicate)}</td>'
+            f"<td>{cells}</td>"
+            "</tr>"
+        )
+    return (
+        "<table>"
+        f"<thead><tr><th>Property</th><th>{html.escape(value_header)}</th></tr></thead>"
+        f"<tbody>{''.join(body)}</tbody>"
+        "</table>"
+    )
 
 
 def to_html(iri: str, classes: list[dict], relations: list[dict]) -> str:
-    title = (
-        first_literal(relations, iri, {"https://schema.org/name", "http://www.w3.org/2000/01/rdf-schema#label"})
+    raw_title = (
+        first_literal(relations, iri, LABEL_PREDICATES)
         or iri.rsplit("/", 1)[-1]
         or iri
     )
+    title = display_text(raw_title)
     description = first_literal(
         relations,
         iri,
         {"https://schema.org/description", "http://www.w3.org/2000/01/rdf-schema#comment"},
     )
     image = image_url(iri, relations)
-    rows = []
-    for row in classes:
-        klass = row["class"]["value"]
-        rows.append(
-            "<tr><td>type</td><td>rdf:type</td>"
-            f"<td>{html_value({'type': 'uri', 'value': klass})}</td></tr>"
-        )
-    for row in relations:
-        rows.append(
-            "<tr>"
-            f"<td>{html.escape(row['direction']['value'])}</td>"
-            f"<td>{html_value(row['predicate'])}</td>"
-            f"<td>{html_value(row['object'] if row['direction']['value']=='outgoing' else row['subject'])}</td>"
-            "</tr>"
-        )
+    outgoing = []
+    types = type_values(classes, relations, iri)
+    if types:
+        outgoing.append((RDF_TYPE, types))
+    outgoing.extend(grouped_values(relations, "outgoing"))
+    incoming = grouped_values(relations, "incoming")
     image_html = (
-        f'<p><img src="{html.escape(image, quote=True)}" alt="{html.escape(title)}" referrerpolicy="no-referrer" style="max-width:240px"></p>'
+        f'<img src="{html.escape(image, quote=True)}" alt="{html.escape(title)}" referrerpolicy="no-referrer">'
         if image
         else ""
     )
-    desc_html = f"<p>{html.escape(short_text(description))}</p>" if description else ""
+    desc_html = description_html(description) if description else ""
+    incoming_html = ""
+    if incoming:
+        incoming_html = "<h2>Incoming properties</h2>" + property_table(incoming, "Subject")
+    turtle_url = html.escape(representation_href(iri, ".ttl"), quote=True)
+    html_url = html.escape(representation_href(iri, ".html"), quote=True)
+    ontology_url = html.escape(ontology_href(), quote=True)
+    ontology_iri = html.escape(ONTOLOGY_IRI, quote=True)
+    css_url = html.escape(stylesheet_href(iri), quote=True)
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <title>{html.escape(title)}</title>
+  <link rel="stylesheet" href="{css_url}">
+  <link rel="alternate" type="text/turtle" href="{turtle_url}">
+  <link rel="describedby" href="{ontology_iri}">
 </head>
 <body>
-  <h1>{html.escape(title)}</h1>
-  <p><code>{html.escape(iri)}</code></p>
-  {desc_html}
-  {image_html}
-  <table border="1" cellpadding="4" cellspacing="0">
-    <thead><tr><th>Direction</th><th>Relation</th><th>Value</th></tr></thead>
-    <tbody>
-      {''.join(rows)}
-    </tbody>
-  </table>
+  <div class="summary">
+    <div class="summary-text">
+      <h1>{html.escape(title)}</h1>
+      <p class="iri">{html.escape(iri)}</p>
+      <p class="links"><a href="{html_url}">HTML</a> · <a href="{turtle_url}">Turtle</a> · <a href="{ontology_url}">Ontology</a></p>
+      {desc_html}
+    </div>
+    {image_html}
+  </div>
+  <h2>Properties</h2>
+  {property_table(outgoing, "Value")}
+  {incoming_html}
 </body>
 </html>
 """
@@ -395,15 +643,42 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Location", "/ontology")
             self.end_headers()
             return
+        if parsed.path == "/resource.css":
+            body = (ROOT / "ld" / "resource.css").read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/css; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(body)
+            return
+        doc = documentation_file(parsed.path)
+        if doc is not None:
+            body = doc.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", DOC_TYPES.get(doc.suffix.lower(), "application/octet-stream"))
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(body)
+            return
+        path = parsed.path
+        forced = None
+        if path.endswith(".ttl"):
+            path = path[: -len(".ttl")]
+            forced = "turtle"
+        elif path.endswith(".html"):
+            path = path[: -len(".html")]
+            forced = "html"
         try:
-            iri = resolve_iri(parsed.path, parsed.query)
+            iri = resolve_iri(path, parsed.query)
         except urllib.error.URLError:
             self.send_error(503, "SPARQL endpoint unavailable")
             return
         if iri is None:
             self.send_error(404, "Unknown resource")
             return
-        kind = negotiate(self.headers.get("Accept"))
+        kind = forced or negotiate(self.headers.get("Accept"))
         if kind is None:
             self.send_response(406)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
@@ -413,6 +688,12 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             if self.command != "HEAD":
                 self.wfile.write(body)
+            return
+        if iri == ONTOLOGY_IRI and kind == "html":
+            self.send_response(303)
+            self.send_header("Location", "/ontology.html")
+            self.send_header("Vary", "Accept")
+            self.end_headers()
             return
         classes, relations = describe(iri)
         if kind == "turtle":
@@ -434,6 +715,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
+    load_labels()
     server = ThreadingHTTPServer((HOST, PORT), Handler)
     print(f"Linked Data interface: {LOCAL_BASE}", flush=True)
     server.serve_forever()

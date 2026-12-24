@@ -97,9 +97,11 @@ def main() -> None:
     args = parser.parse_args()
     OUT = args.out
     server.LINK_STYLE = "canonical"
+    server.load_labels()
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
+    shutil.copyfile(ROOT / "ld" / "resource.css", OUT / "resource.css")
     iris = local_iris()
     failures: list[str] = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:

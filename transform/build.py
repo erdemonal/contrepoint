@@ -5,7 +5,7 @@ import json
 import re
 from html import unescape
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, unquote, urlparse
 
 import mwparserfromhell
 
@@ -155,6 +155,110 @@ def plain(value: str) -> str:
 def display_text(value: str) -> str:
     text = EXT_LINK_RE.sub(lambda match: (match.group(2) or match.group(1)).strip(), plain(value))
     return re.sub(r"[ \t]+", " ", text).strip()
+
+
+FILE_PREFIXES = ("file:", "image:", "media:", "category:")
+SKIP_TAGS = {"gallery", "tabber", "imagemap", "ref", "references", "poem", "blockquote"}
+SKIP_TEMPLATES = {"citation needed", "cn", "fact"}
+PLACEHOLDER_DESCRIPTIONS = {"tba", "tbd", "n/a", "na", "none", "unknown"}
+CHROME_MARKERS = (
+    "left-align",
+    "play-small",
+    "stream now",
+    "read more",
+    "pencil edits",
+    "did you know",
+    "pages article",
+)
+
+
+def lead_wikitext(wikitext: str) -> str:
+    lines: list[str] = []
+    for line in (wikitext or "").splitlines():
+        if re.match(r"^\s*={2,}", line) or re.match(r"^\s*<(?:tabber|gallery)\b", line, re.I):
+            break
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def introductory_text(wikitext: str, title: str) -> str:
+    text = lead_wikitext(wikitext)
+    text = re.sub(r"(?i)<br\s*/?>", " ", text)
+    text = re.sub(r"\{\{\s*PAGENAME\s*\}\}", title or "", text, flags=re.I)
+    parsed = mwparserfromhell.parse(text)
+    for link in list(parsed.filter_wikilinks()):
+        target = str(link.title).strip().casefold()
+        if target.startswith(FILE_PREFIXES):
+            try:
+                parsed.remove(link)
+            except ValueError:
+                pass
+    for tag in list(parsed.filter_tags()):
+        if str(tag.tag).casefold() in SKIP_TAGS:
+            try:
+                parsed.remove(tag)
+            except ValueError:
+                pass
+    for template in list(parsed.filter_templates()):
+        name = str(template.name).strip().casefold()
+        if name in SKIP_TEMPLATES or name.startswith("numberof"):
+            try:
+                parsed.remove(template)
+            except ValueError:
+                pass
+    plain_text = parsed.strip_code(normalize=True, collapse=True)
+    plain_text = unescape(plain_text).replace("\xa0", " ")
+    plain_text = re.sub(r"<[^>]+>", " ", plain_text)
+    plain_text = re.sub(r"(?i)__[a-z]+__", " ", plain_text)
+    plain_text = plain_text.replace("'''", "").replace("''", "")
+    plain_text = re.sub(r"\(\s*age\s*\)", " ", plain_text, flags=re.I)
+    plain_text = re.sub(r"\[\s*citation needed\s*\]", " ", plain_text, flags=re.I)
+    plain_text = re.sub(r"\s+", " ", plain_text).strip()
+    plain_text = re.sub(r"\s+([,.;:!?])", r"\1", plain_text)
+    plain_text = re.sub(r"\s*pages article pencil edits users users\s*$", "", plain_text, flags=re.I)
+    if re.search(r"currently have edits to articles and images as of", plain_text, re.I) and not re.search(
+        r"currently have \d", plain_text, re.I
+    ):
+        plain_text = re.sub(
+            r"\s*We currently have edits to articles and images as of on Shaniapedia\.\s*",
+            " ",
+            plain_text,
+            flags=re.I,
+        ).strip()
+    if plain_text.casefold().startswith("redirect "):
+        return ""
+    return plain_text
+
+
+def usable_description(text: str, title: str = "") -> bool:
+    value = (text or "").strip()
+    if not value or value.endswith(("...", "…")):
+        return False
+    if title and value.casefold() == title.casefold():
+        return False
+    folded = value.casefold()
+    if folded.startswith("redirect ") or folded in PLACEHOLDER_DESCRIPTIONS:
+        return False
+    if "•••" in value or "template:" in folded:
+        return False
+    if any(marker in folded for marker in CHROME_MARKERS):
+        return False
+    if re.search(r"(?i)thumb\||\|-\||\[\[|\{\{|<[^>]+>|'''", value):
+        return False
+    return bool(re.search(r"[A-Za-zÀ-ÖØ-öø-ÿ가-힣]", value))
+
+
+def page_description(page: dict) -> str:
+    if page.get("redirect"):
+        return ""
+    title = page.get("title") or ""
+    intro = introductory_text(page.get("wikitext") or "", title)
+    if usable_description(intro, title):
+        return intro
+    fallback = re.sub(r"\s+", " ", (page.get("fandomdescription") or "").replace("\xa0", " ")).strip()
+    if usable_description(fallback, title):
+        return fallback
+    return ""
 
 
 def iri_token(value: str) -> str:
@@ -405,6 +509,32 @@ def language_values(value: str) -> tuple[list[str], list[str]]:
     for line in kept:
         originals.extend(split_languages(line))
     return list(dict.fromkeys(originals)), list(dict.fromkeys(subtitles))
+
+
+def verified_pageimage(page: dict) -> str | None:
+    info = page.get("pageimage")
+    if not isinstance(info, dict):
+        return None
+    url = str(info.get("original_url") or "").strip()
+    if not url.startswith("https://"):
+        return None
+    parsed = urlparse(url)
+    host = parsed.netloc.lower()
+    path = unquote(parsed.path).lower()
+    image_host = host == "static.wikia.nocookie.net" or host.endswith(".wikia.nocookie.net")
+    image_path = path.endswith((".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg"))
+    if not image_host and not image_path:
+        return None
+    name = str(info.get("name") or "").replace(" ", "_")
+    if name and name.casefold() not in unquote(url).replace(" ", "_").casefold():
+        return None
+    width = info.get("original_width")
+    height = info.get("original_height")
+    if width is not None and (not isinstance(width, int) or width <= 0):
+        return None
+    if height is not None and (not isinstance(height, int) or height <= 0):
+        return None
+    return url
 
 
 def external_target(value: str) -> bool:
@@ -1048,7 +1178,7 @@ class Builder:
         self.label(page_iri, page["title"])
         self.add(page_iri, SCHEMA + "inLanguage", literal(page.get("pagelanguage") or "en"))
         self.typ(page_iri, PROV + "Entity")
-        description = (page.get("fandomdescription") or "").strip()
+        description = page_description(page)
         if description:
             self.add(page_iri, SCHEMA + "description", literal(description))
 
@@ -1079,7 +1209,7 @@ class Builder:
         if kind == "song":
             self.add(nodes["recording"], SCHEMA + "recordingOf", nodes["work"])
             self.recording_work[nodes["recording"]] = nodes["work"]
-        description = (page.get("fandomdescription") or "").strip()
+        description = page_description(page)
         if description:
             self.add(nodes["primary"], SCHEMA + "description", literal(description))
 
@@ -1660,6 +1790,10 @@ class Builder:
                     walk(item)
 
         walk(page.get("expanded_infobox"))
+        if not found:
+            page_image = verified_pageimage(page)
+            if page_image:
+                found.append(("pageimage", page_image, ""))
         for _source_name, url, caption in found:
             self.add(nodes["primary"], SCHEMA + "image", url)
             if caption and not blank(caption):
