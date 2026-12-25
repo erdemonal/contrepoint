@@ -5,7 +5,7 @@ import json
 import re
 from html import unescape
 from pathlib import Path
-from urllib.parse import quote, unquote, urlparse
+from urllib.parse import quote, unquote, urlencode, urlparse
 from urllib.request import Request, urlopen
 
 import mwparserfromhell
@@ -232,6 +232,26 @@ def canonical_person_name(wiki: str, name: str, page: tuple[str, int] | None = N
     if page == ("blackpink", 27995) and folded == "spry":
         return "Tyler Spry"
     return name
+
+
+COUNTERPART_DISAMBIG = {"album", "song", "minialbum", "mini-album", "mini album", "single", "ep"}
+
+
+def counterpart_name(original: str, counterpart: str) -> str | None:
+    original_fold = (original or "").casefold()
+    cleaned = (counterpart or "").strip()
+
+    def keep(match: re.Match[str]) -> str:
+        inner = match.group(1).strip()
+        if f"({inner})".casefold() in original_fold:
+            return match.group(0)
+        if inner.casefold() in COUNTERPART_DISAMBIG:
+            return ""
+        return match.group(0)
+
+    cleaned = re.sub(r"\s*\(([^)]+)\)", keep, cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return cleaned or None
 
 
 VERSION_MARK_RE = re.compile(r"\b(instrumental|inst\.?|remix|live|acoustic|demo|a cappella|sped up|slowed down|extended)\b", re.I)
@@ -803,6 +823,47 @@ def load_image_cache() -> dict[str, str]:
 def save_image_cache(cache: dict[str, str]) -> None:
     IMAGE_CACHE.parent.mkdir(parents=True, exist_ok=True)
     IMAGE_CACHE.write_text(json.dumps(cache, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def wiki_file_title(name: str) -> str:
+    title = name.replace("_", " ").strip()
+    if title.lower().startswith("file:"):
+        title = title[5:].strip()
+    return title
+
+
+def resolve_wiki_file(api: str, name: str, cache: dict[str, str]) -> str | None:
+    title = wiki_file_title(name)
+    if not title:
+        return None
+    key = f"imageinfo:{api}|File:{title}"
+    if key in cache:
+        return cache[key] or None
+    query = urlencode({
+        "action": "query",
+        "format": "json",
+        "titles": f"File:{title}",
+        "prop": "imageinfo",
+        "iiprop": "url",
+    })
+    request = Request(f"{api}?{query}", headers={"User-Agent": USER_AGENT})
+    try:
+        with urlopen(request, timeout=30) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+    except Exception:
+        cache[key] = ""
+        return None
+    pages = ((payload.get("query") or {}).get("pages") or {}).values()
+    for page in pages:
+        info = (page.get("imageinfo") or [None])[0]
+        if not isinstance(info, dict):
+            continue
+        url = info.get("url")
+        if isinstance(url, str) and direct_image_url(url):
+            cache[key] = url
+            return url
+    cache[key] = ""
+    return None
 
 
 def resolve_commons_image(url: str, cache: dict[str, str]) -> str | None:
@@ -1653,6 +1714,12 @@ class Builder:
                 if slot_name == "work":
                     lookup, artist_hint = performed_parts(text)
                 page_title = local_title(target).split("#", 1)[0]
+                if slot_name == "album":
+                    repaired = self.repaired_album_title(wiki, page_title)
+                    if repaired != page_title:
+                        page_title = repaired
+                        lookup = repaired
+                        text = repaired
                 label_matches_page = titles_equivalent(lookup, page_title) or titles_equivalent(text, page_title)
                 fragment_version = bool(fragment and VERSION_MARK_RE.search(fragment))
                 display = text
@@ -1684,6 +1751,45 @@ class Builder:
                 if person and described_as_group(self.page_text, display):
                     chosen = SCHEMA + "MusicGroup"
                 found.append(self.ensure_named(wiki, display, chosen))
+        return list(dict.fromkeys(found))
+
+    def repaired_album_title(self, wiki: str, title: str) -> str:
+        if "}" not in (title or ""):
+            return title
+        left, _, right = title.partition("}")
+        left, right = left.strip(), right.strip()
+        if left and right and self.slot(wiki, left, "album"):
+            return left
+        return title
+
+    def project_referents(self, wiki: str, raw: str) -> list[str]:
+        raw = expand_wiki_templates(raw)
+        values = chunks(raw) or ([raw] if not blank(raw) else [])
+        found: list[str] = []
+        for value in values:
+            links = entity_wikilinks(value)
+            targets = links or [(value, value, "")]
+            for target, label, _fragment in targets:
+                title = local_title(target).split("#", 1)[0]
+                lookup = strip_presentation_quotes(plain(label or title or value))
+                if not lookup or blank(lookup):
+                    continue
+                work = (
+                    self.slot(wiki, title, "work")
+                    or self.slot(wiki, lookup, "work")
+                    or self.equivalent_slot(wiki, lookup, "work")
+                )
+                album = (
+                    self.slot(wiki, title, "album")
+                    or self.slot(wiki, lookup, "album")
+                    or self.equivalent_slot(wiki, lookup, "album")
+                )
+                page = self.page_by_title(wiki, title) or self.page_by_title(wiki, lookup)
+                kind = self.kinds.get((wiki, page["pageid"])) if page else None
+                if work and (kind == "song" or not album):
+                    found.append(work)
+                elif album:
+                    found.append(album)
         return list(dict.fromkeys(found))
 
     def load(self) -> None:
@@ -1966,6 +2072,8 @@ class Builder:
         if not name or blank(name):
             return
         found = self.media.get((wiki, name.replace("_", " ").casefold()))
+        if not found:
+            found = resolve_wiki_file(self.wiki_base(wiki) + "api.php", name, self.image_cache)
         self.add(person, CP + "signature", literal(found or name))
 
     def ensure_release(self, wiki: str, page: dict, nodes: dict[str, str]) -> str:
@@ -2566,11 +2674,17 @@ class Builder:
         for value in values("songs_performed"):
             for iri in self.referents(wiki, value, "work", SCHEMA + "MusicComposition", commas=True):
                 self.add(holder, SCHEMA + "workPerformed", iri)
-        for key in ("associated_album", "project", "event", "album"):
-            if nodes.get("tour") or nodes.get("event"):
+        if nodes.get("tour") or nodes.get("event"):
+            for key in ("associated_album", "album"):
                 for value in values(key):
                     for iri in self.referents(wiki, value, "album", SCHEMA + "MusicAlbum"):
                         self.add(holder, SCHEMA + "about", iri)
+            for value in values("project"):
+                for iri in self.project_referents(wiki, value):
+                    self.add(holder, SCHEMA + "about", iri)
+            for value in values("event"):
+                for iri in self.referents(wiki, value, "event", SCHEMA + "Event"):
+                    self.add(holder, SCHEMA + "about", iri)
         for value in values("guests") + values("acts"):
             role_name = "guest" if value in values("guests") else "opening act"
             for iri in self.referents(wiki, value, "artist", SCHEMA + "Person", commas=True):
@@ -2888,6 +3002,10 @@ class Builder:
             self.label(stub, title, lang if language_tag(lang) else None)
             self.add(stub, SCHEMA + "inLanguage", literal(lang))
             self.add(source, CP + "languageCounterpart", stub)
+            translated = counterpart_name(page.get("title") or "", title)
+            tagged = language_tag(lang)
+            if translated and tagged:
+                self.add_name(source, SCHEMA + "name", translated, tagged)
         for item in page.get("extlinks") or []:
             url = item if isinstance(item, str) else item.get("url") if isinstance(item, dict) else ""
             if isinstance(url, str) and url.startswith("http"):
@@ -3581,7 +3699,7 @@ def check(builder: Builder) -> dict[str, int]:
             problems.append(f"name {required} was altered")
     shania = builder.nodes.get(("shaniapedia", 161), {})
     signatures = [obj for subj, pred, obj in triples if subj == shania.get("person") and pred == CP + "signature"]
-    if not any("Shania_Twain_sig" in obj for obj in signatures):
+    if not any(obj.startswith('"https://') and "Shania_Twain_sig" in obj for obj in signatures):
         problems.append("Shania Twain signature was not transferred")
     aya = builder.pages.get(("aya_nakamura", 145))
     gallery = builder.pages.get(("aya_nakamura", 325))

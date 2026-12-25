@@ -445,12 +445,22 @@ def link_text(iri: str) -> str:
     return iri
 
 
+SIGNATURE_PREDICATE = "https://w3id.org/contrepoint/signature"
+
+
 def html_value(term: dict, predicate: str | None = None) -> str:
     if term["type"] == "uri":
         return html_link(term["value"], link_text(term["value"]))
     raw = term["value"]
     if predicate in LABEL_PREDICATES:
         raw = display_text(raw)
+    if (
+        predicate == SIGNATURE_PREDICATE
+        and raw.startswith(("http://", "https://"))
+        and looks_like_image(raw)
+    ):
+        href = html.escape(raw, quote=True)
+        return f'<a href="{href}">{html.escape(raw)}</a>'
     text = html.escape(raw)
     lang = term.get("xml:lang")
     if lang:

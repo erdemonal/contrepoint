@@ -6,7 +6,7 @@ export const EXAMPLES = [
     title: "People and groups",
     query: `PREFIX schema: <https://schema.org/>
 
-SELECT DISTINCT ?artist ?name
+SELECT ?artist (MIN(STR(?name)) AS ?name)
 WHERE {
   VALUES ?type { schema:Person schema:MusicGroup }
   ?artist a ?type ;
@@ -16,6 +16,7 @@ WHERE {
     || STRSTARTS(STR(?artist), "https://w3id.org/contrepoint/id/group/")
   )
 }
+GROUP BY ?artist
 ORDER BY ?name
 `,
   },
@@ -24,11 +25,12 @@ ORDER BY ?name
     title: "BLACKPINK members",
     query: `PREFIX schema: <https://schema.org/>
 
-SELECT ?member ?name
+SELECT ?member (MIN(STR(?name)) AS ?name)
 WHERE {
   <https://w3id.org/contrepoint/id/group/blackpink/96> schema:member ?member .
   ?member schema:name ?name .
 }
+GROUP BY ?member
 ORDER BY ?name
 `,
   },

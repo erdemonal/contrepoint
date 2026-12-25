@@ -2,6 +2,7 @@ import unittest
 
 from transform.build import (
     Builder,
+    counterpart_name,
     credit_scope,
     decode_wiki_target,
     entity_wikilinks,
@@ -12,6 +13,7 @@ from transform.build import (
     primary_listing_tracks,
     strip_presentation_quotes,
     titles_equivalent,
+    wiki_file_title,
 )
 
 
@@ -74,6 +76,16 @@ class ParsingTests(unittest.TestCase):
             credit_scope("Caroline Ailin, [[Jisoo]], Nolan Lambroza"),
             ("Caroline Ailin, [[Jisoo]], Nolan Lambroza", {}),
         )
+
+    def test_counterpart_names_drop_wiki_disambiguation_only(self) -> None:
+        self.assertEqual(counterpart_name("Kill This Love", "Kill This Love (minialbum)"), "Kill This Love")
+        self.assertEqual(counterpart_name("BLACKPINK (album)", "Blackpink (minialbum)"), "Blackpink")
+        self.assertEqual(
+            counterpart_name("Kill This Love (Japanese ver.)", "Kill This Love (song) (Japanese ver.)"),
+            "Kill This Love (Japanese ver.)",
+        )
+        self.assertEqual(counterpart_name("Jump", "JUMP"), "JUMP")
+        self.assertEqual(counterpart_name("Deadline", "DEADLINE"), "DEADLINE")
 
     def test_square_two_track_link_keeps_the_acoustic_whistle(self) -> None:
         tracks = primary_listing_tracks(
@@ -525,6 +537,122 @@ class ResolutionTests(unittest.TestCase):
         self.assertEqual(matched, ["https://w3id.org/contrepoint/id/person/shaniapedia/191"])
         self.assertNotEqual(typo, matched)
         self.assertNotEqual(lane, matched)
+
+    def types_of(self, iri: str) -> set[str]:
+        return self.objects(iri, "http://www.w3.org/1999/02/22-rdf-syntax-ns#type")
+
+    def test_tour_and_event_references_keep_their_own_kinds(self) -> None:
+        olympics = "https://w3id.org/contrepoint/id/tour/aya_nakamura/437"
+        vogue = "https://w3id.org/contrepoint/id/tour/aya_nakamura/426"
+        deadline = "https://w3id.org/contrepoint/id/tour/blackpink/27184"
+        dnk = "https://w3id.org/contrepoint/id/tour/aya_nakamura/146"
+        ruby_event = "https://w3id.org/contrepoint/id/event/blackpink/27470"
+        viva = "https://w3id.org/contrepoint/id/event/blackpink/29078"
+        olympics_about = self.objects(olympics, "https://schema.org/about")
+        vogue_about = self.objects(vogue, "https://schema.org/about")
+        self.assertEqual(
+            olympics_about,
+            {
+                "https://w3id.org/contrepoint/id/name/aya_nakamura/Event/2024%20Summer%20Olympics",
+                "https://w3id.org/contrepoint/id/name/aya_nakamura/Event/opening%20ceremony",
+            },
+        )
+        self.assertEqual(
+            vogue_about,
+            {"https://w3id.org/contrepoint/id/name/aya_nakamura/Event/Vogue%20World%3A%20Paris"},
+        )
+        for iri in olympics_about | vogue_about:
+            self.assertIn("https://schema.org/Event", self.types_of(iri))
+            self.assertNotIn("https://schema.org/MusicAlbum", self.types_of(iri))
+        self.assertEqual(self.objects(deadline, "https://schema.org/about"), {"https://w3id.org/contrepoint/id/song/blackpink/27362"})
+        self.assertNotIn(
+            "https://w3id.org/contrepoint/id/name/blackpink/MusicAlbum/Jump",
+            {subject for subject, _predicate, _obj in self.builder.graph.triples},
+        )
+        self.assertEqual(self.objects(dnk, "https://schema.org/about"), {"https://w3id.org/contrepoint/id/album/aya_nakamura/200"})
+        self.assertEqual(self.objects(ruby_event, "https://schema.org/about"), {"https://w3id.org/contrepoint/id/album/blackpink/27038"})
+        self.assertEqual(
+            self.objects(viva, "https://schema.org/about"),
+            {
+                "https://w3id.org/contrepoint/id/album/blackpink/28048",
+                "https://w3id.org/contrepoint/id/album/blackpink/26912",
+            },
+        )
+
+    def test_take_it_to_the_river_reuses_little_miss_twain_album(self) -> None:
+        recording = "https://w3id.org/contrepoint/id/recording/shaniapedia/562"
+        self.assertEqual(
+            self.objects(recording, "https://schema.org/inAlbum"),
+            {"https://w3id.org/contrepoint/id/album/shaniapedia/546"},
+        )
+        self.assertNotIn(
+            "https://w3id.org/contrepoint/id/name/shaniapedia/MusicAlbum/Little%20Miss%20Twain%20%28album%29%7DLittle%20Miss%20Twain",
+            {subject for subject, _predicate, _obj in self.builder.graph.triples},
+        )
+
+    def test_polish_counterparts_label_the_original_entity(self) -> None:
+        jump = "https://w3id.org/contrepoint/id/song/blackpink/27362"
+        kill = "https://w3id.org/contrepoint/id/album/blackpink/9089"
+        debut = "https://w3id.org/contrepoint/id/album/blackpink/2728"
+        japanese = "https://w3id.org/contrepoint/id/song/blackpink/10129"
+        jump_stub = "https://w3id.org/contrepoint/id/lang/blackpink/27362/pl"
+        self.assertIn('"JUMP"@pl', self.objects(jump, "https://schema.org/name"))
+        self.assertIn('"Jump"@und', self.objects(jump, "https://schema.org/name"))
+        self.assertIn('"Kill This Love"@pl', self.objects(kill, "https://schema.org/name"))
+        self.assertFalse(any("minialbum" in name for name in self.objects(kill, "https://schema.org/name")))
+        self.assertIn('"Blackpink"@pl', self.objects(debut, "https://schema.org/name"))
+        self.assertFalse(any("minialbum" in name for name in self.objects(debut, "https://schema.org/name")))
+        self.assertIn('"Kill This Love (Japanese ver.)"@pl', self.objects(japanese, "https://schema.org/name"))
+        self.assertFalse(any("(song)" in name for name in self.objects(japanese, "https://schema.org/name")))
+        self.assertIn(jump_stub, self.objects(jump, "https://w3id.org/contrepoint/languageCounterpart"))
+        self.assertEqual(self.objects(jump_stub, "https://schema.org/name"), {'"JUMP"@pl'})
+        self.assertEqual(
+            self.objects(jump_stub, "http://www.w3.org/ns/prov#wasDerivedFrom"),
+            {"https://blackpink.fandom.com/wiki/Jump"},
+        )
+
+    def test_signature_filenames_resolve_to_image_urls(self) -> None:
+        self.assertEqual(wiki_file_title("File:Example_sig.svg.png"), "Example sig.svg.png")
+        signatures = {
+            subject: obj
+            for subject, predicate, obj in self.builder.graph.triples
+            if predicate == "https://w3id.org/contrepoint/signature"
+        }
+        self.assertTrue(signatures)
+        for obj in signatures.values():
+            self.assertTrue(obj.startswith('"https://'), obj)
+            self.assertFalse(obj.startswith('"File:'), obj)
+        shania = self.objects(
+            "https://w3id.org/contrepoint/id/person/shaniapedia/161",
+            "https://w3id.org/contrepoint/signature",
+        )
+        self.assertEqual(len(shania), 1)
+        value = next(iter(shania))
+        self.assertIn("Shania_Twain_sig", value)
+        self.assertTrue(value.startswith('"https://static.wikia.nocookie.net/'))
+
+    def test_verified_signature_urls_are_clickable_in_html(self) -> None:
+        import importlib.util
+        from pathlib import Path
+
+        path = Path(__file__).resolve().parents[1] / "ld" / "server.py"
+        spec = importlib.util.spec_from_file_location("ld_server", path)
+        self.assertIsNotNone(spec)
+        self.assertIsNotNone(spec.loader)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+        url = "https://static.wikia.nocookie.net/example/images/a/ab/Example_sig.png"
+        rendered = module.html_value(
+            {"type": "literal", "value": url},
+            "https://w3id.org/contrepoint/signature",
+        )
+        self.assertIn(f'href="{url}"', rendered)
+        filename = module.html_value(
+            {"type": "literal", "value": "Example_sig.png"},
+            "https://w3id.org/contrepoint/signature",
+        )
+        self.assertEqual(filename, "Example_sig.png")
 
 
 if __name__ == "__main__":

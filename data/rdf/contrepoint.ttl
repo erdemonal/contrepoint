@@ -32390,6 +32390,7 @@
     schema:genre "Hip-hop" ;
     schema:genre "dance" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/3/37/SQUARE_ONE_Digital_Cover.jpg/revision/latest?cb=20250513115951> ;
+    schema:name "Square One"@pl ;
     schema:name "Square One"@und ;
     schema:track <https://w3id.org/contrepoint/id/tracklist/blackpink/105/0> ;
     cp:issuedSingle <https://w3id.org/contrepoint/id/song/blackpink/130> ;
@@ -32458,6 +32459,7 @@
     schema:genre "acoustic" ;
     schema:genre "country pop" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/b/be/Square_Two_Digital_Cover.jpg/revision/latest?cb=20250817011513> ;
+    schema:name "Square Two"@pl ;
     schema:name "Square Two"@und ;
     schema:track <https://w3id.org/contrepoint/id/tracklist/blackpink/107/0> ;
     schema:track <https://w3id.org/contrepoint/id/tracklist/blackpink/107/1> ;
@@ -32678,6 +32680,7 @@
     schema:genre "Hip-hop" ;
     schema:genre "trap" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/c/c5/How_You_Like_That_Song_Cover.jpg/revision/latest?cb=20250801144553> ;
+    schema:name "How You Like That"@pl ;
     schema:name "How You Like That"@und ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/R.Tee> ;
     schema:track <https://w3id.org/contrepoint/id/tracklist/blackpink/10987/0> ;
@@ -32824,6 +32827,7 @@
     schema:image <https://w3id.org/contrepoint/id/image/11406/latest%3Fcb%3D20200903175351> ;
     schema:image <https://w3id.org/contrepoint/id/image/11406/latest%3Fcb%3D20220822174144> ;
     schema:image <https://w3id.org/contrepoint/id/image/11406/latest%3Fcb%3D20251002034652> ;
+    schema:name "The Album"@pl ;
     schema:name "The Album"@und ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/24> ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/Bekuh%20Boom> ;
@@ -33183,6 +33187,7 @@
     schema:genre "pop" ;
     schema:genre "rock" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/8/81/BORN_PINK_Digital_Cover.jpg/revision/latest?cb=20250801143327> ;
+    schema:name "Born Pink"@pl ;
     schema:name "Born Pink"@und ;
     schema:track <https://w3id.org/contrepoint/id/tracklist/blackpink/23709/0> ;
     cp:languageCounterpart <https://w3id.org/contrepoint/id/lang/blackpink/23709/pl> ;
@@ -33368,6 +33373,7 @@
     schema:image <https://static.wikia.nocookie.net/blinks/images/e/e7/Solo_Physical_Cover.jpg/revision/latest?cb=20261118075105> ;
     schema:image <https://w3id.org/contrepoint/id/image/26887/latest%3Fcb%3D20220516172838> ;
     schema:image <https://w3id.org/contrepoint/id/image/26887/latest%3Fcb%3D20261118075105> ;
+    schema:name "SOLO"@pl ;
     schema:name "Solo"@und ;
     schema:producer <https://w3id.org/contrepoint/id/person/blackpink/27682> ;
     schema:track <https://w3id.org/contrepoint/id/tracklist/blackpink/26887/0> ;
@@ -33427,6 +33433,7 @@
     schema:genre "pop" ;
     schema:genre "trap" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/3/36/Alter_Ego_Digital_Cover.jpg/revision/latest?cb=20241124105549> ;
+    schema:name "Alter Ego"@pl ;
     schema:name "Alter Ego"@und ;
     schema:track <https://w3id.org/contrepoint/id/tracklist/blackpink/26912/0> ;
     schema:track <https://w3id.org/contrepoint/id/tracklist/blackpink/26912/1> ;
@@ -33504,6 +33511,7 @@
     schema:image <https://w3id.org/contrepoint/id/image/27038/latest%3Fcb%3D20250818205328> ;
     schema:image <https://w3id.org/contrepoint/id/image/27038/latest%3Fcb%3D20260306055542> ;
     schema:image <https://w3id.org/contrepoint/id/image/27038/latest%3Fcb%3D20261116124813> ;
+    schema:name "Ruby"@pl ;
     schema:name "Ruby"@und ;
     schema:track <https://w3id.org/contrepoint/id/tracklist/blackpink/27038/0> ;
     schema:track <https://w3id.org/contrepoint/id/tracklist/blackpink/27038/1> ;
@@ -33646,6 +33654,7 @@
     schema:image <https://w3id.org/contrepoint/id/image/2728/latest%3Fcb%3D20261031032226> ;
     schema:name "BLACKPINK (album)"@und ;
     schema:name "BLACKPINK"@und ;
+    schema:name "Blackpink"@pl ;
     schema:track <https://w3id.org/contrepoint/id/tracklist/blackpink/2728/0> ;
     schema:track <https://w3id.org/contrepoint/id/tracklist/blackpink/2728/1> ;
     cp:issuedSingle <https://w3id.org/contrepoint/id/song/blackpink/27651> ;
@@ -33728,6 +33737,7 @@
     schema:image <https://static.wikia.nocookie.net/blinks/images/c/c1/DEADLINE_Digital_Cover.jpg/revision/latest?cb=20260126111259> ;
     schema:image <https://w3id.org/contrepoint/id/image/27511/latest%3Fcb%3D20260126111259> ;
     schema:image <https://w3id.org/contrepoint/id/image/27511/latest%3Fcb%3D20260228021111> ;
+    schema:name "DEADLINE"@pl ;
     schema:name "Deadline"@und ;
     schema:track <https://w3id.org/contrepoint/id/tracklist/blackpink/27511/0> ;
     cp:issuedSingle <https://w3id.org/contrepoint/id/song/blackpink/27362> ;
@@ -34019,6 +34029,7 @@
     schema:image <https://w3id.org/contrepoint/id/image/4897/latest%3Fcb%3D20250824034349> ;
     schema:inLanguage "English" ;
     schema:inLanguage "Korean" ;
+    schema:name "Square Up"@pl ;
     schema:name "Square Up"@und ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/24> ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/Bekuh%20Boom> ;
@@ -34105,6 +34116,7 @@
     schema:image <https://w3id.org/contrepoint/id/image/7495/latest%3Fcb%3D20181119154509> ;
     schema:image <https://w3id.org/contrepoint/id/image/7495/latest%3Fcb%3D20250817011911> ;
     schema:name "BLACKPINK In Your Area"@und ;
+    schema:name "BLACKPINK in Your Area"@pl ;
     schema:track <https://w3id.org/contrepoint/id/tracklist/blackpink/7495/0> ;
     cp:issuedSingle <https://w3id.org/contrepoint/id/song/blackpink/5977> ;
     cp:languageCounterpart <https://w3id.org/contrepoint/id/lang/blackpink/7495/pl> ;
@@ -34193,6 +34205,7 @@
     schema:image <https://w3id.org/contrepoint/id/image/9089/latest%3Fcb%3D20190404160203> ;
     schema:image <https://w3id.org/contrepoint/id/image/9089/latest%3Fcb%3D20190404160248> ;
     schema:image <https://w3id.org/contrepoint/id/image/9089/latest%3Fcb%3D20231012212849> ;
+    schema:name "Kill This Love"@pl ;
     schema:name "Kill This Love"@und ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/24> ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/Bekuh%20Boom> ;
@@ -35775,6 +35788,7 @@
     schema:member <https://w3id.org/contrepoint/id/person/blackpink/90> ;
     schema:member <https://w3id.org/contrepoint/id/person/blackpink/97> ;
     schema:member <https://w3id.org/contrepoint/id/person/blackpink/99> ;
+    schema:name "BLACKPINK"@pl ;
     schema:name "BLACKPINK"@und ;
     schema:url <http://cafe.daum.net/BLACKPINK1> ;
     schema:url <http://www.blackpinkofficial.com/> ;
@@ -47941,10 +47955,20 @@
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
     schema:name "Puerto Rican"@und .
 
-<https://w3id.org/contrepoint/id/name/aya_nakamura/MusicAlbum/2024%20Summer%20Olympics> rdf:type prov:Entity ;
-    rdf:type schema:MusicAlbum ;
+<https://w3id.org/contrepoint/id/name/aya_nakamura/Event/2024%20Summer%20Olympics> rdf:type prov:Entity ;
+    rdf:type schema:Event ;
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
     schema:name "2024 Summer Olympics"@und .
+
+<https://w3id.org/contrepoint/id/name/aya_nakamura/Event/Vogue%20World%3A%20Paris> rdf:type prov:Entity ;
+    rdf:type schema:Event ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
+    schema:name "Vogue World: Paris"@und .
+
+<https://w3id.org/contrepoint/id/name/aya_nakamura/Event/opening%20ceremony> rdf:type prov:Entity ;
+    rdf:type schema:Event ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
+    schema:name "opening ceremony"@und .
 
 <https://w3id.org/contrepoint/id/name/aya_nakamura/MusicAlbum/Pyramide> rdf:type prov:Entity ;
     rdf:type schema:MusicAlbum ;
@@ -47955,16 +47979,6 @@
     rdf:type schema:MusicAlbum ;
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
     schema:name "Tokooos"@und .
-
-<https://w3id.org/contrepoint/id/name/aya_nakamura/MusicAlbum/Vogue%20World%3A%20Paris> rdf:type prov:Entity ;
-    rdf:type schema:MusicAlbum ;
-    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
-    schema:name "Vogue World: Paris"@und .
-
-<https://w3id.org/contrepoint/id/name/aya_nakamura/MusicAlbum/opening%20ceremony> rdf:type prov:Entity ;
-    rdf:type schema:MusicAlbum ;
-    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
-    schema:name "opening ceremony"@und .
 
 <https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/40%25> rdf:type prov:Entity ;
     rdf:type schema:MusicComposition ;
@@ -48996,11 +49010,6 @@
     rdf:type schema:MusicAlbum ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
     schema:name "Grand Theft Auto VI: The Album"@und .
-
-<https://w3id.org/contrepoint/id/name/blackpink/MusicAlbum/Jump> rdf:type prov:Entity ;
-    rdf:type schema:MusicAlbum ;
-    prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
-    schema:name "Jump"@und .
 
 <https://w3id.org/contrepoint/id/name/blackpink/MusicAlbum/Kill%20This%20Love%20%28song%29%20-JP%20Ver.-> rdf:type prov:Entity ;
     rdf:type schema:MusicAlbum ;
@@ -51997,11 +52006,6 @@
     rdf:type schema:MusicAlbum ;
     prov:wasDerivedFrom <https://shania-twain.fandom.com/> ;
     schema:name "Kelsea"@und .
-
-<https://w3id.org/contrepoint/id/name/shaniapedia/MusicAlbum/Little%20Miss%20Twain%20%28album%29%7DLittle%20Miss%20Twain> rdf:type prov:Entity ;
-    rdf:type schema:MusicAlbum ;
-    prov:wasDerivedFrom <https://shania-twain.fandom.com/> ;
-    schema:name "Little Miss Twain (album)}Little Miss Twain"@und .
 
 <https://w3id.org/contrepoint/id/name/shaniapedia/MusicAlbum/Music%20from%20and%20Inspired%20by%20Desperate%20Housewives> rdf:type prov:Entity ;
     rdf:type schema:MusicAlbum ;
@@ -57461,6 +57465,7 @@
     schema:jobTitle "Singer" ;
     schema:jobTitle "songwriter" ;
     schema:memberOf <https://w3id.org/contrepoint/id/position/blackpink/101> ;
+    schema:name "Rosé"@pl ;
     schema:name "Rosé"@und ;
     schema:nationality <https://w3id.org/contrepoint/id/name/blackpink/Country/South%20Korean%20-%20New%20Zealander> ;
     schema:url <https://www.rosesarerosie.com> ;
@@ -57598,6 +57603,7 @@
     schema:jobTitle "actress" ;
     schema:jobTitle "lyricist" ;
     schema:memberOf <https://w3id.org/contrepoint/id/position/blackpink/90> ;
+    schema:name "Jisoo"@pl ;
     schema:name "Jisoo"@und ;
     schema:nationality <https://w3id.org/contrepoint/id/name/blackpink/Country/South%20Korean> ;
     schema:url <https://www.jisoo.io/> ;
@@ -57670,6 +57676,7 @@
     schema:jobTitle "rapper" ;
     schema:jobTitle "songwriter" ;
     schema:memberOf <https://w3id.org/contrepoint/id/position/blackpink/97> ;
+    schema:name "Jennie"@pl ;
     schema:name "Jennie"@und ;
     schema:nationality <https://w3id.org/contrepoint/id/name/blackpink/Country/South%20Korean> ;
     schema:url <https://www.jenn.ie/> ;
@@ -57745,6 +57752,7 @@
     schema:jobTitle "dancer" ;
     schema:jobTitle "singer" ;
     schema:memberOf <https://w3id.org/contrepoint/id/position/blackpink/99> ;
+    schema:name "Lisa"@pl ;
     schema:name "Lisa"@und ;
     schema:nationality <https://w3id.org/contrepoint/id/name/blackpink/Country/Thai> ;
     schema:url <https://www.lalisaofficial.com/> ;
@@ -57863,7 +57871,7 @@
     cp:hairColor "Brown" ;
     cp:instrumentText "Vocals\nGuitar" ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/shaniapedia/523> ;
-    cp:signature "Shania_Twain_sig.svg.png" ;
+    cp:signature "https://static.wikia.nocookie.net/shania-twain/images/0/05/Shania_Twain_sig.svg.png/revision/latest?cb=20251212144119" ;
     cp:yearsActive "1983-present" .
 
 <https://w3id.org/contrepoint/id/person/shaniapedia/191> rdf:type prov:Entity ;
@@ -64103,7 +64111,7 @@
     prov:wasDerivedFrom <https://shania-twain.fandom.com/wiki/Take_It_To_The_River> ;
     schema:byArtist <https://w3id.org/contrepoint/id/role/featured/shaniapedia/562/The%20War%20%26%20Treaty> ;
     schema:duration "PT3M45S"^^xsd:duration ;
-    schema:inAlbum <https://w3id.org/contrepoint/id/name/shaniapedia/MusicAlbum/Little%20Miss%20Twain%20%28album%29%7DLittle%20Miss%20Twain> ;
+    schema:inAlbum <https://w3id.org/contrepoint/id/album/shaniapedia/546> ;
     schema:name "Take It To The River"@und ;
     schema:recordingOf <https://w3id.org/contrepoint/id/song/shaniapedia/562> ;
     cp:recordingPeriod "2025-2026" .
@@ -69107,6 +69115,7 @@
     schema:image <https://static.wikia.nocookie.net/blinks/images/c/c6/KTL_Japan_Digital_Cover.jpg/revision/latest?cb=20261101124246> ;
     schema:lyricist <https://w3id.org/contrepoint/id/name/blackpink/Person/Bekuh%20Boom> ;
     schema:lyricist <https://w3id.org/contrepoint/id/person/blackpink/27682> ;
+    schema:name "Kill This Love (Japanese ver.)"@pl ;
     schema:name "Kill This Love (Japanese ver.)"@und ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/24> ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/Bekuh%20Boom> ;
@@ -69685,6 +69694,7 @@
     schema:genre "Pop" ;
     schema:genre "R&B" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/5/59/The_Album_digital_cover.png/revision/latest?cb=20220822174144> ;
+    schema:name "Bet You Wanna"@pl ;
     schema:name "Bet You Wanna"@und ;
     schema:publication <https://w3id.org/contrepoint/id/publication/blackpink/12072/12072> ;
     cp:languageCounterpart <https://w3id.org/contrepoint/id/lang/blackpink/12072/pl> ;
@@ -69867,6 +69877,7 @@
     schema:genre "Rap" ;
     schema:genre "Trap" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/5/59/The_Album_digital_cover.png/revision/latest?cb=20220822174144> ;
+    schema:name "Pretty Savage"@pl ;
     schema:name "Pretty Savage"@und ;
     schema:publication <https://w3id.org/contrepoint/id/publication/blackpink/12092/12092> ;
     cp:languageCounterpart <https://w3id.org/contrepoint/id/lang/blackpink/12092/pl> ;
@@ -70701,6 +70712,7 @@
     schema:genre "Pop" ;
     schema:genre "house-pop" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/6/69/Ready_For_Love_cover_art.jpg/revision/latest?cb=20220725014939> ;
+    schema:name "Ready For Love"@pl ;
     schema:name "Ready For Love"@und ;
     cp:languageCounterpart <https://w3id.org/contrepoint/id/lang/blackpink/23594/pl> ;
     cp:nextItem <https://w3id.org/contrepoint/id/song/blackpink/23694> ;
@@ -70742,6 +70754,7 @@
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/23694/eng> ;
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/23694/kor> ;
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/23694/rom> ;
+    schema:name "Pink Venom"@pl ;
     schema:name "Pink Venom"@und ;
     cp:arranger <https://w3id.org/contrepoint/id/name/blackpink/Person/24> ;
     cp:arranger <https://w3id.org/contrepoint/id/name/blackpink/Person/IDO> ;
@@ -70807,6 +70820,7 @@
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/24445/eng> ;
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/24445/kor> ;
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/24445/rom> ;
+    schema:name "Shut Down"@pl ;
     schema:name "Shut Down"@und ;
     cp:arranger <https://w3id.org/contrepoint/id/name/blackpink/Person/24> ;
     cp:languageCounterpart <https://w3id.org/contrepoint/id/lang/blackpink/24445/pl> ;
@@ -70832,6 +70846,7 @@
     schema:genre "hip-hop" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/8/81/BORN_PINK_Digital_Cover.jpg/revision/latest?cb=20250801143327> ;
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/24456/eng> ;
+    schema:name "Typa Girl"@pl ;
     schema:name "Typa Girl"@und ;
     schema:publication <https://w3id.org/contrepoint/id/publication/blackpink/24456/24456> ;
     cp:arranger <https://w3id.org/contrepoint/id/name/blackpink/Person/Dominsuk> ;
@@ -70861,6 +70876,7 @@
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/24457/eng> ;
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/24457/kor> ;
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/24457/rom> ;
+    schema:name "Yeah Yeah Yeah"@pl ;
     schema:name "Yeah Yeah Yeah"@und ;
     schema:publication <https://w3id.org/contrepoint/id/publication/blackpink/24457/24457> ;
     cp:arranger <https://w3id.org/contrepoint/id/name/blackpink/Person/IDO> ;
@@ -70895,6 +70911,7 @@
     schema:genre "disco" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/8/81/BORN_PINK_Digital_Cover.jpg/revision/latest?cb=20250801143327> ;
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/24458/eng> ;
+    schema:name "Hard to Love"@pl ;
     schema:name "Hard to Love"@und ;
     schema:publication <https://w3id.org/contrepoint/id/publication/blackpink/24458/24458> ;
     cp:arranger <https://w3id.org/contrepoint/id/name/blackpink/Person/24> ;
@@ -70923,6 +70940,7 @@
     schema:genre "Ballad" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/8/81/BORN_PINK_Digital_Cover.jpg/revision/latest?cb=20250801143327> ;
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/24459/eng> ;
+    schema:name "The Happiest Girl"@pl ;
     schema:name "The Happiest Girl"@und ;
     schema:publication <https://w3id.org/contrepoint/id/publication/blackpink/24459/24459> ;
     cp:arranger <https://w3id.org/contrepoint/id/name/blackpink/Person/24> ;
@@ -70954,6 +70972,7 @@
     schema:genre "Pop" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/8/81/BORN_PINK_Digital_Cover.jpg/revision/latest?cb=20250801143327> ;
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/24460/eng> ;
+    schema:name "Tally"@pl ;
     schema:name "Tally"@und ;
     schema:publication <https://w3id.org/contrepoint/id/publication/blackpink/24460/24460> ;
     cp:arranger <https://w3id.org/contrepoint/id/name/blackpink/Person/24> ;
@@ -71273,6 +71292,7 @@
     schema:lyricist <https://w3id.org/contrepoint/id/name/blackpink/Person/No%20Identity> ;
     schema:lyricist <https://w3id.org/contrepoint/id/name/blackpink/Person/Zico> ;
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/26577/kor> ;
+    schema:name "SPOT!"@pl ;
     schema:name "Spot!"@und ;
     cp:languageCounterpart <https://w3id.org/contrepoint/id/lang/blackpink/26577/pl> ;
     cp:nextItem <https://w3id.org/contrepoint/id/song/blackpink/26727> ;
@@ -71320,6 +71340,7 @@
     schema:image <https://w3id.org/contrepoint/id/image/26592/latest%3Fcb%3D20241124105549> ;
     schema:image <https://w3id.org/contrepoint/id/image/26592/latest%3Fcb%3D20250818233753> ;
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/26592/eng> ;
+    schema:name "Rockstar"@pl ;
     schema:name "Rockstar"@und ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/Ryan%20Tedder> ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/Sam%20Homaee> ;
@@ -71374,6 +71395,7 @@
     schema:image <https://w3id.org/contrepoint/id/image/26623/latest%3Fcb%3D20241124105549> ;
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/26623/eng> ;
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/26623/spa> ;
+    schema:name "New Woman"@pl ;
     schema:name "New Woman"@und ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/Ilya> ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/Max%20Martin> ;
@@ -71440,6 +71462,7 @@
     schema:lyricist <https://w3id.org/contrepoint/id/name/blackpink/Person/Zikai> ;
     schema:lyricist <https://w3id.org/contrepoint/id/person/blackpink/97> ;
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/26727/eng> ;
+    schema:name "Mantra"@pl ;
     schema:name "Mantra"@und ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/Cazan> ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/Dorman> ;
@@ -71572,6 +71595,7 @@
     schema:image <https://static.wikia.nocookie.net/blinks/images/3/3e/Moonlit_Floor.png/revision/latest?cb=20241130002853> ;
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/26930/eng> ;
     schema:name "Moonlit Floor (Kiss Me)"@und ;
+    schema:name "Moonlit floor (Kiss Me)"@pl ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/RyKeyz> ;
     cp:languageCounterpart <https://w3id.org/contrepoint/id/lang/blackpink/26930/pl> ;
     cp:nextItem <https://w3id.org/contrepoint/id/song/blackpink/26931> ;
@@ -72234,6 +72258,7 @@
     schema:image <https://w3id.org/contrepoint/id/image/27129/latest%3Fcb%3D20241124105549> ;
     schema:image <https://w3id.org/contrepoint/id/image/27129/latest%3Fcb%3D20250208143635> ;
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/27129/eng> ;
+    schema:name "Born Again"@pl ;
     schema:name "Born Again"@und ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/Andrew%20Wells> ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/RAYE> ;
@@ -72295,6 +72320,7 @@
     schema:lyricist <https://w3id.org/contrepoint/id/name/blackpink/Person/Megan%20B%C3%BClow> ;
     schema:lyricist <https://w3id.org/contrepoint/id/person/blackpink/97> ;
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/27131/eng> ;
+    schema:name "Love Hangover"@pl ;
     schema:name "Love Hangover"@und ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/Dorman> ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/Harrell> ;
@@ -73918,6 +73944,7 @@
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/27362/eng> ;
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/27362/kor> ;
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/27362/rom> ;
+    schema:name "JUMP"@pl ;
     schema:name "Jump"@und ;
     cp:languageCounterpart <https://w3id.org/contrepoint/id/lang/blackpink/27362/pl> ;
     cp:nextItem <https://w3id.org/contrepoint/id/song/blackpink/27640> ;
@@ -74186,6 +74213,7 @@
     schema:genre "pop" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/c/c1/DEADLINE_Digital_Cover.jpg/revision/latest?cb=20260126111259> ;
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/27640/eng> ;
+    schema:name "Go"@pl ;
     schema:name "Go"@und ;
     cp:languageCounterpart <https://w3id.org/contrepoint/id/lang/blackpink/27640/pl> ;
     cp:nextItem <https://w3id.org/contrepoint/id/song/blackpink/27641> ;
@@ -78836,7 +78864,7 @@
 <https://w3id.org/contrepoint/id/tour/aya_nakamura/426> rdf:type prov:Entity ;
     rdf:type schema:EventSeries ;
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/wiki/2024_Vogue_World:_Paris_performance> ;
-    schema:about <https://w3id.org/contrepoint/id/name/aya_nakamura/MusicAlbum/Vogue%20World%3A%20Paris> ;
+    schema:about <https://w3id.org/contrepoint/id/name/aya_nakamura/Event/Vogue%20World%3A%20Paris> ;
     schema:description "The 2024 Vogue World: Paris performance took place on June 23, 2024 at the Place Vendôme in the 1st arrondissement of Paris, France where Aya Nakamura performed the song from her third studio album, \"Fly\" alongside Bad Bunny who performed his songs." ;
     schema:image <https://static.wikia.nocookie.net/ayanakamura/images/7/72/Aya_Nakamura_Vogue_World_%283%29.webp/revision/latest?cb=20240729211831> ;
     schema:location <https://w3id.org/contrepoint/id/name/aya_nakamura/Place/1st%20arrondissement%20of%20Paris%2C%20France> ;
@@ -78874,8 +78902,8 @@
 <https://w3id.org/contrepoint/id/tour/aya_nakamura/437> rdf:type prov:Entity ;
     rdf:type schema:EventSeries ;
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/wiki/2024_Summer_Olympics_opening_ceremony_performance> ;
-    schema:about <https://w3id.org/contrepoint/id/name/aya_nakamura/MusicAlbum/2024%20Summer%20Olympics> ;
-    schema:about <https://w3id.org/contrepoint/id/name/aya_nakamura/MusicAlbum/opening%20ceremony> ;
+    schema:about <https://w3id.org/contrepoint/id/name/aya_nakamura/Event/2024%20Summer%20Olympics> ;
+    schema:about <https://w3id.org/contrepoint/id/name/aya_nakamura/Event/opening%20ceremony> ;
     schema:description "The 2024 Summer Olympics opening ceremony performance took place July 26, 2024 at the Pont des Arts in Paris, France where Aya Nakamura performed two songs \"Djadja\" and \"Pookie\" and an arrangement of \"For me formidable\" by Charles Aznavour in front of the Institut de France with the Choir of the French Army and the Republican Guard." ;
     schema:image <https://static.wikia.nocookie.net/ayanakamura/images/4/4a/Aya_Nakamura_Insta_2024-07-27_%281%29.jpg/revision/latest?cb=20240805075130> ;
     schema:location <https://w3id.org/contrepoint/id/name/aya_nakamura/Place/Paris%2C%20France> ;
@@ -79080,7 +79108,7 @@
 <https://w3id.org/contrepoint/id/tour/blackpink/27184> rdf:type prov:Entity ;
     rdf:type schema:EventSeries ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/World_Tour_%22Deadline%22> ;
-    schema:about <https://w3id.org/contrepoint/id/name/blackpink/MusicAlbum/Jump> ;
+    schema:about <https://w3id.org/contrepoint/id/song/blackpink/27362> ;
     schema:description "World Tour \"Deadline\" (also known as Deadline WORLD TOUR) is the third worldwide tour, fourth overall, and the first all stadium concert tour by South Korean girl-group BLACKPINK. It commenced on July 5, 2025, at the Goyang Stadium in Goyang-si, South Korea, and concluded on January 26, 2026, at the Kai Tak Stadium in Hong Kong, Hong Kong. The tour itself made its appearance in over three continents worldwide and 16 cities, just within a course of six months." ;
     schema:endDate "2026-01-26"^^xsd:date ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/e/ec/World_Tour_Deadline_Promotional_Poster.jpeg/revision/latest?cb=20261116064849> ;
