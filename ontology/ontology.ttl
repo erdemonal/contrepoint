@@ -20,7 +20,7 @@
     dcterms:description "Contrepoint est une ontologie pour représenter les artistes musicaux, les compositions, les enregistrements, les publications et les entités associées. Elle a été développée pour intégrer les connaissances de Shaniapedia, du wiki BLACKPINK, du wiki Aya Nakamura et de MusicBrainz. Son nom fait référence au contrepoint, une technique musicale qui combine des lignes mélodiques indépendantes en un tout cohérent."@fr ;
     owl:versionInfo "1.0.0" ;
     dcterms:created "2026-12-18"^^xsd:date ;
-    dcterms:modified "2026-12-24"^^xsd:date ;
+    dcterms:modified "2026-12-25"^^xsd:date ;
     dcterms:issued "2026-12-23"^^xsd:date ;
     dcterms:creator <https://orcid.org/0009-0006-6580-3711> ;
     dcterms:creator <https://orcid.org/0009-0002-4350-3268> ;
@@ -148,10 +148,10 @@ cp:agency
     a owl:ObjectProperty ;
     rdfs:label "agency"@en ;
     rdfs:label "agence"@fr ;
-    rdfs:comment "Agency named for a person."@en ;
-    rdfs:comment "Agence indiquée pour une personne."@fr ;
+    rdfs:comment "Agency named for a person or group."@en ;
+    rdfs:comment "Agence indiquée pour une personne ou un groupe."@fr ;
     skos:example "Jennie, YG Entertainment"@en ;
-    rdfs:domain schema:Person ;
+    rdfs:domain schema:Thing ;
     rdfs:range schema:Organization ;
     rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
 
@@ -475,9 +475,9 @@ cp:distributor
     a owl:ObjectProperty ;
     rdfs:label "distributor"@en ;
     rdfs:label "distributeur"@fr ;
-    rdfs:comment "Distributor named separately from the record label."@en ;
-    rdfs:comment "Distributeur indiqué séparément du label."@fr ;
-    rdfs:domain schema:CreativeWork ;
+    rdfs:comment "Distributor named for a creative work, group, or organization."@en ;
+    rdfs:comment "Distributeur indiqué pour une œuvre, un groupe ou une organisation."@fr ;
+    rdfs:domain schema:Thing ;
     rdfs:range schema:Organization ;
     rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
 

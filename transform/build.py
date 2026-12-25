@@ -10,7 +10,14 @@ from urllib.request import Request, urlopen
 
 import mwparserfromhell
 
-from extract.musicbrainz import clock_seconds, listed_tracks, listing_body
+from extract.musicbrainz import (
+    EDITION_BREAK_RE,
+    clock_seconds,
+    listed_tracks,
+    listing_body,
+    normalize_name,
+    search_name,
+)
 from transform.turtle import Graph, literal
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,6 +52,10 @@ FILE_PARAM_RE = re.compile(
     re.I,
 )
 EXT_LINK_RE = re.compile(r"\[(https?://[^\]\s]+)(?:\s+([^\]]+))?\]")
+HREF_URL_RE = re.compile(r"""href\s*=\s*["'](https?://[^"']+)["']""", re.I)
+LINK_URL_RE = re.compile(r"""(?:^|[|\s])link=(https?://[^\]|\s"']+)""", re.I)
+BARE_URL_RE = re.compile(r"""https?://[^\s\]\|<>"'{}]+""")
+IMAGE_URL_RE = re.compile(r"/images/.+\.(?:png|jpe?g|gif|webp|svg)(?:$|[/?])", re.I)
 SAME_URLS = {"wikidata", "viaf", "official homepage", "wikipedia", "imdb", "discogs", "allmusic"}
 STATUS = {
     "official": MO + "official",
@@ -93,7 +104,7 @@ TEMPLATE_KIND = {
     "infobox solo stage": "event",
     "infobox animal": "animal", "infoboxanimal": "animal",
     "infobox pairing": "pairing", "infoboxpairing": "pairing", "infobox ship": "pairing",
-    "infobox company": "org", "infobox company/organization": "org",
+    "company": "org", "infobox company": "org", "infobox company/organization": "org",
     "infobox magazine": "magazine",
     "app": "app", "infobox app": "app",
     "infobox item": "product",
@@ -165,12 +176,142 @@ def wikilink_text(inner: str) -> str:
     return label
 
 
+WP_TEMPLATE_RE = re.compile(r"\{\{\s*WP\s*\|([^{}]*)\}\}", re.I)
+
+
+def expand_wiki_templates(value: str) -> str:
+    def replacement(match: re.Match[str]) -> str:
+        parts = [part.strip() for part in match.group(1).split("|")]
+        title = ""
+        label = ""
+        if len(parts) >= 3:
+            title, label = parts[1], parts[2]
+        elif len(parts) == 2:
+            title = parts[1]
+        elif parts:
+            title = parts[0]
+        chosen = label or title
+        return f"[[{chosen}]]" if chosen else " "
+
+    return WP_TEMPLATE_RE.sub(replacement, value or "")
+
+
 def wikilinks(value: str) -> list[tuple[str, str]]:
-    return [wikilink_parts(match.group(1)) for match in WIKILINK_RE.finditer(value or "")]
+    return [wikilink_parts(match.group(1)) for match in WIKILINK_RE.finditer(expand_wiki_templates(value or ""))]
+
+
+def entity_wikilinks(value: str) -> list[tuple[str, str, str]]:
+    found: list[tuple[str, str, str]] = []
+    for match in WIKILINK_RE.finditer(expand_wiki_templates(value or "")):
+        inner = match.group(1)
+        raw_target = inner.split("|", 1)[0].strip()
+        prefix = raw_target.split(":", 1)[0].casefold()
+        if prefix in {"file", "image", "media"}:
+            continue
+        target, label = wikilink_parts(inner)
+        fragment = raw_target.split("#", 1)[1].strip() if "#" in raw_target else ""
+        found.append((target, label, fragment))
+    return found
+
+
+def fold_name(value: str) -> str:
+    text = (value or "").replace("“", '"').replace("”", '"').replace("‘", "'").replace("’", "'")
+    return re.sub(r"\s+", " ", text).strip().casefold()
+
+
+VERIFIED_PERSON_NAMES = {
+    ("blackpink", "any allen"): "Amy Allen",
+}
+
+
+def canonical_person_name(wiki: str, name: str, page: tuple[str, int] | None = None) -> str:
+    folded = fold_name(name)
+    mapped = VERIFIED_PERSON_NAMES.get((wiki, folded))
+    if mapped:
+        return mapped
+    if page == ("blackpink", 27995) and folded == "spry":
+        return "Tyler Spry"
+    return name
+
+
+VERSION_MARK_RE = re.compile(r"\b(instrumental|inst\.?|remix|live|acoustic|demo|a cappella|sped up|slowed down|extended)\b", re.I)
+
+
+def version_mismatch(label: str, target: str) -> bool:
+    label_marks = {item.casefold() for item in VERSION_MARK_RE.findall(label or "")}
+    target_marks = {item.casefold() for item in VERSION_MARK_RE.findall(target or "")}
+    return bool(label_marks - target_marks)
+
+
+def titles_equivalent(left: str, right: str) -> bool:
+    a = fold_name(left)
+    b = fold_name(right)
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    shorter, longer = (a, b) if len(a) < len(b) else (b, a)
+    return longer in {shorter + "!", shorter + "?"} and longer[:-1] == shorter
+
+
+def strip_presentation_quotes(value: str) -> str:
+    text = re.sub(r"\s+", " ", value or "").strip()
+    quoted = re.fullmatch(r'["“](.+?)["”]\s*(.*)', text)
+    if quoted:
+        title = quoted.group(1).strip()
+        rest = quoted.group(2).strip()
+        return f"{title} {rest}".strip() if rest else title
+    if text[:1] in {'"', "“"} and '"' not in text[1:] and "”" not in text[1:]:
+        return text[1:].strip()
+    paired = re.fullmatch(r'"(.+)"', text)
+    if paired and '"' not in paired.group(1):
+        return paired.group(1).strip()
+    return text
+
+
+def performed_parts(value: str) -> tuple[str, str]:
+    text = strip_presentation_quotes(value)
+    match = re.fullmatch(r"(.+?)\s*\(by\s+([^)]+)\)", text, flags=re.I)
+    if match:
+        return match.group(1).strip(), match.group(2).strip()
+    return text, ""
+
+
+def decode_wiki_target(target: str) -> str:
+    text = unquote(unescape(target or "")).replace("_", " ")
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def local_title(target: str) -> str:
+    text = decode_wiki_target(target)
+    lowered = text.casefold()
+    for prefix in ("wikipedia:", "wp:", "w:"):
+        if lowered.startswith(prefix):
+            text = text[len(prefix) :]
+            lowered = text.casefold()
+            break
+    if lowered.startswith("c:"):
+        parts = text.split(":", 2)
+        if len(parts) == 3 and parts[2]:
+            text = parts[2]
+    return text.replace("_", " ").strip()
+
+
+def extracted_urls(value: str) -> list[str]:
+    text = unescape(value or "")
+    found = HREF_URL_RE.findall(text) + LINK_URL_RE.findall(text)
+    if not found:
+        found = BARE_URL_RE.findall(text)
+    cleaned: list[str] = []
+    for url in found:
+        url = url.rstrip(".,);")
+        if url.startswith(("http://", "https://")) and not IMAGE_URL_RE.search(url):
+            cleaned.append(url)
+    return list(dict.fromkeys(cleaned))
 
 
 def plain(value: str) -> str:
-    text = unescape(value or "")
+    text = unescape(expand_wiki_templates(value or ""))
     text = re.sub(
         r"\{\{\s*Birth date(?: and age)?\s*\|(\d{4})\|(\d{1,2})\|(\d{1,2})[^}]*\}\}",
         lambda match: f"{int(match.group(1)):04d}-{int(match.group(2)):02d}-{int(match.group(3)):02d}",
@@ -181,6 +322,7 @@ def plain(value: str) -> str:
     text = WIKILINK_RE.sub(lambda match: wikilink_text(match.group(1)), text)
     text = re.sub(r"\{\{[^{}]*\}\}", " ", text)
     text = re.sub(r"<br\s*/?>", "\n", text, flags=re.I)
+    text = text.replace("<br<", "\n").replace("<BR<", "\n")
     text = re.sub(r"<[^>]+>", " ", text)
     text = text.replace("'''", "").replace("''", "")
     text = re.sub(r"[ \t]+", " ", text)
@@ -313,23 +455,63 @@ def blank(value: str) -> bool:
     return plain(value).casefold() in EMPTY
 
 
+def unmatched_trailing_quote(value: str) -> str | None:
+    text = (value or "").strip()
+    if text.endswith('"') and text.count('"') % 2 == 1:
+        stripped = text[:-1].rstrip()
+        return stripped or None
+    if text.endswith("”") and text.count("“") < text.count("”"):
+        stripped = text[:-1].rstrip()
+        return stripped or None
+    return None
+
+
 def split_outside_parens(text: str) -> list[str]:
     output: list[str] = []
     buffer: list[str] = []
-    depth = 0
-    for character in text:
+    paren = 0
+    link = 0
+    template = 0
+    index = 0
+    while index < len(text):
+        if text.startswith("[[", index):
+            link += 1
+            buffer.append("[[")
+            index += 2
+            continue
+        if text.startswith("]]", index) and link:
+            link -= 1
+            buffer.append("]]")
+            index += 2
+            continue
+        if text.startswith("{{", index):
+            template += 1
+            buffer.append("{{")
+            index += 2
+            continue
+        if text.startswith("}}", index) and template:
+            template -= 1
+            buffer.append("}}")
+            index += 2
+            continue
+        character = text[index]
         if character == "(":
-            depth += 1
-        elif character == ")" and depth:
-            depth -= 1
-        if character == "," and depth == 0:
-            output.append("".join(buffer).strip())
+            paren += 1
+        elif character == ")" and paren:
+            paren -= 1
+        if character == "," and paren == 0 and link == 0 and template == 0:
+            part = "".join(buffer).strip()
+            if part:
+                output.append(part)
             buffer = []
+            index += 1
             continue
         buffer.append(character)
-    if buffer:
-        output.append("".join(buffer).strip())
-    return [part for part in output if part]
+        index += 1
+    part = "".join(buffer).strip()
+    if part:
+        output.append(part)
+    return output
 
 
 YEAR_ANNOTATION_RE = re.compile(r"^\(\s*\d{4}(?:\s*[-–]\s*\d{2,4})?\s*\)$")
@@ -342,15 +524,13 @@ def chronology_text(value: str) -> str:
 
 def chunks(value: str, commas: bool = False) -> list[str]:
     text = re.sub(r"<br\s*/?>", "\n", value or "", flags=re.I)
+    text = text.replace("<br<", "\n").replace("<BR<", "\n")
     text = text.replace("{{•}}", "\n").replace("•", "\n").replace("·", "\n").replace("⋅", "\n")
     parts = [part.strip() for part in re.split(r"\n+|\*", text) if part.strip()]
     if not commas:
         return [part for part in parts if not blank(part)]
     output: list[str] = []
     for part in parts:
-        if "[[" in part:
-            output.append(part)
-            continue
         output.extend(split_outside_parens(part))
     return [part for part in output if not blank(part)]
 
@@ -773,6 +953,14 @@ def version_key(note: str | None) -> str | None:
     return re.sub(r"[^a-z0-9]+", "-", text).strip("-") or None
 
 
+def remix_slot(title: str, remix_count: int) -> str:
+    if remix_count <= 1:
+        return "remix"
+    marked = re.search(r"\(([^)]*\bremix\b[^)]*)\)", title or "", re.I)
+    text = plain(marked.group(1) if marked else title).casefold()
+    return re.sub(r"[^a-z0-9]+", "-", text).strip("-") or "remix"
+
+
 def duration_seconds(value: str) -> int | None:
     match = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", value)
     if not match:
@@ -836,14 +1024,190 @@ def edition_lists(wikitext: str) -> list[tuple[str, list[tuple[str, int | None, 
     return found
 
 
+TRACK_NOTE_RE = re.compile(
+    r"(?:\"|\]\])\s*(?:<br\s*/?>\s*)?\(([^)]*(?:instrumental|inst\.?|remix|live|acoustic|demo|a cappella|sped up|slowed down|extended)[^)]*)\)",
+    re.I,
+)
+UNQUOTED_TRACK_RE = re.compile(
+    r"^[|!]\s*\[\[[^\]]+\]\](?:\s*(?:\{\{[^{}]+\}\}|<[^>]+>|\([^)]+\)|\[\[[^\]]+\]\]))*\s*$"
+)
+TRAILING_VERSION_RE = re.compile(
+    r"\s*\((?:[^)]*(?:instrumental|inst\.?|remix|live|acoustic|demo|a cappella|sped up|slowed down|extended)[^)]*)\)\s*$",
+    re.I,
+)
+
+
+def annotated_track_title(title: str, line: str) -> str:
+    match = TRACK_NOTE_RE.search(line or "")
+    if not match:
+        return title
+    note = plain(match.group(1))
+    if note and note.casefold() not in title.casefold():
+        return f"{title} ({note})"
+    return title
+
+
+def listing_track_title(line: str) -> str:
+    linked = re.search(r"\[\[(?:[^\]|]+\|)?([^\]]+)\]\]", line)
+    quoted = re.search(r'"([^"]{1,140})"', line)
+    title = ""
+    if linked:
+        title = search_name(linked.group(1))
+    elif quoted:
+        title = search_name(quoted.group(1))
+    if title and normalize_name(title) not in {"title", "no", "length", "col"} and re.search(r"[A-Za-z\uac00-\ud7af]", title):
+        return annotated_track_title(title, line)
+    return ""
+
+
+CREDIT_SCOPE_RE = re.compile(
+    r"""\s*\(\s*(?:
+        (?P<all>all\s+tracks)
+        | (?P<track>tracks?\s*(?P<numbers>\d+(?:\s*(?:,|and|&)\s*\d+)*))
+        | ["“](?P<title>[^"”]+)["”]
+    )\s*\)\s*$""",
+    re.I | re.X,
+)
+
+
+def credit_scope(line: str) -> tuple[str, dict[str, object]]:
+    text = (line or "").strip()
+    match = CREDIT_SCOPE_RE.search(text)
+    if not match:
+        return text, {}
+    names = text[: match.start()].strip(" ,;")
+    if match.group("all"):
+        return names, {"all": True}
+    if match.group("numbers"):
+        numbers = [int(item) for item in re.findall(r"\d+", match.group("numbers"))]
+        return names, {"tracks": numbers}
+    title = plain(match.group("title") or "")
+    return names, {"title": title} if title else {}
+
+
+def listing_track_link(line: str) -> str | None:
+    links = entity_wikilinks(line)
+    if not links:
+        return None
+    target = local_title(links[0][0]).split("#", 1)[0].strip()
+    return target or None
+
+
+def primary_listing_tracks(wikitext: str) -> list[tuple[str, str | None]]:
+    tracks: list[tuple[str, str | None]] = []
+    pending: tuple[str, str | None] | None = None
+    started = False
+
+    def flush_pending() -> None:
+        nonlocal pending
+        if pending:
+            tracks.append(pending)
+            pending = None
+
+    for raw in listing_body(wikitext).splitlines():
+        line = raw.strip()
+        title = listing_track_title(line)
+        header = bool(
+            EDITION_BREAK_RE.search(line)
+            and (line.startswith("!") or "colspan" in line.casefold() or line.startswith("|+"))
+            and not title
+        )
+        if header and (tracks or pending):
+            flush_pending()
+            break
+        if line.startswith("|}"):
+            flush_pending()
+            break
+        if not line.startswith(("|", "!", "#")):
+            continue
+        title_cell = bool(re.search(r'\|"[^"]', line) or re.match(r'#\s*"', line) or UNQUOTED_TRACK_RE.match(line))
+        if any(token in line.casefold() for token in ("scope=", "style=", "width:", "colspan=")) and "[[" not in line and not title:
+            continue
+        if not title_cell:
+            continue
+        if title:
+            flush_pending()
+            pending = (title, listing_track_link(line))
+            started = True
+    flush_pending()
+    if not started:
+        return []
+    return tracks
+
+
+def listing_sections(wikitext: str) -> list[tuple[str, list[tuple[str, int | None]]]]:
+    sections: list[tuple[str, list[tuple[str, int | None]]]] = []
+    tracks: list[tuple[str, int | None]] = []
+    pending: list | None = None
+    section = ""
+
+    def flush_pending() -> None:
+        nonlocal pending
+        if pending:
+            tracks.append((pending[0], pending[1]))
+            pending = None
+
+    def flush_section() -> None:
+        nonlocal tracks, section
+        flush_pending()
+        if tracks:
+            sections.append((section, tracks))
+        tracks = []
+
+    for raw in listing_body(wikitext).splitlines():
+        line = raw.strip()
+        title = listing_track_title(line)
+        header = bool(
+            EDITION_BREAK_RE.search(line)
+            and (line.startswith("!") or "colspan" in line.casefold() or line.startswith("|+"))
+            and not title
+        )
+        if header and (tracks or pending or sections):
+            flush_section()
+            caption = line.rsplit("|", 1)[-1] if "|" in line else line
+            section = plain(re.sub(r"<[^>]+>", " ", caption)).strip(" |!") or "Edition"
+            continue
+        if line.startswith("|}"):
+            flush_section()
+            if sections:
+                break
+            continue
+        if not line.startswith(("|", "!", "#")):
+            continue
+        title_cell = bool(re.search(r'\|"[^"]', line) or re.match(r'#\s*"', line) or UNQUOTED_TRACK_RE.match(line))
+        bare_duration = bool(re.fullmatch(r"\|+\s*\d+:\d{2}(?:/\d+:\d{2})*\s*", line))
+        if any(token in line.casefold() for token in ("scope=", "style=", "width:", "colspan=")) and "[[" not in line and not title:
+            continue
+        if not title_cell and not bare_duration:
+            continue
+        seconds = clock_seconds(line)
+        if title:
+            flush_pending()
+            pending = [title, seconds]
+        elif pending and pending[1] is None and seconds is not None and not title:
+            pending[1] = seconds
+    flush_section()
+    return sections
+
+
 def expanded_fields(node: object) -> dict[str, list[str]]:
     found: dict[str, list[str]] = {}
+    if isinstance(node, list):
+        node = node[0] if node else None
 
     def linked(value: str) -> str:
+        def anchor(match: re.Match[str]) -> str:
+            target = decode_wiki_target(match.group(1))
+            label = plain(match.group(2)) or target.split("#", 1)[0]
+            if fold_name(label) == fold_name(target.split("#", 1)[0]) and "#" not in target:
+                return f"[[{target}]]"
+            return f"[[{target}|{label}]]"
+
         return re.sub(
-            r'href="/wiki/([^"#?]+)"',
-            lambda match: "[[" + unescape(match.group(1)).replace("_", " ") + "]]",
+            r'<a\b[^>]*href="/wiki/([^"]+)"[^>]*>(.*?)</a>',
+            anchor,
             value,
+            flags=re.I | re.S,
         )
 
     def walk(item: object) -> None:
@@ -852,6 +1216,13 @@ def expanded_fields(node: object) -> dict[str, list[str]]:
             if item.get("type") == "data" and isinstance(data, dict):
                 source = str(data.get("source") or "").strip().casefold()
                 value = data.get("value")
+                if isinstance(value, str):
+                    value = re.sub(
+                        r'<span\b[^>]*class="[^"]*flag-icon[^"]*"[^>]*>.*?</span>',
+                        " ",
+                        value,
+                        flags=re.I | re.S,
+                    )
                 if source and isinstance(value, str) and not source.startswith("current") and plain(value):
                     found.setdefault(source, []).append(linked(value))
             for value in item.values():
@@ -909,10 +1280,10 @@ def template_defaults(wikitext: str) -> dict[str, list[str]]:
     return found
 
 
-def templates_of(wikitext: str) -> list[tuple[str, dict[str, list[str]]]]:
+def templates_of(wikitext: str, recursive: bool = False) -> list[tuple[str, dict[str, list[str]]]]:
     parsed = mwparserfromhell.parse(wikitext or "")
     found = []
-    for template in parsed.filter_templates(recursive=False):
+    for template in parsed.filter_templates(recursive=recursive):
         params: dict[str, list[str]] = {}
         for param in template.params:
             key = str(param.name).strip().casefold()
@@ -937,6 +1308,14 @@ def page_kind(names: list[str]) -> str | None:
         if kind in found:
             return kind
     return None
+
+
+def published_identifier_kind(names: list[str], kind: str) -> str:
+    historical = [name for name in names if name.replace(" ", "") != "company"]
+    published = page_kind(historical) or "page"
+    if kind == "org" and published == "page":
+        return "page"
+    return kind
 
 
 def wording_of(fragment: str) -> str:
@@ -974,8 +1353,12 @@ class Builder:
         self.by_exact: dict[tuple[str, str], int] = {}
         self.by_fold: dict[tuple[str, str], list[int]] = {}
         self.page_text = ""
+        self.current_page: tuple[str, int] | None = None
         self.nodes: dict[tuple[str, int], dict[str, str]] = {}
         self.kinds: dict[tuple[str, int], str] = {}
+        self.identifier_kinds: dict[tuple[str, int], str] = {}
+        self.person_names: dict[tuple[str, str], set[int]] = {}
+        self.work_titles: dict[str, list[tuple[str, int]]] = {}
         self.named: dict[tuple[str, str, str], str] = {}
         self.works: set[str] = set()
         self.recordings: set[str] = set()
@@ -1055,7 +1438,7 @@ class Builder:
 
     def page_by_title(self, wiki: str, title: str) -> dict | None:
         seen: set[str] = set()
-        current = title.replace("_", " ").strip()
+        current = decode_wiki_target(title)
         while current not in seen:
             seen.add(current)
             page = self.lookup_title(wiki, current)
@@ -1114,6 +1497,125 @@ class Builder:
                 add(target)
         return found
 
+    def existing_title(self, wiki: str, title: str, name: str) -> str | None:
+        found = self.slot(wiki, title, name)
+        if found:
+            return found
+        cleaned = unmatched_trailing_quote(title)
+        if not cleaned:
+            return None
+        matches = []
+        page = self.page_by_title(wiki, cleaned)
+        if page:
+            slot = self.slot(wiki, cleaned, name)
+            if slot:
+                matches.append(slot)
+        return matches[0] if len(set(matches)) == 1 else None
+
+    def equivalent_slot(self, wiki: str, title: str, name: str) -> str | None:
+        hits: list[str] = []
+        for found_wiki, pageid in self.work_titles.get(wiki, []):
+            page = self.pages[(found_wiki, pageid)]
+            if page.get("redirect") or not titles_equivalent(page["title"], title):
+                continue
+            slot = self.slot(wiki, page["title"], name)
+            if slot and slot not in hits:
+                hits.append(slot)
+        return hits[0] if len(hits) == 1 else None
+
+    def named_person(self, wiki: str, name: str) -> str | None:
+        name = canonical_person_name(wiki, name, self.current_page)
+        pageids = self.person_names.get((wiki, fold_name(name)), set())
+        iris = []
+        for pageid in pageids:
+            slot = self.slot(wiki, self.pages[(wiki, pageid)]["title"], "artist")
+            if slot and slot not in iris:
+                iris.append(slot)
+        return iris[0] if len(iris) == 1 else None
+
+    def work_artist_ok(self, wiki: str, work: str, artist: str) -> bool:
+        if not artist:
+            return True
+        wanted = self.named_person(wiki, artist) or self.slot(wiki, artist, "artist")
+        if not wanted:
+            return False
+        artists: set[str] = set()
+        for (found_wiki, pageid), nodes in self.nodes.items():
+            if found_wiki != wiki or (nodes.get("work") != work and nodes.get("primary") != work):
+                continue
+            recording = nodes.get("recording")
+            if recording:
+                artists.update(obj for subject, predicate, obj in self.graph.triples if subject == recording and predicate == SCHEMA + "byArtist")
+            page = self.pages[(found_wiki, pageid)]
+            for _template, params in templates_of(page.get("wikitext") or ""):
+                for key in ("artist", "artists", "mainartist1", "mainartist2", "main_artist"):
+                    for value in params.get(key, []):
+                        cleaned = strip_presentation_quotes(plain(re.sub(r"<[^>]+>", " ", value)))
+                        if not cleaned:
+                            continue
+                        found = self.named_person(wiki, cleaned) or self.slot(wiki, cleaned, "artist")
+                        if found:
+                            artists.add(found)
+        if wanted in artists:
+            return True
+        if artists or not self.current_page:
+            return False
+        current_wiki, current_id = self.current_page
+        current = self.pages[(current_wiki, current_id)]
+        for _template, params in templates_of(current.get("wikitext") or ""):
+            for key in ("artist", "artists", "performer", "mainartist1"):
+                for value in params.get(key, []):
+                    cleaned = strip_presentation_quotes(plain(re.sub(r"<[^>]+>", " ", value)))
+                    found = self.named_person(wiki, cleaned) or self.slot(wiki, cleaned, "artist") if cleaned else None
+                    if found == wanted:
+                        return True
+        title = current.get("title") or ""
+        return fold_name(artist) in fold_name(title)
+
+    def index_entities(self) -> None:
+        self.person_names = {}
+        self.work_titles = {}
+        for (wiki, pageid), page in self.pages.items():
+            if page.get("redirect"):
+                continue
+            self.work_titles.setdefault(wiki, []).append((wiki, pageid))
+            kind = self.kinds.get((wiki, pageid))
+            if kind not in {"person", "group"}:
+                continue
+            names = {page["title"]}
+            for _template, params in templates_of(page.get("wikitext") or ""):
+                for key in ("name", "title", "title1", "alias", "aliases", "other names"):
+                    for value in params.get(key, []):
+                        cleaned = plain(value)
+                        if cleaned:
+                            names.add(cleaned)
+            for name in names:
+                self.person_names.setdefault((wiki, fold_name(name)), set()).add(pageid)
+        artists = {item.get("id"): item for item in self.artists}
+        for match in self.matches:
+            if match.get("status") != "matched" or match.get("entity_type") != "artist" or not match.get("mbid"):
+                continue
+            artist = artists.get(match["mbid"])
+            if not artist:
+                continue
+            names = [artist.get("name") or ""]
+            for alias in artist.get("aliases") or []:
+                if isinstance(alias, dict) and alias.get("name"):
+                    names.append(alias["name"])
+            for name in names:
+                if name:
+                    self.person_names.setdefault((match["wiki"], fold_name(name)), set()).add(match["pageid"])
+
+    def track_link_target(self, page: dict, title: str) -> str | None:
+        targets: list[str] = []
+        for target, label in wikilinks(page.get("wikitext") or ""):
+            if plain(label) != title:
+                continue
+            cleaned = local_title(target)
+            if cleaned and cleaned not in targets:
+                targets.append(cleaned)
+        return targets[0] if len(targets) == 1 else None
+
     def slot(self, wiki: str, title: str, name: str) -> str | None:
         for page in self.candidate_pages(wiki, title, name):
             nodes = self.nodes.get((wiki, page["pageid"]), {})
@@ -1128,26 +1630,60 @@ class Builder:
         return None
 
     def referents(self, wiki: str, raw: str, slot_name: str, fallback: str, commas: bool = False) -> list[str]:
+        raw = expand_wiki_templates(raw)
         values = chunks(raw, commas=commas) or ([raw] if not blank(raw) else [])
         found = []
         person = fallback == SCHEMA + "Person"
         for value in values:
-            links = wikilinks(value)
-            targets = links or [(value, value)]
-            for target, label in targets:
-                text = person_name(label or target) if person else plain(label or target)
+            links = entity_wikilinks(value)
+            if not links and re.search(r"\[\[\s*(?:File|Image|Media):", value, re.I):
+                remainder = plain(WIKILINK_RE.sub(" ", value))
+                if not strip_presentation_quotes(remainder):
+                    continue
+            targets = links or [(value, value, "")]
+            for target, label, fragment in targets:
+                raw_text = label or target
+                text = person_name(strip_presentation_quotes(raw_text)) if person else strip_presentation_quotes(plain(raw_text))
+                if person and text:
+                    text = canonical_person_name(wiki, text, self.current_page)
                 if not text or blank(text):
                     continue
-                iri = self.slot(wiki, target, slot_name) or self.slot(wiki, text, slot_name)
+                artist_hint = ""
+                lookup = text
+                if slot_name == "work":
+                    lookup, artist_hint = performed_parts(text)
+                page_title = local_title(target).split("#", 1)[0]
+                label_matches_page = titles_equivalent(lookup, page_title) or titles_equivalent(text, page_title)
+                fragment_version = bool(fragment and VERSION_MARK_RE.search(fragment))
+                display = text
+                if fragment_version and titles_equivalent(text, page_title):
+                    display = f"{page_title} ({fragment})"
+                    lookup = display
+                elif person:
+                    display = text
+                iri = None
+                if not fragment_version and (not fragment or label_matches_page or titles_equivalent(plain(label), page_title)):
+                    iri = (
+                        self.slot(wiki, page_title, slot_name)
+                        or self.slot(wiki, local_title(target), slot_name)
+                    )
+                if not iri and not fragment_version:
+                    iri = (
+                        self.slot(wiki, lookup, slot_name)
+                        or self.equivalent_slot(wiki, lookup, slot_name)
+                        or (self.named_person(wiki, text) if person or slot_name == "artist" else None)
+                    )
+                if iri and slot_name == "work" and not self.work_artist_ok(wiki, iri, artist_hint):
+                    iri = None
                 if iri:
                     found.append(iri)
                     continue
-                if person and not person_name(text):
+                if person and not person_name(display):
                     continue
                 chosen = fallback
-                if person and described_as_group(self.page_text, text):
+                if person and described_as_group(self.page_text, display):
                     chosen = SCHEMA + "MusicGroup"
-                found.append(self.ensure_named(wiki, text, chosen))
+                found.append(self.ensure_named(wiki, display, chosen))
         return list(dict.fromkeys(found))
 
     def load(self) -> None:
@@ -1189,6 +1725,7 @@ class Builder:
     def build_pages(self) -> None:
         self.allocate_pages()
         self.allocate_release_groups()
+        self.index_entities()
         for (wiki, pageid), page in self.pages.items():
             self.emit_webpage(wiki, page)
             if page.get("redirect"):
@@ -1199,9 +1736,16 @@ class Builder:
             self.emit_page(wiki, page, kind, nodes)
             parsed = templates_of(page.get("wikitext") or "")
             params: dict[str, list[str]] = {}
+            secondary: list[dict[str, list[str]]] = []
+            seen_kind = False
             for name, values in parsed:
                 if kind_of(name) is None and name != "lyrics":
                     continue
+                if kind_of(name) is not None:
+                    if seen_kind:
+                        secondary.append(values)
+                        continue
+                    seen_kind = True
                 supplied = False
                 for key, items in values.items():
                     params.setdefault(key, []).extend(items)
@@ -1209,16 +1753,143 @@ class Builder:
                 if not supplied:
                     for key, items in self.defaults.get((wiki, name), {}).items():
                         params.setdefault(key, []).extend(items)
+            if kind == "song":
+                seen_titles = {
+                    fold_name(plain(self.secondary_text(values, "title", "name")))
+                    for values in secondary
+                    if plain(self.secondary_text(values, "title", "name"))
+                }
+                for name, values in templates_of(page.get("wikitext") or "", recursive=True):
+                    if kind_of(name) != "song":
+                        continue
+                    title = plain(self.secondary_text(values, "title", "name"))
+                    if not title or titles_equivalent(title, page["title"]) or fold_name(title) in seen_titles:
+                        continue
+                    secondary.append(values)
+                    seen_titles.add(fold_name(title))
             for key, items in expanded_fields(page.get("expanded_infobox")).items():
                 if not any(not blank(item) for item in params.get(key, [])):
                     params.setdefault(key, []).extend(items)
             self.page_text = page.get("wikitext") or ""
+            self.current_page = (wiki, page["pageid"])
             self.emit_fields(wiki, page, nodes, params)
+            expanded = page.get("expanded_infobox")
+            expanded_nodes = expanded if isinstance(expanded, list) else ([expanded] if expanded else [])
+            self.emit_secondary(wiki, page, kind, nodes, params, secondary, expanded_nodes[1:])
             self.page_text = ""
+            self.current_page = None
             self.emit_lyrics(wiki, page, nodes)
             self.emit_links(wiki, page, nodes)
             self.emit_listing(wiki, page, nodes)
         self.apply_combined_durations()
+        self.emit_album_track_credits()
+
+    def album_infobox_params(self, page: dict) -> dict[str, list[str]]:
+        params: dict[str, list[str]] = {}
+        seen_kind = False
+        for name, values in templates_of(page.get("wikitext") or ""):
+            if kind_of(name) is None:
+                continue
+            if seen_kind:
+                continue
+            seen_kind = True
+            for key, items in values.items():
+                params.setdefault(key, []).extend(items)
+        for key, items in expanded_fields(page.get("expanded_infobox")).items():
+            if not any(not blank(item) for item in params.get(key, [])):
+                params.setdefault(key, []).extend(items)
+        return params
+
+    def composition_for_track(self, wiki: str, title: str, link: str | None) -> str | None:
+        candidates: list[str] = []
+        if link:
+            candidates.append(link)
+        candidates.append(title)
+        versioned = bool(VERSION_MARK_RE.search(title or "") or (link and VERSION_MARK_RE.search(link)))
+        if not versioned:
+            lookup = base_title(title)
+            unmarked = TRAILING_VERSION_RE.sub("", title).strip() or title
+            candidates.extend([lookup, unmarked])
+            if link:
+                candidates.append(base_title(link))
+        for candidate in candidates:
+            if not candidate:
+                continue
+            work = self.existing_title(wiki, candidate, "work")
+            if work:
+                return work
+        return None
+
+    def album_track_compositions(self, wiki: str, page: dict) -> list[tuple[int, str, str]]:
+        found: list[tuple[int, str, str]] = []
+        for position, (title, link) in enumerate(primary_listing_tracks(page.get("wikitext") or ""), start=1):
+            work = self.composition_for_track(wiki, title, link)
+            if work:
+                found.append((position, title, work))
+        return found
+
+    def credit_targets(self, scope: dict[str, object], tracks: list[tuple[int, str, str]]) -> list[str]:
+        if not tracks:
+            return []
+        if scope.get("all"):
+            return list(dict.fromkeys(work for _position, _title, work in tracks))
+        numbers = scope.get("tracks")
+        if isinstance(numbers, list) and numbers:
+            by_position = {position: work for position, _title, work in tracks}
+            chosen = [by_position[number] for number in numbers if number in by_position]
+            if len(chosen) != len(numbers):
+                return []
+            return list(dict.fromkeys(chosen))
+        title = scope.get("title")
+        if isinstance(title, str) and title:
+            matched = [
+                work
+                for _position, track_title, work in tracks
+                if titles_equivalent(title, track_title)
+                or fold_name(title) == fold_name(track_title)
+                or fold_name(title) == fold_name(base_title(track_title))
+            ]
+            unique = list(dict.fromkeys(matched))
+            return unique if len(unique) == 1 else []
+        works = list(dict.fromkeys(work for _position, _title, work in tracks))
+        return works if len(works) == 1 else []
+
+    def emit_album_track_credits(self) -> None:
+        for (wiki, pageid), page in self.pages.items():
+            if page.get("redirect"):
+                continue
+            nodes = self.nodes.get((wiki, pageid), {})
+            if not nodes.get("album") or nodes.get("work"):
+                continue
+            params = self.album_infobox_params(page)
+            tracks = self.album_track_compositions(wiki, page)
+            if not tracks:
+                continue
+            self.page_text = page.get("wikitext") or ""
+            self.current_page = (wiki, pageid)
+            for key, predicate in (
+                ("lyric", SCHEMA + "lyricist"),
+                ("lyrics", SCHEMA + "lyricist"),
+                ("arranger", CP + "arranger"),
+                ("arrange", CP + "arranger"),
+            ):
+                for value in params.get(key, []):
+                    if blank(value):
+                        continue
+                    if not re.search(r"\{\{|\[\[", value) and len(plain(value)) > 280:
+                        continue
+                    for line in chunks(value):
+                        names, scope = credit_scope(line)
+                        if not names or blank(names):
+                            continue
+                        targets = self.credit_targets(scope, tracks)
+                        if not targets:
+                            continue
+                        for iri in self.referents(wiki, names, "artist", SCHEMA + "Person", commas=True):
+                            for work in targets:
+                                self.add(work, predicate, iri)
+            self.page_text = ""
+            self.current_page = None
 
     def allocate_pages(self) -> None:
         for (wiki, pageid), page in self.pages.items():
@@ -1226,8 +1897,10 @@ class Builder:
                 continue
             names = [name for name, _ in templates_of(page.get("wikitext") or "")]
             kind = page_kind(names) or "page"
+            identifier = published_identifier_kind(names, kind)
             self.kinds[(wiki, pageid)] = kind
-            self.nodes[(wiki, pageid)] = self.make_nodes(wiki, pageid, kind)
+            self.identifier_kinds[(wiki, pageid)] = identifier
+            self.nodes[(wiki, pageid)] = self.make_nodes(wiki, pageid, kind, identifier)
 
     def allocate_release_groups(self) -> None:
         for match in self.matches:
@@ -1248,8 +1921,8 @@ class Builder:
                 self.label(album, match.get("title") or page["title"])
                 self.albums.add(album)
 
-    def make_nodes(self, wiki: str, pageid: int, kind: str) -> dict[str, str]:
-        primary = local(kind, wiki, pageid)
+    def make_nodes(self, wiki: str, pageid: int, kind: str, identifier: str | None = None) -> dict[str, str]:
+        primary = local(identifier or kind, wiki, pageid)
         nodes = {"primary": primary, kind: primary}
         self.typ(primary, KIND_TYPE[kind])
         if kind == "song":
@@ -1681,7 +2354,8 @@ class Builder:
                         self.add(holder, predicate, self.ensure_named(wiki, name, SCHEMA + "Thing"))
                     continue
                 for iri in self.referents(wiki, chosen, "primary", SCHEMA + "Thing"):
-                    self.add(holder, predicate, iri)
+                    if iri != holder:
+                        self.add(holder, predicate, iri)
         for key in ("other",):
             for value in values(key):
                 name = plain(value)
@@ -1876,12 +2550,13 @@ class Builder:
         if text("legal") and nodes.get("org"):
             self.add(nodes["org"], SCHEMA + "legalName", literal(plain(text("legal"))))
         for key in ("website", "website_name", "website_link", "sns", "link", "links", "services"):
-            for value in values(key):
+            for value in params.get(key, []):
                 for target, _label in wikilinks(value):
                     if target.startswith("http"):
-                        self.add(holder, SCHEMA + "url", target)
-                for address in re.findall(r"https?://[^\s\]|]+", value):
-                    self.add(holder, SCHEMA + "url", address.rstrip(".,)"))
+                        for address in extracted_urls(target):
+                            self.add(holder, SCHEMA + "url", address)
+                for address in extracted_urls(value):
+                    self.add(holder, SCHEMA + "url", address)
         for value in values("awards"):
             self.add(holder, SCHEMA + "award", literal(plain(value)))
         if text("alma_master"):
@@ -1911,6 +2586,172 @@ class Builder:
             for value in values("signature"):
                 self.emit_signature(wiki, nodes["person"], value)
         self.emit_images(wiki, page, nodes)
+
+    def secondary_text(self, params: dict[str, list[str]], *keys: str) -> str:
+        for key in keys:
+            for item in params.get(key, []):
+                if not blank(item):
+                    return item
+        return ""
+
+    def emit_secondary(
+        self,
+        wiki: str,
+        page: dict,
+        kind: str,
+        nodes: dict[str, str],
+        params: dict[str, list[str]],
+        secondary: list[dict[str, list[str]]],
+        expanded_secondary: list[object] | None = None,
+    ) -> None:
+        merged: list[dict[str, list[str]]] = []
+        for index, values in enumerate(secondary):
+            item = {key: list(items) for key, items in values.items()}
+            if expanded_secondary and index < len(expanded_secondary):
+                for key, extras in expanded_fields([expanded_secondary[index]]).items():
+                    if not any(not blank(entry) for entry in item.get(key, [])):
+                        item[key] = list(extras)
+                    elif key in {"release_date", "released", "date", "previous", "previous1", "next", "next1"}:
+                        item[key] = list(extras)
+            merged.append(item)
+        if kind == "product":
+            self.emit_product_versions(wiki, page, nodes, params, merged)
+            return
+        if kind != "song":
+            return
+        remixes: list[tuple[str, dict[str, list[str]]]] = []
+        for values in merged:
+            title = plain(self.secondary_text(values, "title", "name"))
+            if not title or titles_equivalent(title, page["title"]):
+                continue
+            if not re.search(r"\bremix\b", title, re.I):
+                continue
+            remixes.append((title, values))
+        for title, values in remixes:
+            self.emit_remix(wiki, page, nodes, title, values, remix_slot(title, len(remixes)))
+
+    def emit_remix(
+        self,
+        wiki: str,
+        page: dict,
+        nodes: dict[str, str],
+        title: str,
+        params: dict[str, list[str]],
+        slot: str = "remix",
+    ) -> None:
+        source = page["url"]
+        work = self.ensure_named(wiki, title, SCHEMA + "Thing")
+        self.typ(work, SCHEMA + "MusicComposition")
+        recording = local("recording-version", wiki, page["pageid"], slot)
+        self.typ(recording, SCHEMA + "MusicRecording")
+        self.derive(recording, source)
+        self.label(recording, title)
+        self.add(recording, SCHEMA + "recordingOf", work)
+        self.recordings.add(recording)
+        self.recording_work[recording] = work
+        if nodes.get("work"):
+            self.add(work, SCHEMA + "isBasedOn", nodes["work"])
+        artist = nodes.get("person") or nodes.get("group")
+        if artist:
+            self.add(recording, SCHEMA + "byArtist", artist)
+        for key in ("featured", "featured_artist"):
+            for value in params.get(key, []):
+                if blank(value):
+                    continue
+                for iri in self.referents(wiki, value, "artist", SCHEMA + "Person", commas=True):
+                    role = local("role", "featured", wiki, page["pageid"], plain(value)[:40])
+                    self.typ(role, SCHEMA + "Role")
+                    self.add(role, SCHEMA + "roleName", literal("featured"))
+                    self.add(role, SCHEMA + "byArtist", iri)
+                    self.add(recording, SCHEMA + "byArtist", role)
+        for key in ("songwriter", "songwriters", "songwriter(s)", "writer"):
+            for value in params.get(key, []):
+                for iri in self.referents(wiki, value, "artist", SCHEMA + "Person", commas=True):
+                    self.add(work, SCHEMA + "creator", iri)
+        for key in ("producer", "producers", "producer(s)", "produced_by"):
+            for value in params.get(key, []):
+                for iri in self.referents(wiki, value, "artist", SCHEMA + "Person", commas=True):
+                    self.add(work, SCHEMA + "producer", iri)
+        released = one_date(plain(self.secondary_text(params, "released", "release_date")))
+        if released:
+            event = local("publication", wiki, page["pageid"], slot)
+            self.typ(event, SCHEMA + "PublicationEvent")
+            self.derive(event, source)
+            self.add(event, SCHEMA + "startDate", literal(released[0], datatype=released[1]))
+            self.add(recording, SCHEMA + "publication", event)
+        length = self.secondary_text(params, "length")
+        for duration in durations(length) if length else []:
+            self.add(recording, SCHEMA + "duration", literal(duration, datatype=XSD + "duration"))
+        if length and not durations(length):
+            clock = minute_duration(length)
+            if clock:
+                self.add(recording, SCHEMA + "duration", literal(clock, datatype=XSD + "duration"))
+        for key, predicate in (
+            ("previous", CP + "previousItem"), ("previous1", CP + "previousItem"),
+            ("next", CP + "nextItem"), ("next1", CP + "nextItem"),
+        ):
+            for value in params.get(key, []):
+                chosen = chronology_text(value)
+                if not chosen or "selflink" in chosen.casefold() or plain(chosen).casefold() == title.casefold():
+                    continue
+                for iri in self.referents(wiki, chosen, "primary", SCHEMA + "Thing"):
+                    if iri != work:
+                        self.add(work, predicate, iri)
+
+    def product_version_dates(self, value: str) -> list[tuple[str, tuple[str, str]]]:
+        found: list[tuple[str, tuple[str, str]]] = []
+        for piece in chunks(value):
+            marker = re.search(r"\(\s*(version\s*\d+)\s*\)", plain(piece), re.I)
+            parsed = one_date(piece)
+            if marker and parsed:
+                found.append((re.sub(r"\s+", " ", marker.group(1)).strip(), parsed))
+        return found
+
+    def emit_product_versions(
+        self,
+        wiki: str,
+        page: dict,
+        nodes: dict[str, str],
+        params: dict[str, list[str]],
+        secondary: list[dict[str, list[str]]],
+    ) -> None:
+        product = nodes.get("product")
+        if not product:
+            return
+        source = page["url"]
+        versions: dict[str, str] = {}
+        date_value = self.secondary_text(params, "date")
+        for index, (label, parsed) in enumerate(self.product_version_dates(date_value), start=1):
+            iri = local("product", wiki, page["pageid"], index)
+            versions[label.casefold()] = iri
+            self.typ(iri, SCHEMA + "Product")
+            self.derive(iri, source)
+            self.label(iri, label)
+            self.add(iri, SCHEMA + "releaseDate", literal(parsed[0], datatype=parsed[1]))
+            self.add(iri, SCHEMA + "isVariantOf", product)
+        for values in secondary:
+            name = plain(self.secondary_text(values, "name", "title"))
+            if not name or titles_equivalent(name, page["title"]):
+                continue
+            key = "version 1" if name.casefold() in {"v1", "version 1"} else name.casefold()
+            iri = versions.get(key)
+            if not iri:
+                iri = local("product", wiki, page["pageid"], name)
+                self.typ(iri, SCHEMA + "Product")
+                self.derive(iri, source)
+                self.add(iri, SCHEMA + "isVariantOf", product)
+            self.add_name(iri, SCHEMA + "alternateName", name)
+            released = one_date(plain(self.secondary_text(values, "released", "release_date")))
+            if released:
+                event = local("publication", wiki, page["pageid"], page["pageid"])
+                self.typ(event, SCHEMA + "PublicationEvent")
+                self.derive(event, source)
+                self.add(event, SCHEMA + "startDate", literal(released[0], datatype=released[1]))
+                self.add(iri, SCHEMA + "publication", event)
+            editor = self.secondary_text(values, "editor")
+            if editor:
+                for org in self.referents(wiki, editor, "org", SCHEMA + "Organization"):
+                    self.add(iri, SCHEMA + "manufacturer", org)
 
     def emit_images(self, wiki: str, page: dict, nodes: dict[str, str]) -> None:
         found: list[tuple[str, str, str]] = []
@@ -2019,7 +2860,7 @@ class Builder:
             self.add(lyrics_iri, SCHEMA + "hasPart", line)
             if singer.casefold() == "all":
                 continue
-            person = self.slot(wiki, singer, "artist") or self.ensure_named(wiki, singer, SCHEMA + "Person")
+            person = self.existing_title(wiki, singer, "artist") or self.ensure_named(wiki, singer, SCHEMA + "Person")
             self.add(line, CP + "sungBy", person)
 
     def emit_links(self, wiki: str, page: dict, nodes: dict[str, str]) -> None:
@@ -2028,11 +2869,11 @@ class Builder:
             if link.get("ns") not in {0, 114}:
                 continue
             target = self.page_by_title(wiki, link.get("title") or "")
-            if not target:
+            if not target or target.get("pageid") == page.get("pageid"):
                 continue
             self.add(page["url"], SCHEMA + "relatedLink", target["url"])
             target_nodes = self.nodes.get((wiki, target["pageid"]))
-            if target_nodes:
+            if target_nodes and target_nodes["primary"] != source:
                 self.add(source, CP + "relatedEntity", target_nodes["primary"])
         for link in page.get("langlinks") or []:
             url = link.get("url")
@@ -2081,8 +2922,24 @@ class Builder:
             item = local("track", wiki, page["pageid"], index, position)
             note = track[2] if len(track) > 2 else None
             lookup = base_title(title)
-            work = self.slot(wiki, lookup, "work") or self.slot(wiki, title, "work")
-            recording = self.slot(wiki, lookup, "recording") or self.slot(wiki, title, "recording")
+            unmarked = TRAILING_VERSION_RE.sub("", title).strip() or title
+            link = (
+                self.track_link_target(page, title)
+                or self.track_link_target(page, lookup)
+                or self.track_link_target(page, unmarked)
+            )
+            titles = [lookup, title, unmarked]
+            distinct_version = bool(link and version_mismatch(title, link)) or version_mismatch(title, unmarked)
+            if link:
+                titles.extend([link, base_title(link)])
+            work = None
+            recording = self.existing_title(wiki, title, "recording") or self.existing_title(wiki, lookup, "recording")
+            for candidate in titles:
+                work = work or self.existing_title(wiki, candidate, "work")
+                if not recording and not distinct_version:
+                    recording = recording or self.existing_title(wiki, candidate, "recording")
+                if work and (recording or distinct_version):
+                    break
             if nodes and recording and recording == nodes.get("recording") and version_key(note):
                 recording = self.version_recording(wiki, page, nodes, note)
             if not work:
@@ -2142,7 +2999,9 @@ class Builder:
             hosts = [nodes["album"]]
             if nodes.get("release"):
                 hosts.append(nodes["release"])
-            self.add_tracklist(wiki, page, hosts, listed_tracks(wikitext), "", 0, nodes)
+            sections = listing_sections(wikitext) or [("", listed_tracks(wikitext))]
+            for index, (name, tracks) in enumerate(sections):
+                self.add_tracklist(wiki, page, hosts, tracks, name, index, nodes)
             return
         if not nodes.get("release"):
             return
@@ -2159,7 +3018,9 @@ class Builder:
                 self.linked_releases.add(edition)
                 self.add_tracklist(wiki, page, [edition], tracks, name, index, nodes)
             return
-        self.add_tracklist(wiki, page, [nodes["release"]], listed_tracks(wikitext), "", 0, nodes)
+        sections = listing_sections(wikitext) or [("", listed_tracks(wikitext))]
+        for index, (name, tracks) in enumerate(sections):
+            self.add_tracklist(wiki, page, [nodes["release"]], tracks, name, index, nodes)
 
     def emit_matches(self) -> None:
         for match in self.matches:
