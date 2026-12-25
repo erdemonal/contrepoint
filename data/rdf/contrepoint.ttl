@@ -3086,6 +3086,7 @@
 
 <https://blackpink.fandom.com/wiki/APT.> rdf:type prov:Entity ;
     rdf:type schema:WebPage ;
+    schema:description "\"APT.\" (short for Apartment) is a collaboration single by Rosé and American singer-songwriter Bruno Mars. It is a track from her first studio album rosie, and serves as the lead single. It was digitally pre-released on October 18, 2024 then released on December 6 on the album." ;
     schema:inLanguage "en" ;
     schema:mainEntity <https://w3id.org/contrepoint/id/song/blackpink/26877> ;
     schema:name "APT."@und ;
@@ -3720,6 +3721,7 @@
 
 <https://blackpink.fandom.com/wiki/BLACKPINK> rdf:type prov:Entity ;
     rdf:type schema:WebPage ;
+    schema:description "BLACKPINK (블랙핑크 beullaegpingkeu, also stylized as BLΛƆKPIИK or Blackpink) is a South Korean girl group formed by YG Entertainment and the first girl group to debut under the same entertainment company seven years after 2NE1. The group consists of four members: Jisoo, Jennie, Rosé and Lisa. They officially debuted on August 8, 2016 with the digital single album Square One." ;
     schema:inLanguage "en" ;
     schema:mainEntity <https://w3id.org/contrepoint/id/group/blackpink/96> ;
     schema:name "BLACKPINK"@und ;
@@ -19770,8 +19772,8 @@
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/artist/1882fe91-cdd9-49c9-9956-8e06a3810bd4> ;
     schema:alternateName "サブリナ・カーペンター"@ja ;
     schema:birthDate "1999-05-11"^^xsd:date ;
-    schema:image <https://commons.wikimedia.org/wiki/File:Sabrina_Carpenter_2019.jpg> ;
-    schema:image <https://commons.wikimedia.org/wiki/File:Sabrina_Carpenter_February_2015.jpg> ;
+    schema:image <https://upload.wikimedia.org/wikipedia/commons/7/75/Sabrina_Carpenter_February_2015.jpg> ;
+    schema:image <https://upload.wikimedia.org/wikipedia/commons/d/df/Sabrina_Carpenter_2019.jpg> ;
     schema:keywords "2020s" ;
     schema:keywords "american" ;
     schema:keywords "country" ;
@@ -19921,7 +19923,6 @@
     schema:alternateName "쁘란쁘리야 마노반"@ko ;
     schema:birthDate "1997-03-27"^^xsd:date ;
     schema:disambiguatingDescription "BLACKPINK" ;
-    schema:image <https://commons.wikimedia.org/wiki/File:Blackpink_Lisa_Vogue_2021_(1).jpg> ;
     schema:keywords "2020s" ;
     schema:keywords "3rd gen k-pop" ;
     schema:keywords "dance-pop" ;
@@ -20121,7 +20122,7 @@
     schema:alternateName "才貌俱全"@zh ;
     schema:alternateName "블랙핑크"@ko ;
     schema:foundingDate "2016-08-08"^^xsd:date ;
-    schema:image <https://commons.wikimedia.org/wiki/File:Blackpink_Pink_Carpet_Event_4.jpg> ;
+    schema:image <https://upload.wikimedia.org/wikipedia/commons/f/f4/Blackpink_Pink_Carpet_Event_4.jpg> ;
     schema:keywords "2010s" ;
     schema:keywords "2020s" ;
     schema:keywords "3rd gen k-pop" ;
@@ -20316,7 +20317,7 @@
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/artist/611700cf-27f0-4dc9-ae80-c513a767853e> ;
     schema:alternateName "마이클 부블레"@ko ;
     schema:birthDate "1975-09-09"^^xsd:date ;
-    schema:image <https://commons.wikimedia.org/wiki/File:MichaelBubleSmileeb2011.jpg> ;
+    schema:image <https://upload.wikimedia.org/wikipedia/commons/f/f9/MichaelBubleSmileeb2011.jpg> ;
     schema:keywords "big band" ;
     schema:keywords "canadian" ;
     schema:keywords "crazy love" ;
@@ -20525,8 +20526,8 @@
     schema:alternateName "デュア・リパ"@ja ;
     schema:alternateName "두아 리파"@ko ;
     schema:birthDate "1995-08-22"^^xsd:date ;
-    schema:image <https://commons.wikimedia.org/wiki/File:Dua_Lipa_By_Daniel_%C3%85hs_Karlsson.jpg> ;
-    schema:image <https://commons.wikimedia.org/wiki/File:Dua_Lipa_By_Daniel_%C3%85hs_Karlsson_(cropped).jpg> ;
+    schema:image <https://upload.wikimedia.org/wikipedia/commons/0/04/Dua_Lipa_By_Daniel_%C3%85hs_Karlsson.jpg> ;
+    schema:image <https://upload.wikimedia.org/wikipedia/commons/3/3a/Dua_Lipa_By_Daniel_%C3%85hs_Karlsson_%28cropped%29.jpg> ;
     schema:keywords "2020s" ;
     schema:keywords "alternative pop" ;
     schema:keywords "boogie" ;
@@ -20741,8 +20742,7 @@
     schema:alternateName "제니"@ko ;
     schema:birthDate "1996-01-16"^^xsd:date ;
     schema:disambiguatingDescription "BLACKPINK" ;
-    schema:image <https://commons.wikimedia.org/wiki/File:Jennie_BLACKPINK_PUBG_Mobile_Sept_2020_ad.png> ;
-    schema:image <https://web.archive.org/web/0/https://i.scdn.co/image/ab6761610000e5eba8e3627e392a1d8f539cb575> ;
+    schema:image <https://upload.wikimedia.org/wikipedia/commons/6/6e/Jennie_BLACKPINK_PUBG_Mobile_Sept_2020_ad.png> ;
     schema:keywords "2020s" ;
     schema:keywords "3rd gen k-pop" ;
     schema:keywords "asian pop" ;
@@ -20935,7 +20935,7 @@
     schema:alternateName "로제"@ko ;
     schema:birthDate "1997-02-11"^^xsd:date ;
     schema:disambiguatingDescription "BLACKPINK" ;
-    schema:image <https://commons.wikimedia.org/wiki/File:Ros%C3%A9_BLACKPINK_PUBG_Mobile_Sept_2020_ad.png> ;
+    schema:image <https://upload.wikimedia.org/wikipedia/commons/8/86/Ros%C3%A9_BLACKPINK_PUBG_Mobile_Sept_2020_ad.png> ;
     schema:keywords "2020s" ;
     schema:keywords "3rd gen k-pop" ;
     schema:keywords "ballad" ;
@@ -21070,7 +21070,7 @@
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/artist/8ef1df30-ae4f-4dbd-9351-1a32b208a01e> ;
     schema:alternateName "Lellow"@und ;
     schema:birthDate "1981-01-25"^^xsd:date ;
-    schema:image <https://commons.wikimedia.org/wiki/File:AliciaKeys2013,2.jpg> ;
+    schema:image <https://upload.wikimedia.org/wikipedia/commons/2/2e/AliciaKeys2013%2C2.jpg> ;
     schema:keywords "adult contemporary r&b" ;
     schema:keywords "best female artist" ;
     schema:keywords "contemporary r&b" ;
@@ -21601,7 +21601,7 @@
     schema:alternateName "Töôrnst Hülpft"@und ;
     schema:birthDate "1973-05-17"^^xsd:date ;
     schema:disambiguatingDescription "Queens of the Stone Age frontman" ;
-    schema:image <https://commons.wikimedia.org/wiki/File:Josh_Homme_2025.jpg> ;
+    schema:image <https://upload.wikimedia.org/wikipedia/commons/5/5e/Josh_Homme_2025.jpg> ;
     schema:keywords "alternative rock" ;
     schema:keywords "hard rock" ;
     schema:keywords "palm desert scene" ;
@@ -21778,7 +21778,7 @@
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/artist/e3d5b5ec-101a-4529-9f2d-01dca64cf44e> ;
     schema:birthDate "1991-04-07"^^xsd:date ;
     schema:disambiguatingDescription "British singer" ;
-    schema:image <https://commons.wikimedia.org/wiki/File:Anne-Marie-4250_(cropped).jpg> ;
+    schema:image <https://upload.wikimedia.org/wikipedia/commons/f/fa/Anne-Marie-4250_%28cropped%29.jpg> ;
     schema:keywords "alternative r&b" ;
     schema:keywords "contemporary r&b" ;
     schema:keywords "dance-pop" ;
@@ -21852,7 +21852,7 @@
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/artist/e8979f75-9110-4df8-ac70-898898d080d1> ;
     schema:birthDate "1994-01-28"^^xsd:date ;
     schema:disambiguatingDescription "Juan Luis Londoño Arias, Colombian reggaeton/pop singer" ;
-    schema:image <https://commons.wikimedia.org/wiki/File:Maluma_-_Espa%C3%A7o_das_Am%C3%A9ricas_(37591053894).jpg> ;
+    schema:image <https://upload.wikimedia.org/wikipedia/commons/2/2d/Maluma_-_Espa%C3%A7o_das_Am%C3%A9ricas_%2837591053894%29.jpg> ;
     schema:keywords "english" ;
     schema:keywords "latin pop" ;
     schema:keywords "latin urban" ;
@@ -22002,7 +22002,7 @@
     schema:alternateName "지수"@ko ;
     schema:birthDate "1995-01-03"^^xsd:date ;
     schema:disambiguatingDescription "BLACKPINK" ;
-    schema:image <https://commons.wikimedia.org/wiki/File:Jisoo_for_Marie_Claire_Korea_210914(1).jpg> ;
+    schema:image <https://upload.wikimedia.org/wikipedia/commons/2/21/Jisoo_for_Marie_Claire_Korea_210914%281%29.jpg> ;
     schema:keywords "2020s" ;
     schema:keywords "3rd gen k-pop" ;
     schema:keywords "k-pop" ;
@@ -22047,7 +22047,7 @@
     rdf:type schema:Person ;
     prov:wasDerivedFrom <https://musicbrainz.org/ws/2/artist/faabb55d-3c9e-4c23-8779-732ac2ee2c0d> ;
     schema:birthDate "1965-08-28"^^xsd:date ;
-    schema:image <https://commons.wikimedia.org/wiki/File:ShaniaTwainJunoAwardsMar2011.jpg> ;
+    schema:image <https://upload.wikimedia.org/wikipedia/commons/e/ee/ShaniaTwainJunoAwardsMar2011.jpg> ;
     schema:keywords "adult contemporary" ;
     schema:keywords "canadian" ;
     schema:keywords "contemporary country" ;
@@ -31949,7 +31949,6 @@
     cp:issuedSingle <https://w3id.org/contrepoint/id/song/aya_nakamura/342> ;
     cp:issuedSingle <https://w3id.org/contrepoint/id/song/aya_nakamura/385> ;
     cp:nextItem <https://w3id.org/contrepoint/id/album/aya_nakamura/159> ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282018%29> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/153> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/159> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/187> ;
@@ -32023,9 +32022,7 @@
     cp:issuedSingle <https://w3id.org/contrepoint/id/song/aya_nakamura/337> ;
     cp:issuedSingle <https://w3id.org/contrepoint/id/song/aya_nakamura/438> ;
     cp:nextItem <https://w3id.org/contrepoint/id/album/aya_nakamura/187> ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282020%29> ;
     cp:previousItem <https://w3id.org/contrepoint/id/album/aya_nakamura/153> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282017%29> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/153> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/159> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/187> ;
@@ -32096,9 +32093,7 @@
     cp:issuedSingle <https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/Plus%20jamais> ;
     cp:issuedSingle <https://w3id.org/contrepoint/id/song/aya_nakamura/465> ;
     cp:nextItem <https://w3id.org/contrepoint/id/album/aya_nakamura/200> ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282023%29> ;
     cp:previousItem <https://w3id.org/contrepoint/id/album/aya_nakamura/159> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282018%29> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/153> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/159> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/187> ;
@@ -32157,10 +32152,8 @@
     cp:issuedSingle <https://w3id.org/contrepoint/id/song/aya_nakamura/308> ;
     cp:issuedSingle <https://w3id.org/contrepoint/id/song/aya_nakamura/309> ;
     cp:issuedSingle <https://w3id.org/contrepoint/id/song/aya_nakamura/310> ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282025%29> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Destin%25C3%25A9e> ;
     cp:previousItem <https://w3id.org/contrepoint/id/album/aya_nakamura/187> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282020%29> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/153> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/159> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/187> ;
@@ -32285,7 +32278,6 @@
     cp:issuedSingle <https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/Kouma> ;
     cp:issuedSingle <https://w3id.org/contrepoint/id/name/aya_nakamura/MusicComposition/No%20Stress> ;
     cp:previousItem <https://w3id.org/contrepoint/id/album/aya_nakamura/200> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282023%29> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/153> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/159> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/187> ;
@@ -35249,7 +35241,6 @@
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Jennierubyjane> ;
     schema:dateCreated "2021-01-16"^^xsd:date ;
     schema:description "Jennierubyjane is a YouTube channel run by Jennie. It was opened on January 16, 2021, as a gift for Blinks to celebrate Jennie's 25th Birthday." ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/a/ab/Hello_world_._From_Jennie/revision/latest?cb=20210116162651> ;
     schema:name "Jennierubyjane"@und ;
     schema:url <https://www.youtube.com/channel/UCNYi_zGmR519r5gYdOKLTjQ> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/10093> ;
@@ -35298,7 +35289,6 @@
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Rosesarerosie> ;
     schema:dateCreated "2021-03-18"^^xsd:date ;
     schema:description "Rosesarerosie is a YouTube channel run by Rosé. The channel's first video was released on March 18, 2021." ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/f/f6/ROS%C3%89_-_Interview_Film/revision/latest?cb=20210318033607> ;
     schema:name "Rosesarerosie"@und ;
     schema:url <https://www.youtube.com/channel/UCBo1hnzxV9rz3WVsv__Rn1g> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/10093> ;
@@ -35347,7 +35337,6 @@
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Sooyaaa> ;
     schema:dateCreated "2023-01-02"^^xsd:date ;
     schema:description "Sooyaaa is a Youtube channel run by Jisoo. It was opened on January 2, 2023." ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/3/34/LONDON_vlog/revision/latest?cb=20230102150622> ;
     schema:name "Sooyaaa"@und ;
     schema:url <https://www.youtube.com/@sooyaaa__> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/10093> ;
@@ -35397,8 +35386,6 @@
     schema:alternateName "@ShaniaTwain" ;
     schema:dateCreated "2006-11-01"^^xsd:date ;
     schema:description "Shania Twain is the official YouTube channel of Shania Twain. It currently has 418 videos, with a total of over 3 billion views, and 3.82 million subscribers." ;
-    schema:image <https://shania-twain.fandom.com/wiki/File:Shania_Twain_-_Man!_I_Feel_Like_A_Woman!_(Official_Music_Video)> ;
-    schema:image <https://shania-twain.fandom.com/wiki/File:Shania_Twain_-_Thank_You_Baby!_(For_Makin%27_Someday_Come_So_Soon)_(Official_Music_Video)> ;
     schema:image <https://static.wikia.nocookie.net/shania-twain/images/1/15/ShaniaTwainYT.jpg/revision/latest?cb=20260515234235> ;
     schema:name "Shania Twain (channel)"@und ;
     schema:name "Shania Twain"@und ;
@@ -35410,8 +35397,6 @@
     schema:alternateName "@ShaniaTwainVEVO" ;
     schema:dateCreated "2009-05-12"^^xsd:date ;
     schema:description "ShaniaTwainVEVO is Shania Twain's professional YouTube channel. All of her music videos, audios, lyric videos, etc. are posted on here." ;
-    schema:image <https://shania-twain.fandom.com/wiki/File:Shania_Twain_-_Man!_I_Feel_Like_A_Woman!_(Official_Music_Video)> ;
-    schema:image <https://shania-twain.fandom.com/wiki/File:Shania_Twain_-_Thank_You_Baby!_(For_Makin%27_Someday_Come_So_Soon)_(Official_Music_Video)> ;
     schema:image <https://static.wikia.nocookie.net/shania-twain/images/0/06/Shania_Twain_-_Now_%28Official_Album_Cover%29.png/revision/latest?cb=20251213215227> ;
     schema:name "ShaniaTwainVEVO"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/person/shaniapedia/161> ;
@@ -35780,6 +35765,7 @@
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/BLACKPINK> ;
     schema:alternateName "BLACK PINK, Blackpink"@und ;
     schema:alternateName "블랙핑크"@ko ;
+    schema:description "BLACKPINK (블랙핑크 beullaegpingkeu, also stylized as BLΛƆKPIИK or Blackpink) is a South Korean girl group formed by YG Entertainment and the first girl group to debut under the same entertainment company seven years after 2NE1. The group consists of four members: Jisoo, Jennie, Rosé and Lisa. They officially debuted on August 8, 2016 with the digital single album Square One." ;
     schema:genre "EDM" ;
     schema:genre "K-pop" ;
     schema:genre "hip-hop" ;
@@ -35792,7 +35778,6 @@
     schema:member <https://w3id.org/contrepoint/id/person/blackpink/90> ;
     schema:member <https://w3id.org/contrepoint/id/person/blackpink/97> ;
     schema:member <https://w3id.org/contrepoint/id/person/blackpink/99> ;
-    schema:name "130px|link="@und ;
     schema:name "BLACKPINK"@und ;
     schema:url <http://cafe.daum.net/BLACKPINK1%22> ;
     schema:url <http://www.blackpinkofficial.com/%22> ;
@@ -48733,76 +48718,6 @@
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
     schema:name "\" Sorry \""@und .
 
-<https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282014%29> rdf:type prov:Entity ;
-    rdf:type schema:Thing ;
-    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
-    schema:name "(2014)"@und .
-
-<https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282015%29> rdf:type prov:Entity ;
-    rdf:type schema:Thing ;
-    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
-    schema:name "(2015)"@und .
-
-<https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282016%29> rdf:type prov:Entity ;
-    rdf:type schema:Thing ;
-    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
-    schema:name "(2016)"@und .
-
-<https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282017%29> rdf:type prov:Entity ;
-    rdf:type schema:Thing ;
-    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
-    schema:name "(2017)"@und .
-
-<https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282018%29> rdf:type prov:Entity ;
-    rdf:type schema:Thing ;
-    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
-    schema:name "(2018)"@und .
-
-<https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282019%29> rdf:type prov:Entity ;
-    rdf:type schema:Thing ;
-    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
-    schema:name "(2019)"@und .
-
-<https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282020%29> rdf:type prov:Entity ;
-    rdf:type schema:Thing ;
-    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
-    schema:name "(2020)"@und .
-
-<https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282022%29> rdf:type prov:Entity ;
-    rdf:type schema:Thing ;
-    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
-    schema:name "(2022)"@und .
-
-<https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282023%29> rdf:type prov:Entity ;
-    rdf:type schema:Thing ;
-    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
-    schema:name "(2023)"@und .
-
-<https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282023-24%29> rdf:type prov:Entity ;
-    rdf:type schema:Thing ;
-    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
-    schema:name "(2023-24)"@und .
-
-<https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282024%29> rdf:type prov:Entity ;
-    rdf:type schema:Thing ;
-    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
-    schema:name "(2024)"@und .
-
-<https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282025%29> rdf:type prov:Entity ;
-    rdf:type schema:Thing ;
-    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
-    schema:name "(2025)"@und .
-
-<https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/60px%7Clink%3DAvec%20classe> rdf:type prov:Entity ;
-    rdf:type schema:Thing ;
-    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
-    schema:name "60px|link=Avec classe"@und .
-
-<https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/60px%7Clink%3DDoggy> rdf:type prov:Entity ;
-    rdf:type schema:Thing ;
-    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
-    schema:name "60px|link=Doggy"@und .
-
 <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Bris%25C3%25A9> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
@@ -53659,7 +53574,6 @@
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/wiki/Rhythm_%2B_Flow_France> ;
     schema:alternateName "Nouvelle École"@und ;
     schema:description "Rhythm + Flow France (known as Nouvelle École in France) is a French music reality television series on Netflix. Aya Nakamura will served as a judge for third season of the show which premiered on July 4, 2024 alongside rappers SCH and SDM." ;
-    schema:image <https://static.wikia.nocookie.net/ayanakamura/images/1/1c/Nouvelle_%C3%89cole_-_Saison_3_-_Teaser_Officiel_-_Aya_Nakamura%2C_SDM%2C_SCH_-_Netflix_France/revision/latest?cb=20240413062200> ;
     schema:name "Rhythm + Flow France"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/153> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/159> ;
@@ -53715,7 +53629,6 @@
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/wiki/The_Voice_:_La_plus_belle_voix> ;
     schema:description "The Voice: La plus belle voix is a French singing competition television series aired on TF1. It premiered during the spring television cycle on February 25, 2012. Aya Nakamura has appeared twice on the show, once in 2019, the other in 2023." ;
-    schema:image <https://static.wikia.nocookie.net/ayanakamura/images/5/55/Aya_Nakamura_et_Whitney_-_Djadja_-_Whitney_-_The_Voice_2019_-_Final/revision/latest?cb=20240303002524> ;
     schema:name "The Voice : La plus belle voix"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/song/aya_nakamura/267> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/song/aya_nakamura/290> ;
@@ -53958,7 +53871,6 @@
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/List_of_Performances> ;
     schema:description "This page contains a list of all BLACK PINK's performances." ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/9/91/BLACKPINK_-_%27%ED%9C%98%ED%8C%8C%EB%9E%8C%28WHISTLE%29%27_%27%EB%B6%88%EC%9E%A5%EB%82%9C_%28PLAYING_WITH_FIRE%29%27_in_2016_MELON_MUSIC_AWARDS/revision/latest?cb=20170415172125> ;
     schema:name "List of Performances"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/group/blackpink/96> .
 
@@ -54033,7 +53945,6 @@
 <https://w3id.org/contrepoint/id/page/blackpink/17451> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Jennie/Fancams> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/7/71/-%EC%98%88%EB%8A%A5%EC%97%B0%EA%B5%AC%EC%86%8C_%EC%A7%81%EC%BA%A0-_%EB%B8%94%EB%9E%99%ED%95%91%ED%81%AC_%EB%A7%88%EC%A7%80%EB%A7%89%EC%B2%98%EB%9F%BC_%EC%A0%9C%EB%8B%88_Focused_%40%EC%87%BC%21%EC%9D%8C%EC%95%85%EC%A4%91%EC%8B%AC_20170701_AS_IF_IT%27S_YOUR_LAST_BLACKPINK_JENNIE/revision/latest?cb=20210903090055> ;
     schema:name "Jennie/Fancams"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/175> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/28469> ;
@@ -54584,7 +54495,6 @@
 <https://w3id.org/contrepoint/id/page/blackpink/26853> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/R/Videos> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/1/1c/ROS%C3%89_-_COMING_SOON_TEASER/revision/latest?cb=20210125150400> ;
     schema:name "R/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/14421> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/14425> ;
@@ -54595,7 +54505,6 @@
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Square_One/Videos> ;
     schema:alternateName "SQUARE ONE/Videos"@und ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/a/a8/BLACKPINK_-_%27%ED%9C%98%ED%8C%8C%EB%9E%8C%27%28WHISTLE%29_M_V/revision/latest?cb=20170209215049> ;
     schema:name "Square One/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/105> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/748> ;
@@ -54619,7 +54528,6 @@
 <https://w3id.org/contrepoint/id/page/blackpink/26916> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Alter_Ego/Videos> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/c/c9/LISA_-_ALTER_EGO_%28Official_Album_Teaser%29/revision/latest?cb=20241124152715> ;
     schema:name "Alter Ego/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/26912> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/26914> ;
@@ -54641,7 +54549,6 @@
 <https://w3id.org/contrepoint/id/page/blackpink/26966> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/ME/Videos> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/f/f5/JISOO_-_VISUAL_FILM_-1/revision/latest?cb=20230315150810> ;
     schema:name "ME/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/26056> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/group/blackpink/96> ;
@@ -54665,7 +54572,6 @@
 <https://w3id.org/contrepoint/id/page/blackpink/27047> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Ruby/Videos> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/e/e5/JENNIE_-_Mantra_%28Official_Music_Video%29/revision/latest?cb=20250122115542> ;
     schema:name "Ruby/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/27038> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/27046> ;
@@ -54682,7 +54588,6 @@
 <https://w3id.org/contrepoint/id/page/blackpink/27049> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Mantra/Videos> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/9/90/JENNIE_-_%27Mantra%27_Official_MV_Teaser/revision/latest?cb=20250122120017> ;
     schema:name "Mantra/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/27048> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/song/blackpink/26727> .
@@ -54703,7 +54608,6 @@
 <https://w3id.org/contrepoint/id/page/blackpink/27058> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Amortage/Videos> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/9/9c/JISOO_-_earthquake_%28Official_Music_Video%29/revision/latest?cb=20250216231307> ;
     schema:name "Amortage/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/27056> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/27057> ;
@@ -54713,7 +54617,6 @@
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Solo/Videos> ;
     schema:alternateName "SOLO/Videos"@und ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/b/b7/JENNIE_-_%27SOLO%27_TEASER_VIDEO_-1/revision/latest?cb=20250301205824> ;
     schema:name "Solo/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/26887> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/7583> ;
@@ -54802,7 +54705,6 @@
 <https://w3id.org/contrepoint/id/page/blackpink/27439> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/The_Ruby_Experience/Videos> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/a/a9/BLACKPINK_JENNIE_-_INTRO-_Jane_FKJ_%26_start_a_war_fancam_at_The_Ruby_Experience_LA_Day_1_%2803-06-25%29/revision/latest?cb=20260108104647> ;
     schema:name "The Ruby Experience/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/27438> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/tour/blackpink/27424> .
@@ -54826,7 +54728,6 @@
 <https://w3id.org/contrepoint/id/page/blackpink/27501> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Jenchella/Videos> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/a/ad/-4K-_Jennie_at_Coachella_2025_-_Filter_%28intro%29/revision/latest?cb=20260112052528> ;
     schema:name "Jenchella/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/event/blackpink/27470> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/27471> .
@@ -54842,7 +54743,6 @@
 <https://w3id.org/contrepoint/id/page/blackpink/27572> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Coachella_2023/Videos> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/a/a4/Blackpink_Coachella_2023_Weekend_1_-_Pink_Venom_%28Intro%29/revision/latest?cb=20260119044359> ;
     schema:name "Coachella 2023/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/event/blackpink/27544> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/27554> .
@@ -54876,7 +54776,6 @@
 <https://w3id.org/contrepoint/id/page/blackpink/27692> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Deadline/Videos> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/0/05/READY_TO_JUMP%3F/revision/latest?cb=20260324002959> ;
     schema:name "Deadline/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/27511> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/27632> ;
@@ -54940,7 +54839,6 @@
 <https://w3id.org/contrepoint/id/page/blackpink/28019> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Fallen_Angel/Videos> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/b/b3/JENNIE_-_Less_than_a_Lover_%28Official_Video%29/revision/latest?cb=20260829103040> ;
     schema:name "Fallen Angel/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/28006> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/28012> ;
@@ -55026,7 +54924,6 @@
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Square_Up/Videos> ;
     schema:alternateName "SQUARE UP/Videos"@und ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/1/1f/BLACKPINK_-_%27SQUARE_UP%27_JISOO_MOVING_POSTER/revision/latest?cb=20180607000356> ;
     schema:name "Square Up/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/4897> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/4934> ;
@@ -55049,7 +54946,6 @@
 <https://w3id.org/contrepoint/id/page/blackpink/28286> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/BLACKPINK_(album)/Videos> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/7/71/BLACKPINK_JAPAN_DEBUT_MINI_ALBUM_TRAILER/revision/latest?cb=20170825111555> ;
     schema:name "BLACKPINK (album)/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/2728> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/group/blackpink/96> ;
@@ -55064,7 +54960,6 @@
 <https://w3id.org/contrepoint/id/page/blackpink/28287> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/How_You_Like_That/Videos> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/7/76/BLACKPINK_-_%27How_You_Like_That%27_Concept_Teaser_Video/revision/latest?cb=20200621010307> ;
     schema:name "How You Like That/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/10987> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/10988> .
@@ -55073,7 +54968,6 @@
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/BLACKPINK:_The_Game/Videos> ;
     schema:alternateName "BLACKPINK THE GAME/Videos"@und ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/4/43/Lucky_Confiseur_Jennie_BLACKPINK_THE_GAME_Animation.mp4/revision/latest?cb=20260529111502> ;
     schema:name "BLACKPINK: The Game/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/app/blackpink/27721> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/27729> .
@@ -55082,7 +54976,6 @@
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Square_Two/Videos> ;
     schema:alternateName "SQUARE TWO/Videos"@und ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/d/d5/161116_-_BLACK_PINK_-_Whistle_and_Playing_With_Fire_%28AAA_Asia_Artist_Awards%29/revision/latest?cb=20210208074551> ;
     schema:name "Square Two/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/107> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/321> ;
@@ -55093,7 +54986,6 @@
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Kill_This_Love/Videos> ;
     schema:alternateName "Kill This Love (EP)/Videos"@und ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/0/0e/BLACKPINK_-_%27Kill_This_Love%27_M_V/revision/latest?cb=20190404150412> ;
     schema:name "Kill This Love/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/9089> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/9090> ;
@@ -55106,7 +54998,6 @@
 <https://w3id.org/contrepoint/id/page/blackpink/28295> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Kill_This_Love_-JP_Ver.-/Videos> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/e/e4/BLACKPINK_%E2%80%90_Kill_This_Love_-JP_Ver.-_Live_at_BLACKPINK_2019-2020_WORLD_TOUR_IN_YOUR_AREA-TOKYO_DOME-/revision/latest?cb=20200505004520> ;
     schema:name "Kill This Love -JP Ver.-/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/10093> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/9089> ;
@@ -55117,7 +55008,6 @@
 <https://w3id.org/contrepoint/id/page/blackpink/28296> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/The_Album/Videos> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/1/12/BLACKPINK_-_%27How_You_Like_That%27_M_V/revision/latest?cb=20200626084826> ;
     schema:name "The Album/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/10987> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/11406> ;
@@ -55132,7 +55022,6 @@
 <https://w3id.org/contrepoint/id/page/blackpink/28297> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/The_Album_-JP_Ver.-/Videos> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/0/0c/BLACKPINK_%C2%AD-_JAPAN_1st_FULL_ALBUM_%E3%80%8CTHE_ALBUM_-JP_Ver.-%E3%80%8D/revision/latest?cb=20210602090747> ;
     schema:name "The Album -JP Ver.-/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/18228> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/18949> .
@@ -55140,7 +55029,6 @@
 <https://w3id.org/contrepoint/id/page/blackpink/28298> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Born_Pink/Videos> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/3/31/BLACKPINK_-_%27Pink_Venom%27_JISOO_Concept_Teaser/revision/latest?cb=20220811150119> ;
     schema:name "Born Pink/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/23709> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/23711> ;
@@ -55199,7 +55087,6 @@
 <https://w3id.org/contrepoint/id/page/blackpink/28441> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Click/Videos> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/1/14/JISOO_-_CLICK_%28Official_MV%29/revision/latest?cb=20261110095314> ;
     schema:name "Click/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/28071> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/28063> .
@@ -55207,7 +55094,6 @@
 <https://w3id.org/contrepoint/id/page/blackpink/28442> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Jisoo_Debut_Album/Videos> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/1/14/JISOO_-_CLICK_%28Official_MV%29/revision/latest?cb=20261110095314> ;
     schema:name "Jisoo Debut Album/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/28268> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/28434> ;
@@ -55217,7 +55103,6 @@
 <https://w3id.org/contrepoint/id/page/blackpink/28444> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Me/Videos> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/1/1b/JISOO_-_%27%EA%BD%83%28FLOWER%29%27_M-V/revision/latest?cb=20230331033836> ;
     schema:name "Me/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/26056> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/26065> .
@@ -55726,7 +55611,6 @@
 <https://w3id.org/contrepoint/id/page/blackpink/29327> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/On_The_Ground/Videos> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/b/b8/ROS%C3%89_-_%27On_The_Ground%27_M-V_TEASER/revision/latest?cb=20210307150142> ;
     schema:name "On The Ground/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/14530> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/song/blackpink/14492> .
@@ -55734,14 +55618,12 @@
 <https://w3id.org/contrepoint/id/page/blackpink/29328> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Gone/Videos> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/1/1c/ROS%C3%89_-_%27Gone%27_M-V/revision/latest?cb=20210404151459> ;
     schema:name "Gone/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/song/blackpink/14493> .
 
 <https://w3id.org/contrepoint/id/page/blackpink/29386> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Press_Play/Videos> ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/9/93/LISA_-_SaWaDiKa_%28Official_Music_Video%29/revision/latest?cb=20261130105318> ;
     schema:name "Press Play/Videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/blackpink/28048> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/blackpink/28134> ;
@@ -56202,7 +56084,6 @@
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://shania-twain.fandom.com/wiki/Music_videos> ;
     schema:description "Here is a list of all the music videos Shania Twain has made and information about them. +DebutVideoTitleInformation\"What Made You Say That\"The music video of the lead single from her debut album.\"Dance With The One That Brought You\"The video is set in a country bar in two time frames, the present and roughly 40 years prior.\"You Lay A Whole Lot A Love On Me\" +The Woman In MeVideoTitleInformation\"Whose Bed Have Your Boots Been Under\"The video is available on Twain's DVD The Platinum Collection.\"Any Man Of Mine\"The Video Version is available on Twain's DVD The Platinum Collection.\"The Woman In Me (Needs The Man In You)\"The video is available on Twain's DVD The Platinum Collection.\"(If You're Not In It for Love) I'm Outta Here!\"The 'Album Version' video is available on Twain's DVD The Platinum Collection, while the 'Mutt Lange Mix' video is available on iTunes, VEVO and YouTube. \"You Win My LoveThe 'Mutt Lange Mix' version is available on Twain's DVD The Platinum Collection, while the 'Album Version' is available on YouTube.\"No One Needs To Know\"The 'Performance Only' version of the video is available on Twain's DVD The Platinum Collection.\"Home Ain't Where His Heart Is (Anymore)\"The video is shot in black and white with occasional tinted shots and is available on Twain's DVD The Platinum Collection.\"God Bless The Child\"\"God Bless the Child\" is one of Twain's least-viewed videos on YouTube, with just over 3.4 million views as of October 2020. +Come On OverVideoTitleInformation\"Love Gets Me Every Time\"The video is available on Twain's compilations Come On Over: Video Collection (1999) and The Platinum Collection (2001).\"Don't Be Stupid (You Know I Love You)\"The 'Original Album Version' is available on Twain's compilations Come On Over: Video Collection (1999) and The Platinum Collection (2001). The 'Dance Mix' version is available on iTunes and YouTube.\"You're Still The One\"It won Best Country Clip at the 1998 Billboard Music Video Awards and was nominated for Best Female Video at the 1998 MTV Video Music Awards.\"From This Moment On\"The version shown on Twain's video compilations Come On Over: Video Collection (1999) and The Platinum Collection (2001) adds a short outtake after the video, showing Twain accidentally breaking off a doorknob as she attempts to open a door.\"When\"\"When\" is the only video from Twain's first three albums to not be included on her compilations Come On Over: Video Collection and The Platinum Collection, although the rare 'International Version' is available on select CD singles.\"That Don't Impress Me Much\"Two versions of the video were made, one with the 'Original Album Version', released to country channels, and the 'Dance Mix Edit' released to pop stations. The 'Original Album Version' of the video is available on Twain's compilations Come On Over: Video Collection (1999) and The Platinum Collection (2001). \"Man! I Feel Like A Woman\"The 'Alternate Mix' of the video is available on Twain's compilations Come On Over: Video Collection (1999) and The Platinum Collection (2001), though an alternate version of the video using the 'International Version' was used as a backdrop for Twain's performance of the song on her Top of the Pops special in 1999.\"You've Got A WayThe 'Notting Hill Remix' (Performance Only) version of the video is available on Twain's compilations Come On Over: Video Collection (1999) and The Platinum Collection (2001). +Up!VideoTitleInformation\"I'm Gonna Getcha Good!\"A behind the scenes making of the video, Shania in London: Making the Video, premiered on October 11, 2002 to CMT as well. The video was rumored to have costed six million dollars, which would have made it the most expensive music video at the time.\"Up!\"The video won the MuchMoreMusic Video of the Year Award at the 2003 MuchMusic Video Awards. Commercially it is available on select CD singles, the DVD-Audio version of Up! and at the iTunes Store.\"Ka-Ching!\"\"Ka-Ching!\" was released on YouTube in mid-2011.The video won the Female Video of the Year Award at the 2004 CMT Flameworthy Awards, and was nominated for Video of the Year at the 2003 Canadian Country Music Awards, but lost to another song by Twain, \"I'm Gonna Getcha Good!\". The video is available on select singles, and the DVD-Audio version of Up!.\"Thank You Baby! (For Makin' Someday Come So Soon)The video is available on select CD singles. It was uploaded to YouTube in October 2009.\"When You Kiss Me\"The alternate version, titled the 'One-Take Version', features Twain walking on a beach at night, with the camera performing one long take. Both videos are available on enhanced CD singles and the DVD single. +Greatest Hits!VideoTItleInformation\"Party For Two\"The country version was released to music stations such as CMT and GAC while the pop version was released to VH1, MuchMoreMusic, and other international stations. It proved to be a success, with the pop version won the MuchMusic Video Award for the MuchMoreMusic Video of the Year while the country version was nominated for Collaborative Video of the Year at the 2005 CMT Music Awards.\"Don't!\"In 2006, CMT Canada named \"Don't!\" the eighth sexiest country music video.\"I Ain't No Quitter\"The music video was released in 2005. +NowVideoTItleInformation\"Life's About To Get Good\"The video contains references to iconic fashion statements set by Twain in some of her previous videos, such as the \"Man! I Feel Like a Woman!\" and \"That Don't Impress Me Much\" outfits.\"Swingin' With My Eyes Closed\"The music video for \"Swingin' with My Eyes Closed\" was released on September 29, 2017, and depicts Twain in a large house with two couples performing dance routines.\"Soldier\"A music video for the song was released on July 2, 2018, honoring men who have served in the military +Queen Of MeVideoTitleInformation\"Waking Up Dreaming\"The music video for \"Waking Up Dreaming\" was released on September 23, 2022, and depicts Twain as a 80s rockstar performing the song in extravagant rock fantasy clothing. The video was directed by Isaac Rentz.\"Giddy Up!\"The official music video for \"Giddy Up!\" premiered on January 5, 2023. It was directed by Justin Marmorstein of Marmo Films and features dance scenes shot in multiple locations, including a diner, a bar, a grocery store, and a honky tonk. In each location, people break out into a choreographed dance. Twain promoted the video on social media by sharing a behind-the-scenes video of her attempting to work on an engine of a car." ;
-    schema:image <https://static.wikia.nocookie.net/shania-twain/images/8/86/Shania_Twain_-_What_Made_You_Say_That_%28Official_Music_Video%29/revision/latest?cb=20251213224459> ;
     schema:name "Music videos"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/song/shaniapedia/169> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/song/shaniapedia/172> ;
@@ -66706,7 +66587,6 @@
     schema:description "Youth With You Season 2 (Chinese: 青春有你2; pinyin: Qīngchūn yǒu nǐ 2) is the second season of the Chinese reality survival show, Youth With You. The show features 109 female trainees who compete to debut by performing dance and vocal covers. The show is hosted by KUN and broadcasted on iQiyi. It features Lalisa Manoban (dance), Jony J (rap), and Ella Chen (vocal) as the mentors." ;
     schema:endDate "2020-05-30"^^xsd:date ;
     schema:genre "Survival Show" ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/2/24/Clip-_LISA_becomes_a_tough_mentor_LISA%E5%8C%96%E8%BA%AB%E9%AD%94%E9%AC%BC%E5%AF%BC%E5%B8%88_-_YouthWithYou_-_%E9%9D%92%E6%98%A5%E6%9C%89%E4%BD%A02-_iQIYI/revision/latest?cb=20211128202433> ;
     schema:inLanguage "Chinese" ;
     schema:name "Youth With You Season 2"@und ;
     schema:numberOfEpisodes "23"^^xsd:integer ;
@@ -66760,7 +66640,6 @@
     schema:countryOfOrigin <https://w3id.org/contrepoint/id/name/blackpink/Country/United%20States> ;
     schema:description "The Idol is an American drama television series created by The Weeknd, Reza Fahim, and Sam Levinson for HBO. It premiered at the 2023 Cannes Film Festival, and first aired on June 4, 2023. On the show, Jennie plays the role of Dyanne. The show is rated for mature audiences only." ;
     schema:genre "Drama" ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/9/95/The_Idol_-_Official_Teaser_-_HBO-2/revision/latest?cb=20220717222529> ;
     schema:inLanguage "English" ;
     schema:name "The Idol"@und ;
     schema:numberOfEpisodes "6"^^xsd:integer ;
@@ -66901,7 +66780,6 @@
     schema:director <https://w3id.org/contrepoint/id/name/blackpink/Person/Mun%20Min-jeong%20%28%EB%AC%B8%EB%AF%BC%EC%A0%95%29> ;
     schema:director <https://w3id.org/contrepoint/id/name/blackpink/Person/Yun%20Yeo-jun%20%28%EC%9C%A4%EC%97%AC%EC%A4%80%29> ;
     schema:genre "Reality Television" ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/d/df/4%EA%B0%9C%EA%B5%AD%EC%96%B4_%EB%8A%A5%EB%A0%A5%EC%9E%90%28%21%29_%EB%A6%AC%EC%82%AC%EC%9D%98_%EC%88%98%EC%A4%80%EA%B8%89_%EC%99%B8%EA%B5%AD%EC%96%B4_%EC%8B%A4%EB%A0%A5%2C_%EB%8B%88%ED%98%BC%EA%B3%A0_%EC%A1%B0%EB%98%90%21_%EC%95%84%EB%8A%94_%ED%98%95%EB%8B%98_87%ED%9A%8C/revision/latest?cb=20170826163350> ;
     schema:inLanguage "Korean" ;
     schema:name "Knowing Bros"@und ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/group/blackpink/96> .
@@ -66946,7 +66824,6 @@
     schema:description "BLACKPINK Diaries is a series of videos that are uploaded on BLACKPINK's official YouTube channel, showing exclusive moments through the world tour. The first episode was uploaded on Saturday, February 16 at 4:00PM KST. The last episode was uploaded on October 26, 2019." ;
     schema:endDate "2019-10-26"^^xsd:date ;
     schema:genre "Reality show" ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/4/46/BLACKPINK_-_%27BLACKPINK_DIARIES%27_EP.1/revision/latest?cb=20190216225703> ;
     schema:inLanguage "Korean" ;
     schema:name "BLACKPINK DIARIES"@und ;
     schema:numberOfEpisodes "16"^^xsd:integer ;
@@ -66988,10 +66865,8 @@
     schema:image <https://static.wikia.nocookie.net/ayanakamura/images/7/7e/J%27ai_mal..._%28Part_1%29_cover.jpg/revision/latest?cb=20240222011734> ;
     schema:name "J'ai mal (Part 1)"@und ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Seysey> ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282015%29> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Bris%25C3%25A9> ;
     cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Karma%20%22> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282014%29> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/aya_nakamura/198> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/aya_nakamura/347> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/person/aya_nakamura/145> ;
@@ -67042,11 +66917,7 @@
     schema:name "Hypé"@und ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Chef%20Bandit> ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Josh> ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282024%29> ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/60px%7Clink%3DDoggy> ;
     cp:nextItem <https://w3id.org/contrepoint/id/song/aya_nakamura/264> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282024%29> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/60px%7Clink%3DAvec%20classe> ;
     cp:previousItem <https://w3id.org/contrepoint/id/song/aya_nakamura/226> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/org/aya_nakamura/243> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/aya_nakamura/198> ;
@@ -67099,8 +66970,6 @@
     schema:name "Avec classe"@und ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Trinix> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Hyp%C3%A9%20%28Remix%29%20%22> ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282024%29> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282024%29> ;
     cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Hyp%25C3%25A9> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/aya_nakamura/198> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/aya_nakamura/347> ;
@@ -67145,7 +67014,6 @@
     schema:description "\"Chaleur\" is a song by Werenoi featuring Aya Nakamura from his second studio album, Pyramide. It was released February 16, 2016 through PLR Music and PGP Records." ;
     schema:genre "French rap" ;
     schema:genre "pop" ;
-    schema:image <https://ayanakamura.fandom.com/wiki/File:Werenoi_(ft._Aya_Nakamura)_-_Chaleur_(Visualizer)> ;
     schema:image <https://static.wikia.nocookie.net/ayanakamura/images/a/ab/Werenoi_Pyramide_cover.jpg/revision/latest?cb=20240224222445> ;
     schema:name "Chaleur"@und ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Floow%20On%20The%20Track> ;
@@ -67455,10 +67323,8 @@
     schema:image <https://static.wikia.nocookie.net/ayanakamura/images/f/fb/Doggy_cover.jpg/revision/latest?cb=20240329000746> ;
     schema:name "Doggy"@und ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Chef%20Bandit> ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282024%29> ;
     cp:nextItem <https://w3id.org/contrepoint/id/song/aya_nakamura/387> ;
     cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Hyp%C3%A9%20%28Remix%29%20%22> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282024%29> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/159> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/org/aya_nakamura/243> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/aya_nakamura/198> ;
@@ -67558,10 +67424,8 @@
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Dany%20Synth%C3%A9> ;
     schema:publication <https://w3id.org/contrepoint/id/publication/aya_nakamura/153/single-2> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20J%27ai%20mal%20%28Part%202%29%20%22> ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282016%29> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Super%20h%25C3%25A9ros> ;
     cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Sorry%20%22> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282016%29> ;
     cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Super%20h%25C3%25A9ros> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/153> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/org/aya_nakamura/243> ;
@@ -67614,9 +67478,7 @@
     schema:publication <https://w3id.org/contrepoint/id/publication/aya_nakamura/153/single-1> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Fuego%20%22> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Love%20d%27un%20voyou%20%22> ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282015%29> ;
     cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20R%C3%A9ponds%20%22> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282014%29> ;
     cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/J%2527ai%20mal%20%28Part%201%29> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/153> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/org/aya_nakamura/243> ;
@@ -67679,15 +67541,11 @@
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Jolie%20nana%20%22> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Pompom%20%22> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Pourquoi%20tu%20forces%20%22> ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282018%29> ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282020%29> ;
     cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%2040%25%20%22> ;
     cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Djadja%20%22> ;
     cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Djadja%20%28Loredana%20Remix%29%20%22> ;
     cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20La%20dot%20%22> ;
     cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Le%20pass%C3%A9%20%22> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282018%29> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282019%29> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/159> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/org/aya_nakamura/243> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/aya_nakamura/198> ;
@@ -67740,9 +67598,7 @@
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Maximilien%20Silva> ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Seny%20Silva> ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Shiruken%20Music> ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282023%29> ;
     cp:nextItem <https://w3id.org/contrepoint/id/song/aya_nakamura/310> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282022%29> ;
     cp:previousItem <https://w3id.org/contrepoint/id/song/aya_nakamura/309> ;
     cp:previousItem <https://w3id.org/contrepoint/id/song/aya_nakamura/311> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/200> ;
@@ -67796,11 +67652,9 @@
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Hard%20Level> ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Shiruken%20Music> ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Vladimir%20Boudnikoff> ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282023%29> ;
     cp:nextItem <https://w3id.org/contrepoint/id/song/aya_nakamura/308> ;
     cp:nextItem <https://w3id.org/contrepoint/id/song/aya_nakamura/312> ;
     cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Contvct%20%28Remix%29%20%22> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282022%29> ;
     cp:previousItem <https://w3id.org/contrepoint/id/song/aya_nakamura/310> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/200> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/org/aya_nakamura/243> ;
@@ -67853,9 +67707,7 @@
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Shiruken%20Music> ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Vladimir%20Boudnikoff> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Djo%20%22> ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282023%29> ;
     cp:nextItem <https://w3id.org/contrepoint/id/song/aya_nakamura/309> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282023%29> ;
     cp:previousItem <https://w3id.org/contrepoint/id/song/aya_nakamura/308> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/200> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/org/aya_nakamura/243> ;
@@ -68111,11 +67963,9 @@
     schema:name "Copines"@und ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Julio%20Masidi> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20La%20dot%20%22> ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282018%29> ;
     cp:nextItem <https://w3id.org/contrepoint/id/song/aya_nakamura/438> ;
     cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Comme%20ci%20comme%20%C3%A7a%20%22> ;
     cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Pompom%20%22> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282018%29> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/159> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/org/aya_nakamura/243> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/aya_nakamura/198> ;
@@ -68169,9 +68019,7 @@
     schema:publication <https://w3id.org/contrepoint/id/publication/aya_nakamura/153/single-4> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Oumou%20Sangar%C3%A9%20%22> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Soir%C3%A9e%20parisienne%20%22> ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282017%29> ;
     cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Je%20n%27ai%20pas%20besoin%20de%20toi%20%22> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282017%29> ;
     cp:previousItem <https://w3id.org/contrepoint/id/song/aya_nakamura/386> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/153> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/org/aya_nakamura/243> ;
@@ -68218,7 +68066,6 @@
     schema:creator <https://w3id.org/contrepoint/id/person/aya_nakamura/145> ;
     schema:description "\"Angela\" is the opening track of Aya Nakamura's debut studio album, Journal intime. The song was released on November 3, 2017 through Rec. 118 as the sixth and final single from the album." ;
     schema:genre "R&B" ;
-    schema:image <https://ayanakamura.fandom.com/wiki/File:Aya_Nakamura_-_Angela_(Clip_officiel)> ;
     schema:image <https://static.wikia.nocookie.net/ayanakamura/images/6/6c/Journal_intime_cover.jpg/revision/latest?cb=20240219015109> ;
     schema:name "Angela"@und ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Christopher%20Ghenda> ;
@@ -68227,9 +68074,7 @@
     schema:publication <https://w3id.org/contrepoint/id/publication/aya_nakamura/153/single-6> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Drogu%C3%A9%20%22> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Oumou%20Sangar%C3%A9%20%22> ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282018%29> ;
     cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Moi%20je%20v%C3%A9rifie%20%22> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282017%29> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/153> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/org/aya_nakamura/243> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/aya_nakamura/198> ;
@@ -68280,11 +68125,9 @@
     schema:name "Super héros"@und ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Heezy%20Lee> ;
     schema:publication <https://w3id.org/contrepoint/id/publication/aya_nakamura/153/single-3> ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282017%29> ;
     cp:nextItem <https://w3id.org/contrepoint/id/song/aya_nakamura/273> ;
     cp:nextItem <https://w3id.org/contrepoint/id/song/aya_nakamura/386> ;
     cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Orphelin%20%22> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282016%29> ;
     cp:previousItem <https://w3id.org/contrepoint/id/song/aya_nakamura/273> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/153> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/org/aya_nakamura/243> ;
@@ -68335,9 +68178,7 @@
     schema:name "Bad Boy"@und ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/BoussBouss> ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Julio%20Masidi> ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282017%29> ;
     cp:nextItem <https://w3id.org/contrepoint/id/song/aya_nakamura/340> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282016%29> ;
     cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Super%20h%25C3%25A9ros> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/aya_nakamura/198> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/aya_nakamura/347> ;
@@ -68385,9 +68226,7 @@
     schema:name "Si Si"@und ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/DJ%20Leska> ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Seysey> ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282024%29> ;
     cp:nextItem <https://w3id.org/contrepoint/id/song/aya_nakamura/408> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282024%29> ;
     cp:previousItem <https://w3id.org/contrepoint/id/song/aya_nakamura/264> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/aya_nakamura/198> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/aya_nakamura/347> ;
@@ -68479,7 +68318,6 @@
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Seny%20Silva> ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Seysey> ;
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Starow> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282024%29> ;
     cp:previousItem <https://w3id.org/contrepoint/id/song/aya_nakamura/387> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/org/aya_nakamura/243> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/page/aya_nakamura/198> ;
@@ -68534,9 +68372,7 @@
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Vladimir%20Boundnikoff> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20%C3%87a%20fait%20mal%20%22> ;
     cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Je%20m%27en%20tape%20%22> ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282019%29> ;
     cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%22%20Dale%20x%20Love%20Therapy%20%22> ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282019%29> ;
     cp:previousItem <https://w3id.org/contrepoint/id/song/aya_nakamura/337> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/159> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/org/aya_nakamura/243> ;
@@ -69609,7 +69445,6 @@
     schema:creator <https://w3id.org/contrepoint/id/name/blackpink/Person/wishky> ;
     schema:description "\"Black\" is a song recorded by rapper G-Dragon of BIGBANG featuring Jennie before her debut as a BLACKPINK member. The song was released on automatic as the fourth track of G-Dragon's album Coup d'Etat." ;
     schema:genre "RπB" ;
-    schema:image <https://static.wikia.nocookie.net/blinks/images/5/5e/%EC%A7%80%EB%93%9C%EB%9E%98%EA%B3%A4_G-DRAGON_-_%EB%B8%94%EB%9E%99_BLACK%28Feat.Jennie_Kim%29_%40%EC%9D%B8%EA%B8%B0%EA%B0%80%EC%9A%94_inkigayo_130908/revision/latest?cb=20170430152234> ;
     schema:name "Black"@und ;
     schema:publication <https://w3id.org/contrepoint/id/publication/blackpink/1763/1763> ;
     cp:arranger <https://w3id.org/contrepoint/id/name/blackpink/Person/Automatic> ;
@@ -70948,6 +70783,7 @@
     rdf:type schema:MusicComposition ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/APT.> ;
     schema:creator <https://w3id.org/contrepoint/id/person/blackpink/101> ;
+    schema:description "\"APT.\" (short for Apartment) is a collaboration single by Rosé and American singer-songwriter Bruno Mars. It is a track from her first studio album rosie, and serves as the lead single. It was digitally pre-released on October 18, 2024 then released on December 6 on the album." ;
     schema:genre "Pop" ;
     schema:genre "alternative dance" ;
     schema:genre "pop rock" ;
@@ -75105,7 +74941,6 @@
     schema:description "\"Loser\" is a single recorded by South Korean boy group Big Bang. It was released digitally on May 1, 2015, by YG Entertainment, as the first single from Made and M, marking the first music release for the band since 2012. BLACK PINK performed a cover of the song on \"Kiss The Radio\"." ;
     schema:genre "Hip-hop" ;
     schema:genre "PBR&B" ;
-    schema:image <https://blackpink.fandom.com/wiki/File:BLACKPINK(%EB%B8%94%EB%9E%99%ED%95%91%ED%81%AC)_%27LOSER%27_%EB%9D%BC%EC%9D%B4%EB%B8%8C_LIVE_170704_%EC%9D%B4%ED%99%8D%EA%B8%B0%EC%9D%98_%ED%82%A4%EC%8A%A4_%EB%8D%94_%EB%9D%BC%EB%94%94%EC%98%A4> ;
     schema:name "Loser (Big Bang song)"@und ;
     schema:name "Loser"@und ;
     schema:publication <https://w3id.org/contrepoint/id/publication/blackpink/3080/3080> ;
@@ -75426,7 +75261,6 @@
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Electrical_Safety_Song> ;
     schema:creator <https://w3id.org/contrepoint/id/name/blackpink/Person/SBS> ;
     schema:description "\"Electrical Safety Song\" (Korean: 전기안전송) is a song recorded by South Korean girl group BLACKPINK. The song was recorded during As If It's Your Last promotions and was released through SBS Inkigayo on August 13, 2017." ;
-    schema:image <https://blackpink.fandom.com/wiki/File:BLACKPINK(%EB%B8%94%EB%9E%99%ED%95%91%ED%81%AC)_-_%EC%A0%84%EA%B8%B0%EC%95%88%EC%A0%84%EC%86%A1_@%EC%9D%B8%EA%B8%B0%EA%B0%80%EC%9A%94_Inkigayo_20170813> ;
     schema:name "Electrical Safety Song"@und ;
     schema:publication <https://w3id.org/contrepoint/id/publication/blackpink/4953/4953> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/group/blackpink/96> ;
@@ -78033,7 +77867,6 @@
     schema:producer <https://w3id.org/contrepoint/id/org/aya_nakamura/243> ;
     schema:startDate "2023-05-21"^^xsd:date ;
     cp:legCount "5" ;
-    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282019%29> ;
     cp:previousItem <https://w3id.org/contrepoint/id/tour/aya_nakamura/230> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/153> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/159> ;
@@ -78102,7 +77935,6 @@
     schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Skyrock> ;
     schema:producer <https://w3id.org/contrepoint/id/org/aya_nakamura/243> ;
     schema:startDate "2019-03-30"^^xsd:date ;
-    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/%282023-24%29> ;
     cp:nextItem <https://w3id.org/contrepoint/id/tour/aya_nakamura/146> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/153> ;
     cp:relatedEntity <https://w3id.org/contrepoint/id/album/aya_nakamura/159> ;

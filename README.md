@@ -8,3 +8,10 @@ A Knowledge Graph built from different music wikis, inspired by how DBpedia/YAGO
 - [BLACKPINK Wiki](https://blackpink.fandom.com/)
 - [Aya Nakamura Wiki](https://ayanakamura.fandom.com/)
 - [MusicBrainz](https://musicbrainz.org/)
+
+## Linked Data
+
+- [Shania Twain](https://erdemonal.github.io/contrepoint/id/person/shaniapedia/161.html)
+- [BLACKPINK](https://erdemonal.github.io/contrepoint/id/group/blackpink/96.html)
+- [Aya Nakamura](https://erdemonal.github.io/contrepoint/id/person/aya_nakamura/145.html)
+- [SPARQL Explorer](https://erdemonal.github.io/contrepoint/explorer/)

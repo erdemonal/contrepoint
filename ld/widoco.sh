@@ -187,6 +187,35 @@ for lang, figure in diagrams.items():
             raise SystemExit(f"Overview section {overview} has no insertion point")
         overview.write_text(text.replace(marker, figure + marker, 1), encoding="utf-8")
 
+explore = {
+    "en": (
+        "<h3>Explore the knowledge graph</h3>\n"
+        "<p>"
+        '<a href="https://w3id.org/contrepoint/id/person/shaniapedia/161">Shania Twain</a> · '
+        '<a href="https://w3id.org/contrepoint/id/group/blackpink/96">BLACKPINK</a> · '
+        '<a href="https://w3id.org/contrepoint/id/person/aya_nakamura/145">Aya Nakamura</a> · '
+        '<a href="https://erdemonal.github.io/contrepoint/explorer/">SPARQL Explorer</a>'
+        "</p>\n"
+    ),
+    "fr": (
+        "<h3>Explorer le graphe de connaissances</h3>\n"
+        "<p>"
+        '<a href="https://w3id.org/contrepoint/id/person/shaniapedia/161">Shania Twain</a> · '
+        '<a href="https://w3id.org/contrepoint/id/group/blackpink/96">BLACKPINK</a> · '
+        '<a href="https://w3id.org/contrepoint/id/person/aya_nakamura/145">Aya Nakamura</a> · '
+        '<a href="https://erdemonal.github.io/contrepoint/explorer/">explorateur SPARQL</a>'
+        "</p>\n"
+    ),
+}
+for lang, block in explore.items():
+    overview = docs / "sections" / f"overview-{lang}.html"
+    text = overview.read_text(encoding="utf-8")
+    if "Explore the knowledge graph" not in text and "Explorer le graphe de connaissances" not in text:
+        marker = '<figure class="ontology-diagram">'
+        if marker not in text:
+            raise SystemExit(f"Overview section {overview} has no diagram")
+        overview.write_text(text.replace(marker, block + marker, 1), encoding="utf-8")
+
 if abstracts["en"]:
     (docs / "sections" / "abstract-en.html").write_text(
         f'<h2>Abstract</h2><span class="markdown">\n{abstracts["en"]}</span>\n',

@@ -215,12 +215,18 @@ def first_literal(relations: list[dict], iri: str, predicates: set[str]) -> str 
 def looks_like_image(url: str) -> bool:
     parsed = urllib.parse.urlparse(url)
     host = parsed.netloc.lower()
-    path = parsed.path.lower()
+    path = urllib.parse.unquote(parsed.path).lower()
+    if "/wiki/" in path:
+        return False
+    extensions = (".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg")
+    image_path = any(path.endswith(ext) or f"{ext}/" in path for ext in extensions)
     if host == "static.wikia.nocookie.net" or host.endswith(".wikia.nocookie.net"):
+        return image_path
+    if host == "upload.wikimedia.org":
+        return path.endswith(extensions)
+    if host == "i.scdn.co":
         return True
-    if host == "i.scdn.co" or path.startswith("/image/"):
-        return True
-    return path.endswith((".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg"))
+    return path.endswith(extensions)
 
 
 def image_url(iri: str, relations: list[dict]) -> str | None:
@@ -230,9 +236,15 @@ def image_url(iri: str, relations: list[dict]) -> str | None:
     for row in relations:
         if row["direction"]["value"] == "outgoing" and row["predicate"]["value"] == image_pred:
             candidates.append(row["object"])
+    ranked = []
     for term in candidates:
         if term["type"] == "uri" and looks_like_image(term["value"]):
-            return term["value"]
+            url = term["value"]
+            rank = 0 if "static.wikia.nocookie.net" in url else 1 if "upload.wikimedia.org" in url else 2
+            ranked.append((rank, url))
+    if ranked:
+        ranked.sort()
+        return ranked[0][1]
     for term in candidates:
         if term["type"] != "uri" or not term["value"].startswith(NAMESPACE):
             continue
@@ -384,15 +396,17 @@ DOC_TYPES = {
     ".woff2": "font/woff2",
     ".map": "application/json",
     ".txt": "text/plain; charset=utf-8",
+    ".wasm": "application/wasm",
 }
-DOC_FILES = {"/ontology.html", "/index-en.html", "/index-fr.html", "/diagram.svg"}
-DOC_PREFIXES = ("/resources/", "/sections/", "/webvowl/")
+DOC_FILES = {"/ontology.html", "/index-en.html", "/index-fr.html", "/diagram.svg", "/explorer", "/explorer/"}
+DOC_PREFIXES = ("/resources/", "/sections/", "/webvowl/", "/explorer/", "/data/")
 
 
 def documentation_file(path: str) -> Path | None:
     if path not in DOC_FILES and not path.startswith(DOC_PREFIXES):
         return None
-    target = (DOC_ROOT / path.lstrip("/")).resolve()
+    relative = "explorer/index.html" if path in {"/explorer", "/explorer/"} else path.lstrip("/")
+    target = (DOC_ROOT / relative).resolve()
     root = DOC_ROOT.resolve()
     if root not in target.parents or not target.is_file():
         return None

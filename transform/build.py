@@ -6,6 +6,7 @@ import re
 from html import unescape
 from pathlib import Path
 from urllib.parse import quote, unquote, urlparse
+from urllib.request import Request, urlopen
 
 import mwparserfromhell
 
@@ -35,7 +36,14 @@ MONTHS = {
     "october": 10, "nov": 11, "november": 11, "dec": 12, "december": 12,
 }
 FLAG_LANG = {"ko": "ko", "en": "en", "ja": "ja", "th": "th", "zh": "zh", "zh-cn": "zh"}
-LINK_RE = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]")
+LINK_RE = re.compile(r"\[\[([^\[\]]+)\]\]")
+WIKILINK_RE = LINK_RE
+FILE_PARAM_RE = re.compile(
+    r"^(?:\d+\s*px|thumb|thumbnail|frame|frameless|border|left|right|center|none|"
+    r"baseline|sub|super|top|text-top|middle|bottom|text-bottom|upright(?:=.*)?|"
+    r"link=.*|alt=.*|page=.*|class=.*|lang=.*)$",
+    re.I,
+)
 EXT_LINK_RE = re.compile(r"\[(https?://[^\]\s]+)(?:\s+([^\]]+))?\]")
 SAME_URLS = {"wikidata", "viaf", "official homepage", "wikipedia", "imdb", "discogs", "allmusic"}
 STATUS = {
@@ -133,6 +141,34 @@ def local(*parts: object) -> str:
     return CP + "id/" + "/".join(quote(str(part), safe="") for part in parts)
 
 
+def wikilink_parts(inner: str) -> tuple[str, str]:
+    parts = [part.strip() for part in (inner or "").split("|")]
+    target = parts[0]
+    params = parts[1:]
+    prefix = target.split(":", 1)[0].casefold()
+    if prefix in {"file", "image", "media"}:
+        link = ""
+        caption = ""
+        for param in params:
+            if param.casefold().startswith("link="):
+                link = param.split("=", 1)[1].strip()
+            elif param and not FILE_PARAM_RE.match(param):
+                caption = param
+        chosen = link or caption
+        return chosen, chosen
+    label = params[-1] if params else target
+    return target.split("#", 1)[0].strip(), (label or target).strip()
+
+
+def wikilink_text(inner: str) -> str:
+    _target, label = wikilink_parts(inner)
+    return label
+
+
+def wikilinks(value: str) -> list[tuple[str, str]]:
+    return [wikilink_parts(match.group(1)) for match in WIKILINK_RE.finditer(value or "")]
+
+
 def plain(value: str) -> str:
     text = unescape(value or "")
     text = re.sub(
@@ -142,7 +178,7 @@ def plain(value: str) -> str:
         flags=re.I,
     )
     text = re.sub(r"<!--.*?-->", " ", text, flags=re.S)
-    text = LINK_RE.sub(lambda match: (match.group(2) or match.group(1)).strip(), text)
+    text = WIKILINK_RE.sub(lambda match: wikilink_text(match.group(1)), text)
     text = re.sub(r"\{\{[^{}]*\}\}", " ", text)
     text = re.sub(r"<br\s*/?>", "\n", text, flags=re.I)
     text = re.sub(r"<[^>]+>", " ", text)
@@ -174,10 +210,16 @@ CHROME_MARKERS = (
 
 def lead_wikitext(wikitext: str) -> str:
     lines: list[str] = []
+    depth = 0
     for line in (wikitext or "").splitlines():
-        if re.match(r"^\s*={2,}", line) or re.match(r"^\s*<(?:tabber|gallery)\b", line, re.I):
+        if depth <= 0 and (
+            re.match(r"^\s*={2,}", line) or re.match(r"^\s*<(?:tabber|gallery)\b", line, re.I)
+        ):
             break
         lines.append(line)
+        depth += line.count("{{") - line.count("}}")
+        if depth < 0:
+            depth = 0
     return "\n".join(lines)
 
 
@@ -288,6 +330,14 @@ def split_outside_parens(text: str) -> list[str]:
     if buffer:
         output.append("".join(buffer).strip())
     return [part for part in output if part]
+
+
+YEAR_ANNOTATION_RE = re.compile(r"^\(\s*\d{4}(?:\s*[-–]\s*\d{2,4})?\s*\)$")
+
+
+def chronology_text(value: str) -> str:
+    kept = [part for part in chunks(value) if not YEAR_ANNOTATION_RE.match(plain(part))]
+    return "\n".join(kept)
 
 
 def chunks(value: str, commas: bool = False) -> list[str]:
@@ -521,9 +571,13 @@ def verified_pageimage(page: dict) -> str | None:
     parsed = urlparse(url)
     host = parsed.netloc.lower()
     path = unquote(parsed.path).lower()
-    image_host = host == "static.wikia.nocookie.net" or host.endswith(".wikia.nocookie.net")
-    image_path = path.endswith((".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg"))
-    if not image_host and not image_path:
+    if "/wiki/" in path:
+        return None
+    image_path = any(
+        path.endswith(ext) or f"{ext}/" in path
+        for ext in (".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg")
+    )
+    if not image_path:
         return None
     name = str(info.get("name") or "").replace(" ", "_")
     if name and name.casefold() not in unquote(url).replace(" ", "_").casefold():
@@ -535,6 +589,66 @@ def verified_pageimage(page: dict) -> str | None:
     if height is not None and (not isinstance(height, int) or height <= 0):
         return None
     return url
+
+
+IMAGE_CACHE = ROOT / ".cache" / "resolved-images.json"
+USER_AGENT = "Contrepoint/1.0 (+https://github.com/erdemonal/contrepoint)"
+IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg")
+
+
+def direct_image_url(url: str) -> bool:
+    parsed = urlparse(url)
+    host = parsed.netloc.lower()
+    path = unquote(parsed.path).lower()
+    if "/wiki/" in path:
+        return False
+    image_path = any(path.endswith(ext) or f"{ext}/" in path for ext in IMAGE_EXTENSIONS)
+    if host == "static.wikia.nocookie.net" or host.endswith(".wikia.nocookie.net"):
+        return image_path
+    if host == "upload.wikimedia.org":
+        return path.endswith(IMAGE_EXTENSIONS)
+    return path.endswith(IMAGE_EXTENSIONS)
+
+
+def load_image_cache() -> dict[str, str]:
+    if not IMAGE_CACHE.exists():
+        return {}
+    try:
+        data = json.loads(IMAGE_CACHE.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def save_image_cache(cache: dict[str, str]) -> None:
+    IMAGE_CACHE.parent.mkdir(parents=True, exist_ok=True)
+    IMAGE_CACHE.write_text(json.dumps(cache, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def resolve_commons_image(url: str, cache: dict[str, str]) -> str | None:
+    if url in cache:
+        return cache[url] or None
+    parsed = urlparse(url)
+    name = unquote(parsed.path.rsplit("/", 1)[-1])
+    if name.lower().startswith("file:"):
+        name = name[5:]
+    request = Request(
+        "https://commons.wikimedia.org/wiki/Special:FilePath/" + quote(name),
+        headers={"User-Agent": USER_AGENT},
+        method="HEAD",
+    )
+    try:
+        with urlopen(request, timeout=30) as response:
+            final = response.geturl().split("?", 1)[0]
+            content_type = response.headers.get("Content-Type", "")
+    except Exception:
+        cache[url] = ""
+        return None
+    if direct_image_url(final) and content_type.startswith("image/"):
+        cache[url] = final
+        return final
+    cache[url] = ""
+    return None
 
 
 def external_target(value: str) -> bool:
@@ -701,9 +815,9 @@ def edition_lists(wikitext: str) -> list[tuple[str, list[tuple[str, int | None, 
             if not quoted:
                 continue
             raw_title = quoted.group(1)
-            linked = LINK_RE.search(line)
+            linked = wikilinks(line)
             if linked and re.match(r"\[https?://", raw_title.strip()):
-                title = display_text((linked.group(2) or linked.group(1)).strip())
+                title = display_text(linked[0][1] or linked[0][0])
             else:
                 title = display_text(raw_title)
             if not title or not re.search(r"[A-Za-z]", title):
@@ -871,8 +985,28 @@ class Builder:
         self.version_recordings: dict[tuple[str, int, str], str] = {}
         self.pending_combined: list[tuple[str, dict, dict[str, str], str, str]] = []
         self.media: dict[tuple[str, str], str] = {}
+        self.image_cache = load_image_cache()
         self.defaults: dict[tuple[str, str], dict[str, list[str]]] = {}
         self.linked_releases: set[str] = set()
+
+    def representative_image(self, url: str) -> str | None:
+        if direct_image_url(url):
+            return url
+        parsed = urlparse(url)
+        path = unquote(parsed.path)
+        if "/wiki/" not in path:
+            return None
+        title = path.split("/wiki/", 1)[1]
+        if title.casefold().startswith("file:"):
+            title = title[5:]
+        key = title.replace("_", " ").casefold()
+        for wiki in WIKIS:
+            found = self.media.get((wiki, key))
+            if found and direct_image_url(found):
+                return found
+        if parsed.netloc.lower() == "commons.wikimedia.org":
+            return resolve_commons_image(url, self.image_cache)
+        return None
 
     def add(self, subject: str, predicate: str, obj: str | None) -> None:
         self.graph.add(subject, predicate, obj)
@@ -998,7 +1132,7 @@ class Builder:
         found = []
         person = fallback == SCHEMA + "Person"
         for value in values:
-            links = LINK_RE.findall(value)
+            links = wikilinks(value)
             targets = links or [(value, value)]
             for target, label in targets:
                 text = person_name(label or target) if person else plain(label or target)
@@ -1538,11 +1672,13 @@ class Builder:
         ):
             for value in values(key):
                 link = link_for(key)
-                chosen = value if not link or external_target(link) else link
-                if "selflink" in chosen.casefold() or plain(chosen).casefold() == page["title"].casefold():
+                chosen = chronology_text(value if not link or external_target(link) else link)
+                if not chosen or "selflink" in chosen.casefold() or plain(chosen).casefold() == page["title"].casefold():
                     continue
                 if link and external_target(link):
-                    self.add(holder, predicate, self.ensure_named(wiki, plain(value), SCHEMA + "Thing"))
+                    name = plain(chronology_text(value))
+                    if name:
+                        self.add(holder, predicate, self.ensure_named(wiki, name, SCHEMA + "Thing"))
                     continue
                 for iri in self.referents(wiki, chosen, "primary", SCHEMA + "Thing"):
                     self.add(holder, predicate, iri)
@@ -1741,7 +1877,7 @@ class Builder:
             self.add(nodes["org"], SCHEMA + "legalName", literal(plain(text("legal"))))
         for key in ("website", "website_name", "website_link", "sns", "link", "links", "services"):
             for value in values(key):
-                for target, _label in LINK_RE.findall(value):
+                for target, _label in wikilinks(value):
                     if target.startswith("http"):
                         self.add(holder, SCHEMA + "url", target)
                 for address in re.findall(r"https?://[^\s\]|]+", value):
@@ -1782,7 +1918,9 @@ class Builder:
         def walk(node: object) -> None:
             if isinstance(node, dict):
                 if node.get("url") and node.get("source"):
-                    found.append((str(node["source"]).casefold(), str(node["url"]), str(node.get("caption") or "")))
+                    image = self.representative_image(str(node["url"]))
+                    if image:
+                        found.append((str(node["source"]).casefold(), image, str(node.get("caption") or "")))
                 for value in node.values():
                     walk(value)
             elif isinstance(node, list):
@@ -1898,14 +2036,16 @@ class Builder:
                 self.add(source, CP + "relatedEntity", target_nodes["primary"])
         for link in page.get("langlinks") or []:
             url = link.get("url")
-            if not url:
+            title = (link.get("title") or "").strip()
+            lang = link.get("lang") or ""
+            if not url or not title or not lang:
                 continue
             self.add(page["url"], SCHEMA + "relatedLink", url)
-            stub = local("lang", wiki, page["pageid"], link.get("lang") or "und")
+            stub = local("lang", wiki, page["pageid"], lang)
             self.typ(stub, SCHEMA + "Thing")
             self.derive(stub, page["url"])
-            self.label(stub, link.get("title") or "", link.get("lang") if language_tag(link.get("lang")) else None)
-            self.add(stub, SCHEMA + "inLanguage", literal(link.get("lang") or ""))
+            self.label(stub, title, lang if language_tag(lang) else None)
+            self.add(stub, SCHEMA + "inLanguage", literal(lang))
             self.add(source, CP + "languageCounterpart", stub)
         for item in page.get("extlinks") or []:
             url = item if isinstance(item, str) else item.get("url") if isinstance(item, dict) else ""
@@ -2159,7 +2299,10 @@ class Builder:
                     continue
                 predicate = SCHEMA + "sameAs" if relation.get("type", "").casefold() in SAME_URLS else SCHEMA + "url"
                 if relation.get("type") == "image":
-                    predicate = SCHEMA + "image"
+                    image = self.representative_image(url)
+                    if image:
+                        self.add(iri, SCHEMA + "image", image)
+                    continue
                 self.add(iri, predicate, url)
                 continue
             other_artist = relation.get("artist") or {}
@@ -2686,6 +2829,7 @@ def main() -> None:
     report = check(builder)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     builder.graph.write(str(args.output))
+    save_image_cache(builder.image_cache)
     print(json.dumps(report, indent=2))
 
 

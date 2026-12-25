@@ -102,6 +102,15 @@ def main() -> None:
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
     shutil.copyfile(ROOT / "ld" / "resource.css", OUT / "resource.css")
+    data_dir = OUT / "data"
+    data_dir.mkdir()
+    shutil.copyfile(ROOT / "data" / "rdf" / "contrepoint.ttl", data_dir / "contrepoint.ttl")
+    shutil.copyfile(ROOT / "ontology" / "ontology.ttl", data_dir / "ontology.ttl")
+    schema = ROOT / ".cache" / "schemaorg" / "schemaorg-current-https.ttl"
+    if not schema.is_file():
+        raise SystemExit("schema.org vocabulary is missing; run bash sparql/start.sh first")
+    shutil.copyfile(schema, data_dir / "schemaorg.ttl")
+    shutil.copytree(ROOT / "ld" / "explorer", OUT / "explorer")
     iris = local_iris()
     failures: list[str] = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:

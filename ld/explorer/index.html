@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contrepoint SPARQL Explorer</title>
+  <link rel="stylesheet" href="../resource.css">
+  <style>
+    #yasgui { max-width: 100%; overflow-x: auto; }
+    #yasgui .yasr, #yasgui .yasr_results, #yasgui .dataTables_wrapper, #yasgui table.dataTable { max-width: 100%; }
+    #yasgui .dataTables_wrapper { overflow-x: auto; }
+    #status[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <p><a href="../ontology.html">Ontology</a></p>
+  <h1>SPARQL Explorer</h1>
+  <p>Query the Contrepoint knowledge graph, ontology, and schema.org vocabulary in the browser. Select an example or write a SPARQL query.</p>
+  <p id="status">Starting…</p>
+  <p>
+    <label for="example-select">Example queries
+      <select id="example-select" disabled>
+        <option value="" disabled selected>Select a query</option>
+      </select>
+    </label>
+  </p>
+  <div id="yasgui"></div>
+  <p>Adapted from the <a href="https://github.com/maximelefrancois86/sosa-ssn-observatory">SOSA/SSN Usage Observatory</a>. See <a href="NOTICE">NOTICE</a> and <a href="LICENSE-MIT.txt">LICENSE-MIT.txt</a>.</p>
+  <script type="module" src="./app.js?v=20261225b"></script>
+</body>
+</html>
