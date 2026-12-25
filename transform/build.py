@@ -1794,39 +1794,46 @@ class Builder:
 
     def load(self) -> None:
         for wiki in WIKIS:
-            for line in (RAW / wiki / "pages.jsonl").open(encoding="utf-8"):
-                if not line.strip():
-                    continue
-                page = json.loads(line)
-                self.pages[(wiki, page["pageid"])] = page
-                self.by_exact[(wiki, page["title"])] = page["pageid"]
-                self.by_fold.setdefault((wiki, page["title"].casefold()), []).append(page["pageid"])
-        self.matches = [json.loads(line) for line in (RAW / "musicbrainz" / "matches.jsonl").open(encoding="utf-8")]
-        self.artists = [json.loads(line) for line in (RAW / "musicbrainz" / "artists.jsonl").open(encoding="utf-8")]
-        self.groups = [json.loads(line) for line in (RAW / "musicbrainz" / "release_groups.jsonl").open(encoding="utf-8")]
-        self.releases = [json.loads(line) for line in (RAW / "musicbrainz" / "releases.jsonl").open(encoding="utf-8")]
+            with (RAW / wiki / "pages.jsonl").open(encoding="utf-8") as handle:
+                for line in handle:
+                    if not line.strip():
+                        continue
+                    page = json.loads(line)
+                    self.pages[(wiki, page["pageid"])] = page
+                    self.by_exact[(wiki, page["title"])] = page["pageid"]
+                    self.by_fold.setdefault((wiki, page["title"].casefold()), []).append(page["pageid"])
+        with (RAW / "musicbrainz" / "matches.jsonl").open(encoding="utf-8") as handle:
+            self.matches = [json.loads(line) for line in handle]
+        with (RAW / "musicbrainz" / "artists.jsonl").open(encoding="utf-8") as handle:
+            self.artists = [json.loads(line) for line in handle]
+        with (RAW / "musicbrainz" / "release_groups.jsonl").open(encoding="utf-8") as handle:
+            self.groups = [json.loads(line) for line in handle]
+        with (RAW / "musicbrainz" / "releases.jsonl").open(encoding="utf-8") as handle:
+            self.releases = [json.loads(line) for line in handle]
         for wiki in WIKIS:
             path = RAW / wiki / "media.jsonl"
             if not path.exists():
                 continue
-            for line in path.open(encoding="utf-8"):
-                if not line.strip():
-                    continue
-                item = json.loads(line)
-                title = str(item.get("title") or "").removeprefix("File:").replace("_", " ").casefold()
-                if title and item.get("url"):
-                    self.media[(wiki, title)] = item["url"]
+            with path.open(encoding="utf-8") as handle:
+                for line in handle:
+                    if not line.strip():
+                        continue
+                    item = json.loads(line)
+                    title = str(item.get("title") or "").removeprefix("File:").replace("_", " ").casefold()
+                    if title and item.get("url"):
+                        self.media[(wiki, title)] = item["url"]
         for wiki in WIKIS:
             path = RAW / wiki / "templates.jsonl"
             if not path.exists():
                 continue
-            for line in path.open(encoding="utf-8"):
-                if not line.strip():
-                    continue
-                template = json.loads(line)
-                defaults = template_defaults(template.get("wikitext") or "")
-                if defaults:
-                    self.defaults[(wiki, template_name(template.get("title", "")))] = defaults
+            with path.open(encoding="utf-8") as handle:
+                for line in handle:
+                    if not line.strip():
+                        continue
+                    template = json.loads(line)
+                    defaults = template_defaults(template.get("wikitext") or "")
+                    if defaults:
+                        self.defaults[(wiki, template_name(template.get("title", "")))] = defaults
 
     def build_pages(self) -> None:
         self.allocate_pages()
