@@ -2,6 +2,10 @@
 
 A Knowledge Graph built from different music wikis, inspired by how DBpedia/YAGO are built from Wikipedia.
 
+## Architecture
+
+![Contrepoint system architecture](ontology/SystemArchitecture.svg)
+
 ## Sources
 
 - [Shaniapedia](https://shania-twain.fandom.com/)
