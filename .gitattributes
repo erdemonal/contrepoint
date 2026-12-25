@@ -1,2 +1,5 @@
 data/rdf/contrepoint.ttl linguist-generated
 shacl/validation-report.ttl linguist-generated
+ontology/ontology.ttl linguist-detectable=true linguist-language=Turtle
+shacl/shapes.ttl linguist-detectable=true linguist-language=Turtle
+sparql/*.rq linguist-detectable=true linguist-language=SPARQL

@@ -9,6 +9,14 @@ A Knowledge Graph built from different music wikis, inspired by how DBpedia/YAGO
 - [Aya Nakamura Wiki](https://ayanakamura.fandom.com/)
 - [MusicBrainz](https://musicbrainz.org/)
 
+## SPARQL
+
+```bash
+bash sparql/start.sh
+```
+
+Endpoint: `http://127.0.0.1:3030/contrepoint/sparql`
+
 ## Linked Data
 
 - [Shania Twain](https://erdemonal.github.io/contrepoint/id/person/shaniapedia/161.html)

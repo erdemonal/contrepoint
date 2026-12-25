@@ -1,6 +1,6 @@
-import { EXAMPLES, DEFAULT_EXAMPLE_ID, getExample } from "./examples.js?v=20261225b";
+import { EXAMPLES, DEFAULT_EXAMPLE_ID, getExample } from "./examples.js?v=20261225c";
 
-const ASSET_VERSION = "20261225b";
+const ASSET_VERSION = "20261225c";
 const YASGUI_VERSION = "4.2.28";
 const YASGUI_DOCS_URL = "https://github.com/TriplyDB/Yasgui/blob/master/docs/yasgui/index.md";
 

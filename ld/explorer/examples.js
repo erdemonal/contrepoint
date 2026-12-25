@@ -1,9 +1,9 @@
-export const DEFAULT_EXAMPLE_ID = "artists";
+export const DEFAULT_EXAMPLE_ID = "people-and-groups";
 
 export const EXAMPLES = [
   {
-    id: "artists",
-    title: "Artists",
+    id: "people-and-groups",
+    title: "People and groups",
     query: `PREFIX schema: <https://schema.org/>
 
 SELECT DISTINCT ?artist ?name
@@ -36,15 +36,17 @@ ORDER BY ?name
     id: "shania-albums",
     title: "Shania Twain albums",
     query: `PREFIX schema: <https://schema.org/>
-PREFIX cp: <https://w3id.org/contrepoint/>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
 
-SELECT DISTINCT ?album ?name
+SELECT ?album (MIN(?name) AS ?name)
 WHERE {
+  VALUES ?shania { <https://w3id.org/contrepoint/id/person/shaniapedia/161> }
+  ?shania (owl:sameAs|^owl:sameAs)* ?artist .
   ?album a schema:MusicAlbum ;
-         schema:name ?name ;
-         cp:relatedEntity <https://w3id.org/contrepoint/id/person/shaniapedia/161> .
-  FILTER(STRSTARTS(STR(?album), "https://w3id.org/contrepoint/id/album/shaniapedia/"))
+         schema:byArtist ?artist ;
+         schema:name ?name .
 }
+GROUP BY ?album
 ORDER BY ?name
 `,
   },
@@ -88,7 +90,6 @@ WHERE {
   BIND(IF(?predicate = owl:sameAs, ?rawObject, IF(BOUND(?rawObject), ?rawObject, ?entity)) AS ?object)
 }
 ORDER BY ?direction ?subject ?predicate ?object
-LIMIT 50
 `,
   },
   {

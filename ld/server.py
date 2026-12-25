@@ -314,7 +314,7 @@ def load_labels() -> None:
         kind = row["kind"]["value"]
         rank = label_rank(kind, row["text"].get("xml:lang"))
         current = chosen.get(iri)
-        if current is None or rank < current[0]:
+        if current is None or rank < current[0] or (rank == current[0] and text < current[1]):
             chosen[iri] = (rank, text)
     LABELS.clear()
     LABELS.update({iri: text for iri, (_rank, text) in chosen.items()})
@@ -526,7 +526,8 @@ def property_table(rows: list[tuple[str, list[str]]], value_header: str) -> str:
 
 def to_html(iri: str, classes: list[dict], relations: list[dict]) -> str:
     raw_title = (
-        first_literal(relations, iri, LABEL_PREDICATES)
+        resource_label(iri)
+        or first_literal(relations, iri, LABEL_PREDICATES)
         or iri.rsplit("/", 1)[-1]
         or iri
     )
