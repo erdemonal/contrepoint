@@ -48072,6 +48072,11 @@
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
     schema:name "Warner Music France"@und .
 
+<https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Afro%20B> rdf:type prov:Entity ;
+    rdf:type schema:Person ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
+    schema:name "Afro B"@und .
+
 <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Alexandre%20Oliny> rdf:type prov:Entity ;
     rdf:type schema:Person ;
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
@@ -48252,6 +48257,11 @@
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
     schema:name "Josh"@und .
 
+<https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Juan%20Luis> rdf:type prov:Entity ;
+    rdf:type schema:Person ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
+    schema:name "Juan Luis"@und .
+
 <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Julio%20Masidi> rdf:type prov:Entity ;
     rdf:type schema:Person ;
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
@@ -48286,6 +48296,16 @@
     rdf:type schema:Person ;
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
     schema:name "Le Side"@und .
+
+<https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Loredana> rdf:type prov:Entity ;
+    rdf:type schema:Person ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
+    schema:name "Loredana"@und .
+
+<https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Loredana%20Zefi> rdf:type prov:Entity ;
+    rdf:type schema:Person ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
+    schema:name "Loredana Zefi"@und .
 
 <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Loyal> rdf:type prov:Entity ;
     rdf:type schema:Person ;
@@ -48407,6 +48427,11 @@
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
     schema:name "Robin Waiss"@und .
 
+<https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Ross-Emmanuel%20Bayeto> rdf:type prov:Entity ;
+    rdf:type schema:Person ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
+    schema:name "Ross-Emmanuel Bayeto"@und .
+
 <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/S%C3%A9bastien%20Graux> rdf:type prov:Entity ;
     rdf:type schema:Person ;
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
@@ -48477,6 +48502,11 @@
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
     schema:name "Starow"@und .
 
+<https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Stiven%20Rojas> rdf:type prov:Entity ;
+    rdf:type schema:Person ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
+    schema:name "Stiven Rojas"@und .
+
 <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Tiakola> rdf:type prov:Entity ;
     rdf:type schema:Person ;
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
@@ -48501,6 +48531,11 @@
     rdf:type schema:Person ;
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
     schema:name "Van & Cleef"@und .
+
+<https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Vicente%20Barco> rdf:type prov:Entity ;
+    rdf:type schema:Person ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
+    schema:name "Vicente Barco"@und .
 
 <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Vladimir%20Boudnikoff> rdf:type prov:Entity ;
     rdf:type schema:Person ;
@@ -48687,6 +48722,11 @@
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
     schema:name "Ça fait mal"@und .
 
+<https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/40%25> rdf:type prov:Entity ;
+    rdf:type schema:Thing ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
+    schema:name "40%"@und .
+
 <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Biff> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
@@ -48722,10 +48762,52 @@
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
     schema:name "Dale x Love Therapy"@und .
 
-<https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Djadja%20%28Loredana%20Remix%29> rdf:type prov:Entity ;
+<https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Djadja%20%28Afro%20B%20Remix%29> rdf:type prov:Entity ;
+    rdf:type schema:MusicComposition ;
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
-    schema:name "Djadja (Loredana Remix)"@und .
+    schema:creator <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Le%20Side> ;
+    schema:creator <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Ross-Emmanuel%20Bayeto> ;
+    schema:creator <https://w3id.org/contrepoint/id/person/aya_nakamura/145> ;
+    schema:isBasedOn <https://w3id.org/contrepoint/id/song/aya_nakamura/290> ;
+    schema:name "Djadja (Afro B Remix)"@und ;
+    schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Alo%C3%AFs%20Zandry> ;
+    schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Le%20Side> ;
+    schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Vladimir%20Boudnikoff> ;
+    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Pourquoi%20tu%20forces> ;
+    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Djadja%20%28Loredana%20Remix%29> .
+
+<https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Djadja%20%28Loredana%20Remix%29> rdf:type prov:Entity ;
+    rdf:type schema:MusicComposition ;
+    rdf:type schema:Thing ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
+    schema:creator <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Le%20Side> ;
+    schema:creator <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Loredana%20Zefi> ;
+    schema:creator <https://w3id.org/contrepoint/id/person/aya_nakamura/145> ;
+    schema:isBasedOn <https://w3id.org/contrepoint/id/song/aya_nakamura/290> ;
+    schema:name "Djadja (Loredana Remix)"@und ;
+    schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Alo%C3%AFs%20Zandry> ;
+    schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Le%20Side> ;
+    schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Vladimir%20Boudnikoff> ;
+    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Djadja%20%28Afro%20B%20Remix%29> ;
+    cp:previousItem <https://w3id.org/contrepoint/id/song/aya_nakamura/290> .
+
+<https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Djadja%20%28Maluma%20Remix%29> rdf:type prov:Entity ;
+    rdf:type schema:MusicComposition ;
+    rdf:type schema:Thing ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
+    schema:creator <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Juan%20Luis> ;
+    schema:creator <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Le%20Side> ;
+    schema:creator <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Stiven%20Rojas> ;
+    schema:creator <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Vicente%20Barco> ;
+    schema:creator <https://w3id.org/contrepoint/id/person/aya_nakamura/145> ;
+    schema:isBasedOn <https://w3id.org/contrepoint/id/song/aya_nakamura/290> ;
+    schema:name "Djadja (Maluma Remix)"@und ;
+    schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Alo%C3%AFs%20Zandry> ;
+    schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Le%20Side> ;
+    schema:producer <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Vladimir%20Boudnikoff> ;
+    cp:nextItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Jolie%20nana> ;
+    cp:previousItem <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/40%25> .
 
 <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Djo> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
@@ -48824,6 +48906,11 @@
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
     schema:name "Pompom"@und .
+
+<https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Pourquoi%20tu%20forces> rdf:type prov:Entity ;
+    rdf:type schema:Thing ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/> ;
+    schema:name "Pourquoi tu forces"@und .
 
 <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/R%C3%A9ponds> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
@@ -49716,11 +49803,6 @@
     rdf:type schema:Person ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
     schema:name "Anthony Vilchis"@und .
-
-<https://w3id.org/contrepoint/id/name/blackpink/Person/Any%20Allen> rdf:type prov:Entity ;
-    rdf:type schema:Person ;
-    prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
-    schema:name "Any Allen"@und .
 
 <https://w3id.org/contrepoint/id/name/blackpink/Person/Anyma> rdf:type prov:Entity ;
     rdf:type schema:Person ;
@@ -51806,6 +51888,25 @@
     rdf:type schema:Thing ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
     schema:name "Intro : JANE with FKJ"@und .
+
+<https://w3id.org/contrepoint/id/name/blackpink/Thing/Like%20JENNIE%20-%20EDM%20Remix> rdf:type prov:Entity ;
+    rdf:type schema:MusicComposition ;
+    rdf:type schema:Thing ;
+    prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
+    schema:isBasedOn <https://w3id.org/contrepoint/id/song/blackpink/27672> ;
+    schema:name "Like JENNIE - EDM Remix"@und ;
+    cp:nextItem <https://w3id.org/contrepoint/id/song/blackpink/27673> ;
+    cp:previousItem <https://w3id.org/contrepoint/id/song/blackpink/27671> .
+
+<https://w3id.org/contrepoint/id/name/blackpink/Thing/Moonlit%20Floor%20%28Santa%20Baby%20Remix%29> rdf:type prov:Entity ;
+    rdf:type schema:MusicComposition ;
+    rdf:type schema:Thing ;
+    prov:wasDerivedFrom <https://blackpink.fandom.com/> ;
+    schema:isBasedOn <https://w3id.org/contrepoint/id/song/blackpink/26931> ;
+    schema:name "Moonlit Floor (Santa Baby Remix)"@und ;
+    schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/RyKeyz> ;
+    cp:nextItem <https://w3id.org/contrepoint/id/song/blackpink/27129> ;
+    cp:previousItem <https://w3id.org/contrepoint/id/song/blackpink/26930> .
 
 <https://w3id.org/contrepoint/id/name/blackpink/Thing/Only%20Look%20at%20Me> rdf:type prov:Entity ;
     rdf:type schema:Thing ;
@@ -58337,6 +58438,21 @@
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/wiki/Djadja> ;
     schema:startDate "2018-04-06"^^xsd:date .
 
+<https://w3id.org/contrepoint/id/publication/aya_nakamura/290/afro-b-remix> rdf:type prov:Entity ;
+    rdf:type schema:PublicationEvent ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/wiki/Djadja> ;
+    schema:startDate "2018-04-07"^^xsd:date .
+
+<https://w3id.org/contrepoint/id/publication/aya_nakamura/290/loredana-remix> rdf:type prov:Entity ;
+    rdf:type schema:PublicationEvent ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/wiki/Djadja> ;
+    schema:startDate "2018-04-07"^^xsd:date .
+
+<https://w3id.org/contrepoint/id/publication/aya_nakamura/290/maluma-remix> rdf:type prov:Entity ;
+    rdf:type schema:PublicationEvent ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/wiki/Djadja> ;
+    schema:startDate "2020-06-12"^^xsd:date .
+
 <https://w3id.org/contrepoint/id/publication/aya_nakamura/308/308> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://ayanakamura.fandom.com/wiki/Baby> ;
@@ -58787,6 +58903,11 @@
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Moonlit_Floor_(Kiss_Me)_(Santa_Baby_Remix)> ;
     schema:startDate "2024-11-29"^^xsd:date .
 
+<https://w3id.org/contrepoint/id/publication/blackpink/26931/remix> rdf:type prov:Entity ;
+    rdf:type schema:PublicationEvent ;
+    prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Moonlit_Floor_(Kiss_Me)_(Santa_Baby_Remix)> ;
+    schema:startDate "2024-11-29"^^xsd:date .
+
 <https://w3id.org/contrepoint/id/publication/blackpink/26984/26984> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Vampirehollie> ;
@@ -59073,6 +59194,11 @@
     schema:startDate "2026-03-07"^^xsd:date .
 
 <https://w3id.org/contrepoint/id/publication/blackpink/27672/27672> rdf:type prov:Entity ;
+    rdf:type schema:PublicationEvent ;
+    prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Like_JENNIE_(EDM_Remix)> ;
+    schema:startDate "2025-03-07"^^xsd:date .
+
+<https://w3id.org/contrepoint/id/publication/blackpink/27672/remix> rdf:type prov:Entity ;
     rdf:type schema:PublicationEvent ;
     prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Like_JENNIE_(EDM_Remix)> ;
     schema:startDate "2025-03-07"^^xsd:date .
@@ -60055,6 +60181,49 @@
     schema:name "Hypé (Remix)"@und ;
     schema:publication <https://w3id.org/contrepoint/id/publication/aya_nakamura/222/remix> ;
     schema:recordingOf <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Hyp%C3%A9%20%28Remix%29> .
+
+<https://w3id.org/contrepoint/id/recording-version/aya_nakamura/290/afro-b-remix> rdf:type prov:Entity ;
+    rdf:type schema:MusicRecording ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/wiki/Djadja> ;
+    schema:byArtist <https://w3id.org/contrepoint/id/role/featured/aya_nakamura/290/Afro%20B> ;
+    schema:duration "PT2M53S"^^xsd:duration ;
+    schema:name "Djadja (Afro B Remix)"@und ;
+    schema:publication <https://w3id.org/contrepoint/id/publication/aya_nakamura/290/afro-b-remix> ;
+    schema:recordingOf <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Djadja%20%28Afro%20B%20Remix%29> .
+
+<https://w3id.org/contrepoint/id/recording-version/aya_nakamura/290/loredana-remix> rdf:type prov:Entity ;
+    rdf:type schema:MusicRecording ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/wiki/Djadja> ;
+    schema:byArtist <https://w3id.org/contrepoint/id/role/featured/aya_nakamura/290/Loredana> ;
+    schema:duration "PT2M52S"^^xsd:duration ;
+    schema:name "Djadja (Loredana Remix)"@und ;
+    schema:publication <https://w3id.org/contrepoint/id/publication/aya_nakamura/290/loredana-remix> ;
+    schema:recordingOf <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Djadja%20%28Loredana%20Remix%29> .
+
+<https://w3id.org/contrepoint/id/recording-version/aya_nakamura/290/maluma-remix> rdf:type prov:Entity ;
+    rdf:type schema:MusicRecording ;
+    prov:wasDerivedFrom <https://ayanakamura.fandom.com/wiki/Djadja> ;
+    schema:byArtist <https://w3id.org/contrepoint/id/role/featured/aya_nakamura/290/Maluma> ;
+    schema:duration "PT2M46S"^^xsd:duration ;
+    schema:name "Djadja (Maluma Remix)"@und ;
+    schema:publication <https://w3id.org/contrepoint/id/publication/aya_nakamura/290/maluma-remix> ;
+    schema:recordingOf <https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Djadja%20%28Maluma%20Remix%29> .
+
+<https://w3id.org/contrepoint/id/recording-version/blackpink/26931/remix> rdf:type prov:Entity ;
+    rdf:type schema:MusicRecording ;
+    prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Moonlit_Floor_(Kiss_Me)_(Santa_Baby_Remix)> ;
+    schema:duration "PT2M35S"^^xsd:duration ;
+    schema:name "Moonlit Floor (Santa Baby Remix)"@und ;
+    schema:publication <https://w3id.org/contrepoint/id/publication/blackpink/26931/remix> ;
+    schema:recordingOf <https://w3id.org/contrepoint/id/name/blackpink/Thing/Moonlit%20Floor%20%28Santa%20Baby%20Remix%29> .
+
+<https://w3id.org/contrepoint/id/recording-version/blackpink/27672/remix> rdf:type prov:Entity ;
+    rdf:type schema:MusicRecording ;
+    prov:wasDerivedFrom <https://blackpink.fandom.com/wiki/Like_JENNIE_(EDM_Remix)> ;
+    schema:duration "PT2M39S"^^xsd:duration ;
+    schema:name "Like JENNIE - EDM Remix"@und ;
+    schema:publication <https://w3id.org/contrepoint/id/publication/blackpink/27672/remix> ;
+    schema:recordingOf <https://w3id.org/contrepoint/id/name/blackpink/Thing/Like%20JENNIE%20-%20EDM%20Remix> .
 
 <https://w3id.org/contrepoint/id/recording-version/shaniapedia/172/album-version> rdf:type prov:Entity ;
     rdf:type schema:MusicRecording ;
@@ -66780,6 +66949,18 @@
     schema:byArtist <https://w3id.org/contrepoint/id/person/aya_nakamura/269> ;
     schema:roleName "featured" .
 
+<https://w3id.org/contrepoint/id/role/featured/aya_nakamura/290/Afro%20B> rdf:type schema:Role ;
+    schema:byArtist <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Afro%20B> ;
+    schema:roleName "featured" .
+
+<https://w3id.org/contrepoint/id/role/featured/aya_nakamura/290/Loredana> rdf:type schema:Role ;
+    schema:byArtist <https://w3id.org/contrepoint/id/name/aya_nakamura/Person/Loredana> ;
+    schema:roleName "featured" .
+
+<https://w3id.org/contrepoint/id/role/featured/aya_nakamura/290/Maluma> rdf:type schema:Role ;
+    schema:byArtist <https://w3id.org/contrepoint/id/person/aya_nakamura/428> ;
+    schema:roleName "featured" .
+
 <https://w3id.org/contrepoint/id/role/featured/aya_nakamura/310/SDM> rdf:type schema:Role ;
     schema:byArtist <https://w3id.org/contrepoint/id/person/aya_nakamura/253> ;
     schema:roleName "featured" .
@@ -69866,7 +70047,6 @@
     schema:genre "metal" ;
     schema:image <https://static.wikia.nocookie.net/blinks/images/0/01/On_The_Ground_Digital_Cover.jpg/revision/latest?cb=20261122032017> ;
     schema:lyricist <https://w3id.org/contrepoint/id/name/blackpink/Person/Amy%20Allen> ;
-    schema:lyricist <https://w3id.org/contrepoint/id/name/blackpink/Person/Any%20Allen> ;
     schema:lyricist <https://w3id.org/contrepoint/id/name/blackpink/Person/Jon%20Bellion> ;
     schema:lyricist <https://w3id.org/contrepoint/id/name/blackpink/Person/Jorgen%20Odegard> ;
     schema:lyricist <https://w3id.org/contrepoint/id/name/blackpink/Person/Ra%C3%BAl%20Cubina> ;
@@ -74577,12 +74757,12 @@
     schema:lyricist <https://w3id.org/contrepoint/id/name/blackpink/Person/Dorman> ;
     schema:lyricist <https://w3id.org/contrepoint/id/name/blackpink/Person/H%C3%B8iberg> ;
     schema:lyricist <https://w3id.org/contrepoint/id/name/blackpink/Person/Jung> ;
-    schema:lyricist <https://w3id.org/contrepoint/id/name/blackpink/Person/Spry> ;
+    schema:lyricist <https://w3id.org/contrepoint/id/name/blackpink/Person/Tyler%20Spry> ;
     schema:lyricist <https://w3id.org/contrepoint/id/person/blackpink/97> ;
     schema:lyrics <https://w3id.org/contrepoint/id/lyrics/blackpink/27995/eng> ;
     schema:name "Less than a Lover"@und ;
     schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/Cashmere%20Cat> ;
-    schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/Spry> ;
+    schema:producer <https://w3id.org/contrepoint/id/name/blackpink/Person/Tyler%20Spry> ;
     cp:nextItem <https://w3id.org/contrepoint/id/song/blackpink/28033> ;
     cp:nextItem <https://w3id.org/contrepoint/id/song/blackpink/28040> ;
     cp:previousItem <https://w3id.org/contrepoint/id/album/blackpink/28006> ;

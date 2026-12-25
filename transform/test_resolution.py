@@ -186,6 +186,86 @@ class ResolutionTests(unittest.TestCase):
         }
         self.assertEqual(durations, {'"PT2M51S"^^xsd:duration'})
 
+    def objects(self, subject: str, predicate: str) -> set[str]:
+        return {
+            obj
+            for found, pred, obj in self.builder.graph.triples
+            if found == subject and pred == predicate
+        }
+
+    def test_djadja_remixes_keep_their_own_recordings(self) -> None:
+        original = "https://w3id.org/contrepoint/id/recording/aya_nakamura/290"
+        original_song = "https://w3id.org/contrepoint/id/song/aya_nakamura/290"
+        remixes = {
+            "loredana-remix": {
+                "title": '"Djadja (Loredana Remix)"@und',
+                "duration": '"PT2M52S"^^xsd:duration',
+                "date": '"2018-04-07"^^xsd:date',
+                "featured": "Loredana",
+                "previous": "https://w3id.org/contrepoint/id/song/aya_nakamura/290",
+                "next": "https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Djadja%20%28Afro%20B%20Remix%29",
+            },
+            "afro-b-remix": {
+                "title": '"Djadja (Afro B Remix)"@und',
+                "duration": '"PT2M53S"^^xsd:duration',
+                "date": '"2018-04-07"^^xsd:date',
+                "featured": "Afro B",
+                "previous": "https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Djadja%20%28Loredana%20Remix%29",
+                "next": "https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Pourquoi%20tu%20forces",
+            },
+            "maluma-remix": {
+                "title": '"Djadja (Maluma Remix)"@und',
+                "duration": '"PT2M46S"^^xsd:duration',
+                "date": '"2020-06-12"^^xsd:date',
+                "featured": "Maluma",
+                "previous": "https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/40%25",
+                "next": "https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Jolie%20nana",
+            },
+        }
+        original_durations = self.objects(original, "https://schema.org/duration")
+        self.assertEqual(original_durations, {'"PT2M51S"^^xsd:duration'})
+        original_artists = self.objects(original, "https://schema.org/byArtist")
+        original_publication = self.objects(original_song, "https://schema.org/publication")
+        recording_ids = set()
+        publication_ids = set()
+        for slot, expected in remixes.items():
+            recording = f"https://w3id.org/contrepoint/id/recording-version/aya_nakamura/290/{slot}"
+            publication = f"https://w3id.org/contrepoint/id/publication/aya_nakamura/290/{slot}"
+            work = next(iter(self.objects(recording, "https://schema.org/recordingOf")))
+            recording_ids.add(recording)
+            publication_ids.add(publication)
+            self.assertEqual(self.objects(recording, "https://schema.org/duration"), {expected["duration"]})
+            self.assertEqual(self.objects(work, "https://schema.org/name"), {expected["title"]})
+            self.assertEqual(self.objects(publication, "https://schema.org/startDate"), {expected["date"]})
+            self.assertIn(publication, self.objects(recording, "https://schema.org/publication"))
+            self.assertIn(expected["previous"], self.objects(work, "https://w3id.org/contrepoint/previousItem"))
+            self.assertIn(expected["next"], self.objects(work, "https://w3id.org/contrepoint/nextItem"))
+            featured_roles = {
+                artist
+                for artist in self.objects(recording, "https://schema.org/byArtist")
+                if artist.startswith("https://w3id.org/contrepoint/id/role/featured/aya_nakamura/290/")
+            }
+            featured_names = set()
+            for role in featured_roles:
+                for person in self.objects(role, "https://schema.org/byArtist"):
+                    featured_names.update(self.objects(person, "https://schema.org/name"))
+            self.assertTrue(any(expected["featured"] in name for name in featured_names))
+            self.assertTrue(featured_roles.isdisjoint(original_artists))
+            self.assertNotIn(expected["duration"], original_durations)
+            self.assertNotIn(publication, original_publication)
+        original_previous = self.objects(original_song, "https://w3id.org/contrepoint/previousItem")
+        original_next = self.objects(original_song, "https://w3id.org/contrepoint/nextItem")
+        self.assertNotIn("https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Pourquoi%20tu%20forces", original_next)
+        self.assertNotIn("https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/40%25", original_previous)
+        self.assertNotIn("https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Jolie%20nana", original_next)
+        self.assertEqual(len(recording_ids), 3)
+        self.assertEqual(len(publication_ids), 3)
+        self.assertNotIn("https://w3id.org/contrepoint/id/recording-version/aya_nakamura/290/remix", recording_ids)
+        self.assertIn(
+            "https://w3id.org/contrepoint/id/recording-version/aya_nakamura/222/remix",
+            {subject for subject, predicate, obj in self.builder.graph.triples if predicate == "https://schema.org/duration"},
+        )
+
     def test_encoded_chronology_reuses_existing_song(self) -> None:
         previous = {
             obj
@@ -380,6 +460,7 @@ class ResolutionTests(unittest.TestCase):
         ground_lyricists = self.names_for(self.credited(ground, "https://schema.org/lyricist"))
         gone_lyricists = self.names_for(self.credited(gone, "https://schema.org/lyricist"))
         self.assertTrue(any("Amy Allen" in name for name in ground_lyricists))
+        self.assertFalse(any("Any Allen" in name for name in ground_lyricists))
         self.assertFalse(any("Amy Allen" in name for name in gone_lyricists))
         self.assertTrue(any("Brian Lee" in name for name in gone_lyricists))
         self.assertFalse(any("Brian Lee" in name for name in ground_lyricists))
@@ -420,6 +501,22 @@ class ResolutionTests(unittest.TestCase):
         self.assertFalse(any(name == '"Gray"@und' or name.startswith('"Gray"') for name in heaven_lyricists))
         self.assertFalse(any(name == '"Gray"@und' or name.startswith('"Gray"') for name in lover_lyricists))
         self.assertFalse(any(name == '"Spry"@und' or name.startswith('"Spry"') for name in angel_lyricists))
+        self.assertTrue(any("Tyler Spry" in name for name in lover_lyricists))
+        self.assertFalse(any("Tyler Spry" in name or name == '"Spry"@und' for name in angel_lyricists))
+        self.assertFalse(any(name == '"Spry"@und' for name in heaven_lyricists))
+        self.assertTrue(any("Tyler Spry" in name for name in heaven_lyricists))
+
+    def test_flower_original_and_instrumental_stay_separate(self) -> None:
+        original = "https://w3id.org/contrepoint/id/recording/blackpink/26068"
+        instrumental = "https://w3id.org/contrepoint/id/listed-recording/blackpink/26056/1/1"
+        flower = "https://w3id.org/contrepoint/id/song/blackpink/26068"
+        self.assertNotEqual(original, instrumental)
+        self.assertEqual(self.objects(original, "https://schema.org/recordingOf"), {flower})
+        self.assertEqual(self.objects(instrumental, "https://schema.org/recordingOf"), {flower})
+        self.assertEqual(self.objects(original, "https://schema.org/name"), {'"Flower"@und'})
+        self.assertIn('"Flower (Instrumental)"@und', self.objects(instrumental, "https://schema.org/name"))
+        self.assertEqual(self.objects(original, "https://schema.org/duration"), {'"PT2M53S"^^xsd:duration'})
+        self.assertEqual(self.objects(instrumental, "https://schema.org/duration"), {'"PT2M53S"^^xsd:duration'})
 
     def test_lange_credits_use_exact_identity_only(self) -> None:
         matched = self.referent("shaniapedia", 'Robert John "Mutt" Lange', "artist", "https://schema.org/Person")
