@@ -20,7 +20,7 @@
     dcterms:description "Contrepoint est une ontologie pour représenter les artistes musicaux, les compositions, les enregistrements, les publications et les entités associées. Elle a été développée pour intégrer les connaissances de Shaniapedia, du wiki BLACKPINK, du wiki Aya Nakamura et de MusicBrainz. Son nom fait référence au contrepoint, une technique musicale qui combine des lignes mélodiques indépendantes en un tout cohérent."@fr ;
     owl:versionInfo "1.0.0" ;
     dcterms:created "2026-12-18"^^xsd:date ;
-    dcterms:modified "2026-12-25"^^xsd:date ;
+    dcterms:modified "2026-12-26"^^xsd:date ;
     dcterms:issued "2026-12-23"^^xsd:date ;
     dcterms:creator <https://orcid.org/0009-0006-6580-3711> ;
     dcterms:creator <https://orcid.org/0009-0002-4350-3268> ;
@@ -283,6 +283,7 @@ cp:animalBirthDate
     rdfs:comment "Date de naissance d'un animal, conservée à la précision donnée par la source."@fr ;
     skos:example "Dalgom, 2015-05-15" ;
     rdfs:domain cp:Animal ;
+    rdfs:range rdfs:Literal ;
     rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
 
 cp:animalColor
@@ -571,6 +572,7 @@ cp:removedDate
     rdfs:comment "Date on which an application was removed, kept at the precision given by the source."@en ;
     rdfs:comment "Date à laquelle une application a été retirée, conservée à la précision donnée par la source."@fr ;
     rdfs:domain schema:SoftwareApplication ;
+    rdfs:range rdfs:Literal ;
     rdfs:isDefinedBy <https://w3id.org/contrepoint/ontology> .
 
 cp:sortName
