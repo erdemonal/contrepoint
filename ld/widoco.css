@@ -15,6 +15,7 @@
   background: #fff;
 }
 
+.ontology-diagram figcaption,
 .ontology-diagram p {
   margin: 0.4em 0 0;
 }

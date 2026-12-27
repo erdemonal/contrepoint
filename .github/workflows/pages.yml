@@ -29,6 +29,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
       - uses: actions/configure-pages@v5
       - name: Start Fuseki
         run: bash sparql/start.sh

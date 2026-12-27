@@ -28,8 +28,24 @@ echo "${SHA256}  ${JAR}" | sha256sum -c -
 rm -rf "$OUT"
 mkdir -p "$OUT"
 
+# OWLAPI, used by WIDOCO, treats an undeclared range IRI as a datatype.
+# schema:Organization is the only reused range that this ontology does not
+# otherwise introduce as a class, so the four object properties that use it
+# were emitted as both object and datatype properties. Declare it only in the
+# documentation input; the published ontology and its modelling axioms stay unchanged.
+DOC_ONT="$CACHE/ontology-widoco.ttl"
+python3 - "$ROOT/ontology/ontology.ttl" "$DOC_ONT" <<'PY'
+from pathlib import Path
+import sys
+src = Path(sys.argv[1]).read_text(encoding="utf-8")
+Path(sys.argv[2]).write_text(
+    src.rstrip() + "\n\nschema:Organization a owl:Class .\n",
+    encoding="utf-8",
+)
+PY
+
 java -jar "$JAR" \
-  -ontFile "$ROOT/ontology/ontology.ttl" \
+  -ontFile "$DOC_ONT" \
   -outFolder "$OUT" \
   -getOntologyMetadata \
   -webVowl \
@@ -117,7 +133,12 @@ for path in docs.rglob("*"):
                 '<link rel="stylesheet" href="resources/slider.css" media="screen"/>',
                 '<link rel="stylesheet" href="resources/slider.css" media="screen"/>\n<link rel="stylesheet" href="resources/widoco.css" media="screen"/>',
             )
-        text = text.replace("Ontology Specification Draft", "Ontology Specification")
+        text = text.replace("Ontology Specification Draft", "Contrepoint Ontology Specification")
+        text = text.replace('<h3 id="ns" class="list">', '<h3 id="ns-heading" class="list">')
+        text = text.replace(
+            '<h3 id="namedindividuals" class="list">',
+            '<h3 id="namedindividuals-heading" class="list">',
+        )
         text = text.replace(
             '<dd><a href="https://w3id.org/contrepoint/">https://w3id.org/contrepoint/</a></dd>',
             '<dd><a href="https://w3id.org/contrepoint/ontology">https://w3id.org/contrepoint/ontology</a></dd>',
@@ -167,6 +188,7 @@ diagrams = {
         '<figure class="ontology-diagram">\n'
         '<a class="ontology-diagram-image" href="diagram.svg" target="_blank" rel="noopener">'
         '<img src="diagram.svg" alt="Contrepoint ontology diagram"/></a>\n'
+        '<figcaption>Overview of the Contrepoint ontology.</figcaption>\n'
         '<p><a href="diagram.svg" target="_blank" rel="noopener">Open full size</a></p>\n'
         "</figure>\n"
     ),
@@ -174,6 +196,7 @@ diagrams = {
         '<figure class="ontology-diagram">\n'
         '<a class="ontology-diagram-image" href="diagram.svg" target="_blank" rel="noopener">'
         '<img src="diagram.svg" alt="Diagramme de l\'ontologie Contrepoint"/></a>\n'
+        '<figcaption>Vue d’ensemble de l’ontologie Contrepoint.</figcaption>\n'
         '<p><a href="diagram.svg" target="_blank" rel="noopener">Ouvrir en taille r&eacute;elle</a></p>\n'
         "</figure>\n"
     ),
@@ -226,6 +249,32 @@ if abstracts["fr"]:
         f'<h2>R&eacute;sum&eacute;</h2><span class="markdown">\n{abstracts["fr"]}</span>\n',
         encoding="utf-8",
     )
+
+reuse = {
+    "en": (
+        "Contrepoint reuses Schema.org for artists, musical works, "
+        "recordings and releases. The knowledge graph also uses "
+        "the Music Ontology for artist origins and release metadata, "
+        "and PROV-O to identify data sources."
+    ),
+    "fr": (
+        "Contrepoint réutilise Schema.org pour les artistes, les œuvres musicales, "
+        "les enregistrements et les publications. Le graphe de connaissances utilise "
+        "également Music Ontology pour l’origine des artistes et les métadonnées "
+        "de publication, ainsi que PROV-O pour identifier les sources des données."
+    ),
+}
+for lang, paragraph in reuse.items():
+    description = docs / "sections" / f"description-{lang}.html"
+    text = description.read_text(encoding="utf-8")
+    marker = f"<p>{paragraph}</p>"
+    if marker not in text:
+        if "</h2>" not in text:
+            raise SystemExit(f"Description section {description} has no insertion point")
+        description.write_text(
+            text.replace("</h2>", f"</h2>\n\n{marker}", 1),
+            encoding="utf-8",
+        )
 for name in (
     "introduction-en.html",
     "introduction-fr.html",
@@ -275,11 +324,16 @@ for cls in vowl.get("class", []):
 vowl_path.write_text(json.dumps(vowl, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 PY
 
+python3 "$ROOT/ld/serialize_ontology.py" "$ROOT/ontology/ontology.ttl" "$DOCS"
+
 test -f "$DOCS/ontology.html"
 test -f "$DOCS/index-en.html"
 test -f "$DOCS/webvowl/index.html"
 test -f "$DOCS/webvowl/data/ontology.json"
 test -f "$DOCS/diagram.svg"
+test -f "$DOCS/ontology.owl"
+test -f "$DOCS/ontology.jsonld"
+test -f "$DOCS/ontology.nt"
 test -f "$DOCS/resources/widoco.css"
 cmp -s "$ROOT/ontology/ontology.ttl" "$DOCS/ontology.ttl"
 cmp -s "$ROOT/ontology/diagram.svg" "$DOCS/diagram.svg"
