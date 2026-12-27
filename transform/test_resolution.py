@@ -3,21 +3,54 @@ import unittest
 from transform.build import (
     Builder,
     counterpart_name,
+    covers_title,
     credit_scope,
     decode_wiki_target,
     entity_wikilinks,
     expanded_fields,
     fold_name,
+    intro_names,
     listing_sections,
+    name_literals,
     performed_parts,
     primary_listing_tracks,
+    source_literals,
     strip_presentation_quotes,
     titles_equivalent,
     wiki_file_title,
 )
+from transform.turtle import literal
 
 
 class ParsingTests(unittest.TestCase):
+    def test_source_labels_use_the_page_language(self) -> None:
+        self.assertEqual(source_literals("Comportement", "en"), [("Comportement", "en")])
+        self.assertEqual(source_literals("42", "en"), [("42", "und")])
+        self.assertEqual(source_literals("Comportement", None), [("Comportement", "und")])
+        self.assertEqual(source_literals("Whistle (휘파람)", "en"), [("Whistle", "en"), ("휘파람", "ko")])
+        self.assertEqual(source_literals("Yuki no Hana (雪の華)", "en"), [("Yuki no Hana", "en"), ("雪の華", "ja")])
+        self.assertEqual(name_literals("YG 엔터테인먼트", "ko"), [("YG 엔터테인먼트", "ko")])
+
+    def test_split_names_drop_only_dangling_separators(self) -> None:
+        self.assertEqual(name_literals("뛰어, JUMP"), [("JUMP", "und"), ("뛰어", "ko")])
+        self.assertEqual(name_literals("SNOWDROP, 설강화"), [("SNOWDROP", "und"), ("설강화", "ko")])
+        self.assertEqual(
+            source_literals("Whistle (휘파람; acoustic version)", "en"),
+            [("Whistle (acoustic version)", "en"), ("휘파람", "ko")],
+        )
+        self.assertEqual(name_literals("Honey, I'm Home (꿀)"), [("Honey, I'm Home", "und"), ("꿀", "ko")])
+        self.assertEqual(name_literals("ALTER EGO, ALTER ƎGO"), [("ALTER EGO, ALTER ƎGO", "und")])
+
+    def test_intro_names_keep_native_names_and_skip_glosses(self) -> None:
+        self.assertEqual(intro_names("\"'''Flower'''\" (꽃 ''kkot'', stylised in all uppercase) is a song."), ("Flower", [("꽃", "ko")]))
+        self.assertEqual(
+            intro_names("'''Stay'''\" (Japanese: 滞在, taizai) is the Japanese version."),
+            ("Stay", [("滞在", "ja")]),
+        )
+        self.assertEqual(intro_names("'''Cadeau'''\" (English: \"Gift\") is a song."), ("Cadeau", []))
+        self.assertTrue(covers_title("Stay (Japanese ver.)", "ja"))
+        self.assertFalse(covers_title("Whistle (Acoustic ver.)", "ko"))
+
     def test_presentation_quotes_and_whitespace(self) -> None:
         self.assertEqual(strip_presentation_quotes('  "You\'ve Got a Way"  '), "You've Got a Way")
         self.assertEqual(strip_presentation_quotes('" Djadja "'), "Djadja")
@@ -184,13 +217,13 @@ class ResolutionTests(unittest.TestCase):
             for subject, predicate, obj in self.builder.graph.triples
             if subject == "https://w3id.org/contrepoint/id/song/aya_nakamura/290" and predicate == "https://schema.org/name"
         }
-        self.assertEqual(names, {'"Djadja"@und'})
+        self.assertEqual(names, {'"Djadja"@en'})
         hype = {
             obj
             for subject, predicate, obj in self.builder.graph.triples
             if subject == "https://w3id.org/contrepoint/id/song/aya_nakamura/222" and predicate == "https://schema.org/name"
         }
-        self.assertEqual(hype, {'"Hypé"@und'})
+        self.assertEqual(hype, {'"Hypé"@en'})
         durations = {
             obj
             for subject, predicate, obj in self.builder.graph.triples
@@ -210,7 +243,7 @@ class ResolutionTests(unittest.TestCase):
         original_song = "https://w3id.org/contrepoint/id/song/aya_nakamura/290"
         remixes = {
             "loredana-remix": {
-                "title": '"Djadja (Loredana Remix)"@und',
+                "title": '"Djadja (Loredana Remix)"@en',
                 "duration": '"PT2M52S"^^xsd:duration',
                 "date": '"2018-04-07"^^xsd:date',
                 "featured": "Loredana",
@@ -218,7 +251,7 @@ class ResolutionTests(unittest.TestCase):
                 "next": "https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Djadja%20%28Afro%20B%20Remix%29",
             },
             "afro-b-remix": {
-                "title": '"Djadja (Afro B Remix)"@und',
+                "title": '"Djadja (Afro B Remix)"@en',
                 "duration": '"PT2M53S"^^xsd:duration',
                 "date": '"2018-04-07"^^xsd:date',
                 "featured": "Afro B",
@@ -226,7 +259,7 @@ class ResolutionTests(unittest.TestCase):
                 "next": "https://w3id.org/contrepoint/id/name/aya_nakamura/Thing/Pourquoi%20tu%20forces",
             },
             "maluma-remix": {
-                "title": '"Djadja (Maluma Remix)"@und',
+                "title": '"Djadja (Maluma Remix)"@en',
                 "duration": '"PT2M46S"^^xsd:duration',
                 "date": '"2020-06-12"^^xsd:date',
                 "featured": "Maluma",
@@ -405,7 +438,7 @@ class ResolutionTests(unittest.TestCase):
             if subject == "https://w3id.org/contrepoint/id/song/aya_nakamura/222"
             and predicate == "https://schema.org/name"
         }
-        self.assertEqual(names, {'"Hypé"@und'})
+        self.assertEqual(names, {'"Hypé"@en'})
 
     def test_lightstick_versions_keep_their_own_dates(self) -> None:
         product = "https://w3id.org/contrepoint/id/product/blackpink/4856"
@@ -414,7 +447,7 @@ class ResolutionTests(unittest.TestCase):
             for subject, predicate, obj in self.builder.graph.triples
             if subject == product and predicate == "https://schema.org/name"
         }
-        self.assertNotIn('"V1"@und', names)
+        self.assertFalse(any(name.startswith('"V1"') for name in names))
         version_dates = {
             obj
             for subject, predicate, obj in self.builder.graph.triples
@@ -512,10 +545,10 @@ class ResolutionTests(unittest.TestCase):
         angel_lyricists = self.names_for(self.credited(angel, "https://schema.org/lyricist"))
         self.assertFalse(any(name == '"Gray"@und' or name.startswith('"Gray"') for name in heaven_lyricists))
         self.assertFalse(any(name == '"Gray"@und' or name.startswith('"Gray"') for name in lover_lyricists))
-        self.assertFalse(any(name == '"Spry"@und' or name.startswith('"Spry"') for name in angel_lyricists))
+        self.assertFalse(any(name.startswith('"Spry"') or name.startswith('"Spry"') for name in angel_lyricists))
         self.assertTrue(any("Tyler Spry" in name for name in lover_lyricists))
-        self.assertFalse(any("Tyler Spry" in name or name == '"Spry"@und' for name in angel_lyricists))
-        self.assertFalse(any(name == '"Spry"@und' for name in heaven_lyricists))
+        self.assertFalse(any("Tyler Spry" in name or name.startswith('"Spry"') for name in angel_lyricists))
+        self.assertFalse(any(name.startswith('"Spry"') for name in heaven_lyricists))
         self.assertTrue(any("Tyler Spry" in name for name in heaven_lyricists))
 
     def test_flower_original_and_instrumental_stay_separate(self) -> None:
@@ -525,8 +558,8 @@ class ResolutionTests(unittest.TestCase):
         self.assertNotEqual(original, instrumental)
         self.assertEqual(self.objects(original, "https://schema.org/recordingOf"), {flower})
         self.assertEqual(self.objects(instrumental, "https://schema.org/recordingOf"), {flower})
-        self.assertEqual(self.objects(original, "https://schema.org/name"), {'"Flower"@und'})
-        self.assertIn('"Flower (Instrumental)"@und', self.objects(instrumental, "https://schema.org/name"))
+        self.assertEqual(self.objects(original, "https://schema.org/name"), {'"Flower"@en'})
+        self.assertIn('"Flower (Instrumental)"@en', self.objects(instrumental, "https://schema.org/name"))
         self.assertEqual(self.objects(original, "https://schema.org/duration"), {'"PT2M53S"^^xsd:duration'})
         self.assertEqual(self.objects(instrumental, "https://schema.org/duration"), {'"PT2M53S"^^xsd:duration'})
 
@@ -597,7 +630,7 @@ class ResolutionTests(unittest.TestCase):
         japanese = "https://w3id.org/contrepoint/id/song/blackpink/10129"
         jump_stub = "https://w3id.org/contrepoint/id/lang/blackpink/27362/pl"
         self.assertIn('"JUMP"@pl', self.objects(jump, "https://schema.org/name"))
-        self.assertIn('"Jump"@und', self.objects(jump, "https://schema.org/name"))
+        self.assertIn('"Jump"@en', self.objects(jump, "https://schema.org/name"))
         self.assertIn('"Kill This Love"@pl', self.objects(kill, "https://schema.org/name"))
         self.assertFalse(any("minialbum" in name for name in self.objects(kill, "https://schema.org/name")))
         self.assertIn('"Blackpink"@pl', self.objects(debut, "https://schema.org/name"))
@@ -653,6 +686,92 @@ class ResolutionTests(unittest.TestCase):
             "https://w3id.org/contrepoint/signature",
         )
         self.assertEqual(filename, "Example_sig.png")
+
+
+class DisplayLabelTests(unittest.TestCase):
+    LABEL = "http://www.w3.org/2000/01/rdf-schema#label"
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.builder = Builder()
+        cls.builder.load()
+        cls.builder.build_pages()
+        cls.builder.emit_matches()
+        cls.builder.emit_musicbrainz()
+        cls.builder.emit_display_labels()
+        cls.index: dict[tuple[str, str], set[str]] = {}
+        for subject, predicate, obj in cls.builder.graph.triples:
+            cls.index.setdefault((subject, predicate), set()).add(obj)
+
+    def objects(self, subject: str, predicate: str) -> set[str]:
+        return self.index.get((subject, predicate), set())
+
+    def test_multilingual_display_labels(self) -> None:
+        group = "https://w3id.org/contrepoint/id/group/blackpink/96"
+        labels = self.objects(group, self.LABEL)
+        self.assertTrue({'"BLACKPINK"@en', '"BLACKPINK"@pl', '"블랙핑크"@ko', '"Блекпинк"@bg'} <= labels)
+        self.assertEqual(self.objects(group, "https://schema.org/name"), {'"BLACKPINK"@en', '"BLACKPINK"@pl'})
+        self.assertIn('"블랙핑크"@ko', self.objects(group, "https://schema.org/alternateName"))
+        flower = "https://w3id.org/contrepoint/id/song/blackpink/26068"
+        self.assertEqual(self.objects(flower, self.LABEL), {'"Flower"@en', '"꽃"@ko'})
+
+    def test_display_labels_exclude_personal_and_search_names(self) -> None:
+        lisa = "https://w3id.org/contrepoint/id/person/blackpink/99"
+        labels = self.objects(lisa, self.LABEL)
+        self.assertIn('"ลิซ่า"@th', labels)
+        self.assertFalse(any("ลลิษา" in label or "ปราณปริยา" in label for label in labels))
+        self.assertIn('"ลลิษา มโนบาล"@th', self.objects(lisa, "https://w3id.org/contrepoint/personalLegalName"))
+        shania = "https://w3id.org/contrepoint/id/person/shaniapedia/161"
+        self.assertEqual(self.objects(shania, self.LABEL), {'"Shania Twain"@en'})
+        group = "https://w3id.org/contrepoint/id/group/blackpink/96"
+        self.assertFalse(any(label.startswith('"Black Pink"') for label in self.objects(group, self.LABEL)))
+
+    def test_only_primary_musicbrainz_aliases_are_display_labels(self) -> None:
+        promoted = 0
+        for (subject, predicate), values in self.index.items():
+            if predicate != self.LABEL:
+                continue
+            for rank, obj in self.builder.display_labels.get(subject, {}).values():
+                if rank != 5:
+                    continue
+                promoted += 1
+                self.assertIn(obj, values)
+                matches = [iri.rsplit("/", 1)[-1] for iri in self.objects(subject, "http://www.w3.org/2002/07/owl#sameAs")]
+                verified = {
+                    literal(name, locale.replace("_", "-"))
+                    for mbid in matches
+                    for name, locale, kind in self.builder.primary_aliases.get(mbid, set())
+                    if kind == "Artist name"
+                }
+                self.assertIn(obj, verified)
+        self.assertGreater(promoted, 0)
+        group = "https://w3id.org/contrepoint/id/group/blackpink/96"
+        self.assertNotIn('"才貌俱全"@zh', self.objects(group, self.LABEL))
+        self.assertIn(
+            '"才貌俱全"@zh',
+            self.objects("https://musicbrainz.org/artist/48646387-1664-4c9a-9139-9bfd091b823c", "https://schema.org/alternateName"),
+        )
+
+    def test_version_qualifiers_survive_in_display_labels(self) -> None:
+        instrumental = "https://w3id.org/contrepoint/id/listed-recording/blackpink/26056/1/1"
+        self.assertEqual(self.objects(instrumental, self.LABEL), {'"Flower (Instrumental)"@en'})
+        acoustic = "https://w3id.org/contrepoint/id/listed-recording/blackpink/107/0/3"
+        self.assertEqual(self.objects(acoustic, self.LABEL), {'"Whistle (acoustic version)"@en'})
+        remix = "https://w3id.org/contrepoint/id/listed-recording/blackpink/10942/0/31"
+        self.assertEqual(self.objects(remix, self.LABEL), {'"Whistle (Remix)"@en'})
+        work = "https://w3id.org/contrepoint/id/mb-work/02470459-0d3d-4078-9d35-d84738790377"
+        self.assertEqual(self.objects(work, self.LABEL), {'"붐바야"@ko'})
+        plain_track = "https://w3id.org/contrepoint/id/listed-recording/blackpink/18001/0/20"
+        self.assertEqual(self.objects(plain_track, self.LABEL), {'"Playing With Fire"@en', '"불장난"@ko'})
+
+    def test_musicbrainz_names_stay_undetermined(self) -> None:
+        works = [
+            obj for (subject, predicate), values in self.index.items()
+            if "/id/mb-work/" in subject and predicate == "https://schema.org/name"
+            for obj in values
+        ]
+        self.assertTrue(works)
+        self.assertFalse(any(obj.endswith("@en") for obj in works))
 
 
 if __name__ == "__main__":

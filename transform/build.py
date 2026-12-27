@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import unicodedata
 from html import unescape
 from pathlib import Path
 from urllib.parse import quote, unquote, urlencode, urlparse
@@ -22,6 +23,7 @@ from transform.turtle import Graph, literal
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
+PRIMARY_ALIASES = ROOT / "data" / "musicbrainz_primary_aliases.json"
 CP = "https://w3id.org/contrepoint/"
 SCHEMA = "https://schema.org/"
 MO = "http://purl.org/ontology/mo/"
@@ -145,7 +147,42 @@ FIELD_LANG = {
     "name thai": "th",
     "korean": "ko",
     "japanese": "ja",
+    "thai": "th",
+    "name english": "en",
+    "name katakana": "ja",
+    "name hanja": "ko-Hani",
+    "hanja": "ko-Hani",
+    "hiragana": "ja",
+    "katakana": "ja",
+    "kanji": "ja",
 }
+# Infobox fields that give the entity's usual name in another language.
+DISPLAY_NAME_FIELDS = {"stage name", "korean", "japanese", "thai", "name english", "name katakana"}
+# Script fields that name an organization or work; on a person they often hold a legal name.
+SCRIPT_NAME_FIELDS = {"hangul", "hanja", "hiragana", "katakana", "kanji"}
+# Templates whose "name" parameter is a full personal name rather than the infobox heading.
+FULL_NAME_TEMPLATES = {("shaniapedia", "artist")}
+INTRO_LANG = {
+    "korean": "ko", "hangul": "ko", "japanese": "ja", "thai": "th", "chinese": "zh",
+    "french": "fr", "spanish": "es", "english": "en",
+}
+NATIVE_SCRIPT_RE = r"\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\u0e00-\u0e7f"
+NATIVE_NAME_RE = re.compile(
+    rf"^([{NATIVE_SCRIPT_RE}][{NATIVE_SCRIPT_RE}0-9・ー]*(?:\s+[{NATIVE_SCRIPT_RE}][{NATIVE_SCRIPT_RE}0-9・ー]*)*)"
+)
+LANGUAGE_SCRIPTS = {
+    "ko": {"HANGUL", "CJK"}, "ja": {"HIRAGANA", "KATAKANA", "CJK"}, "zh": {"CJK"},
+    "th": {"THAI"}, "lo": {"LAO"}, "my": {"MYANMAR"}, "shn": {"MYANMAR"}, "km": {"KHMER"},
+    "bo": {"TIBETAN"}, "ru": {"CYRILLIC"}, "uk": {"CYRILLIC"}, "bg": {"CYRILLIC"},
+    "be": {"CYRILLIC"}, "mk": {"CYRILLIC"}, "sr": {"CYRILLIC", "LATIN"}, "mn": {"CYRILLIC", "MONGOLIAN"},
+    "tg": {"CYRILLIC"}, "ky": {"CYRILLIC"}, "kk": {"CYRILLIC", "LATIN", "ARABIC"},
+    "ar": {"ARABIC"}, "fa": {"ARABIC"}, "ckb": {"ARABIC"}, "ks": {"ARABIC", "DEVANAGARI"},
+    "he": {"HEBREW"}, "hy": {"ARMENIAN"}, "ka": {"GEORGIAN"}, "el": {"GREEK"}, "dv": {"THAANA"},
+    "hi": {"DEVANAGARI"}, "ne": {"DEVANAGARI"}, "mr": {"DEVANAGARI"}, "bn": {"BENGALI"},
+    "as": {"BENGALI"}, "te": {"TELUGU"}, "ml": {"MALAYALAM"}, "si": {"SINHALA"},
+}
+SCRIPT_SUBTAGS = {"latn": {"LATIN"}, "arab": {"ARABIC"}, "hans": {"CJK"}, "hant": {"CJK"}, "hani": {"CJK"}, "cyrl": {"CYRILLIC"}}
+TITLE_DISAMBIG = {"album", "song", "single", "ep", "fandom", "channel", "residency", "band", "group"}
 
 
 def local(*parts: object) -> str:
@@ -623,8 +660,20 @@ def name_literals(text: str, hint: str | None = None) -> list[tuple[str, str]]:
     cleaned = display_text(text).replace("\u200b", "").strip()
     if not cleaned or blank(cleaned):
         return []
+    if hint and hint.replace("_", "-").split("-")[0] == "ko" and re.search(r"[\uac00-\ud7af]", cleaned):
+        whole = re.sub(r"\s+", " ", cleaned).strip()
+        if whole.startswith("(") and whole.endswith(")"):
+            whole = whole[1:-1].strip()
+        return [(whole, hint.replace("_", "-"))]
     hangul = re.findall(r"[\uac00-\ud7af]+(?:\s+[\uac00-\ud7af]+)*", cleaned)
-    rest = re.sub(r"[\uac00-\ud7af]+(?:\s+[\uac00-\ud7af]+)*", " ", cleaned)
+    rest = re.sub(r"[\uac00-\ud7af]+(?:\s+[\uac00-\ud7af]+)*", "\0", cleaned)
+    if hangul:
+        # Drop only the list separators left dangling by a removed Hangul name.
+        rest = re.sub(r"\(\s*\0\s*[,;]\s*", "(", rest)
+        rest = re.sub(r"\s*[,;]\s*\0\s*\)", ")", rest)
+        rest = re.sub(r"^\s*\0\s*[,;]\s*", "", rest)
+        rest = re.sub(r"\s*[,;]\s*\0\s*$", "", rest)
+        rest = rest.replace("\0", " ")
     rest = re.sub(r"\(\s*\)", " ", rest)
     rest = re.sub(r"\s+", " ", rest).strip()
     parts: list[tuple[str, str | None]] = []
@@ -654,6 +703,191 @@ def language_tag(value: str | None) -> str | None:
     if re.fullmatch(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*", tag):
         return tag
     return None
+
+
+def letter_scripts(text: str) -> set[str]:
+    found = set()
+    for char in text or "":
+        if not char.isalpha():
+            continue
+        name = unicodedata.name(char, "")
+        script = name.split(" ", 1)[0] if name else "OTHER"
+        if script == "KATAKANA-HIRAGANA":
+            script = "KATAKANA"
+        elif script in {"FULLWIDTH", "HALFWIDTH"}:
+            script = name.split(" ")[1]
+        found.add(script)
+    return found
+
+
+def page_language(page: dict | None) -> str | None:
+    return language_tag((page or {}).get("pagelanguage"))
+
+
+def source_label_lang(text: str, source: str | None) -> str:
+    """Language of a display label as used on its source wiki page."""
+    script = script_lang(text)
+    if script:
+        return script
+    if not source:
+        return "und"
+    scripts = letter_scripts(text)
+    if not scripts:
+        return "und"
+    expected = LANGUAGE_SCRIPTS.get(source.split("-")[0].casefold(), {"LATIN"})
+    if not scripts <= expected:
+        return "und"
+    return source
+
+
+def source_literals(text: str, source: str | None) -> list[tuple[str, str]]:
+    output: list[tuple[str, str]] = []
+    for name, tagged in name_literals(text):
+        if tagged != "und":
+            output.append((name, tagged))
+            continue
+        note = re.search(rf"\s*\(([{NATIVE_SCRIPT_RE}][{NATIVE_SCRIPT_RE}0-9・ー\s]*)\)", name)
+        if note:
+            native = note.group(1).strip()
+            lang = script_lang(native)
+            rest = re.sub(r"\s+", " ", name[:note.start()] + name[note.end():]).strip()
+            if lang and rest and letter_scripts(rest):
+                output.append((rest, source_label_lang(rest, source)))
+                output.append((native, lang))
+                continue
+        output.append((name, source_label_lang(name, source)))
+    return list(dict.fromkeys(output))
+
+
+VERSION_QUALIFIER_RE = re.compile(
+    r"\b(?:instrumental|inst|remix|live|acoustic|demo|a cappella|sped up|slowed down|extended|"
+    r"ver|version|edit|mix|cover|reprise|karaoke)\b",
+    re.I,
+)
+
+
+def loses_qualifier(main: str, other: str) -> bool:
+    """Whether a name split off the same source string drops a qualifier of the main name."""
+    main = main or ""
+    qualifiers = [
+        match.group(1).strip()
+        for match in re.finditer(r"\(([^()]+)\)", main)
+        if letter_scripts(main[:match.start()]) or re.search(r"\d", main[:match.start()])
+    ]
+    qualifiers += [item.strip() for item in re.findall(r"\s[-–]\s(.+)$", main or "") if VERSION_QUALIFIER_RE.search(item)]
+    if VERSION_MARK_RE.search(main or "") and not VERSION_MARK_RE.search(other or ""):
+        return True
+    return any(item and item.casefold() not in (other or "").casefold() for item in qualifiers)
+
+
+def script_matches(text: str, tag: str) -> bool:
+    scripts = letter_scripts(text)
+    if not scripts:
+        return False
+    parts = tag.split("-")
+    expected = None
+    for part in parts[1:]:
+        if part.casefold() in SCRIPT_SUBTAGS:
+            expected = SCRIPT_SUBTAGS[part.casefold()]
+    if expected is None:
+        expected = LANGUAGE_SCRIPTS.get(parts[0].casefold())
+    if expected is None:
+        return len(scripts) == 1
+    return scripts <= expected
+
+
+def label_slot(tag: str) -> str:
+    parts = tag.split("-")
+    for part in parts[1:]:
+        if len(part) == 4 and part.isalpha():
+            return f"{parts[0].casefold()}-{part.casefold()}"
+    return parts[0].casefold()
+
+
+def intro_lead(wikitext: str) -> tuple[str, list[str]] | None:
+    """Return the bold lead title of a page and the parentheticals that follow it."""
+    parsed = mwparserfromhell.parse(lead_wikitext(wikitext))
+    for template in list(parsed.filter_templates(recursive=False)):
+        try:
+            parsed.remove(template)
+        except ValueError:
+            pass
+    text = re.sub(r"(?is)<ref[^>/]*/>|<ref[^>]*>.*?</ref>|<!--.*?-->", "", str(parsed))
+    match = re.search(r"'''(.+?)'''", text)
+    if not match:
+        return None
+    lead = display_text(match.group(1)).strip(" \"'“”‘’")
+    rest = text[match.end():].split("\n", 1)[0]
+    rest = rest.lstrip(" \t\xa0'\"“”")
+    groups = []
+    while rest.startswith("("):
+        depth = 0
+        end = None
+        for index, char in enumerate(rest):
+            if char == "(":
+                depth += 1
+            elif char == ")":
+                depth -= 1
+                if depth == 0:
+                    end = index
+                    break
+        if end is None:
+            break
+        groups.append(rest[1:end])
+        rest = rest[end + 1:].lstrip(" \t\xa0'\"“”")
+    return lead, groups
+
+
+def intro_names(wikitext: str) -> tuple[str, list[tuple[str, str]]]:
+    """Native-script names given in the parenthetical after a page's lead title."""
+    found = intro_lead(wikitext)
+    if not found:
+        return "", []
+    lead, groups = found
+    names: list[tuple[str, str]] = []
+    for group in groups:
+        body = display_text(group).replace("\xa0", " ").strip()
+        marker = re.match(r"^([A-Za-z]+)\s*:\s*(.*)$", body)
+        if marker:
+            lang = INTRO_LANG.get(marker.group(1).casefold())
+            if not lang:
+                continue
+            native = NATIVE_NAME_RE.match(marker.group(2).strip())
+            if native and script_matches(native.group(1), lang):
+                names.append((native.group(1).strip(), lang))
+            continue
+        native = NATIVE_NAME_RE.match(body)
+        if native:
+            lang = script_lang(native.group(1))
+            if lang:
+                names.append((native.group(1).strip(), lang))
+    return lead, list(dict.fromkeys(names))
+
+
+def title_qualifiers(title: str) -> list[str]:
+    qualifiers = [item.strip() for item in re.findall(r"\(([^()]+)\)", title or "")]
+    if re.search(r"-JP Ver\.-", title or "", re.I):
+        qualifiers.append("Japanese ver.")
+    return [item for item in qualifiers if item.casefold() not in TITLE_DISAMBIG]
+
+
+def covers_title(title: str, lang: str) -> bool:
+    """Whether a foreign-language name can stand for the whole page title."""
+    for qualifier in title_qualifiers(title):
+        folded = qualifier.casefold()
+        version = next((code for word, code in INTRO_LANG.items() if folded.startswith(word + " ver")), None)
+        if version != lang.split("-")[0]:
+            return False
+    return True
+
+
+def lead_matches(lead: str, title: str) -> bool:
+    left = fold_name(lead)
+    right = fold_name(title)
+    bare = fold_name(re.sub(r"\s*\([^()]*\)", "", title or ""))
+    if not left:
+        return False
+    return left in {right, bare} or right.startswith(left + " ")
 
 
 def marked_names(value: str) -> list[tuple[str, str | None, str | None]]:
@@ -1432,6 +1666,8 @@ class Builder:
         self.image_cache = load_image_cache()
         self.defaults: dict[tuple[str, str], dict[str, list[str]]] = {}
         self.linked_releases: set[str] = set()
+        self.display_labels: dict[str, dict[str, tuple[int, str]]] = {}
+        self.wiki_languages: dict[str, str | None] = {}
 
     def representative_image(self, url: str) -> str | None:
         if direct_image_url(url):
@@ -1464,6 +1700,38 @@ class Builder:
 
     def label(self, subject: str, text: str, lang: str | None = None) -> None:
         self.add_name(subject, SCHEMA + "name", text, lang)
+        self.offer_split_labels(subject, name_literals(text, lang))
+
+    def source_label(self, subject: str, text: str, source: str | None) -> None:
+        parts = source_literals(text, source)
+        for name, tagged in parts:
+            self.add(subject, SCHEMA + "name", literal(name, tagged))
+        self.offer_split_labels(subject, parts)
+
+    def offer_split_labels(self, subject: str, parts: list[tuple[str, str]]) -> None:
+        for index, (name, tagged) in enumerate(parts):
+            if index and loses_qualifier(parts[0][0], name):
+                continue
+            self.offer_label(subject, name, tagged or "und", 0)
+
+    def offer_label(self, subject: str, name: str, lang: str, rank: int) -> None:
+        if not subject.startswith(CP + "id/") or not name:
+            return
+        slots = self.display_labels.setdefault(subject, {})
+        slot = label_slot(lang)
+        current = slots.get(slot)
+        if current is None or rank < current[0]:
+            slots[slot] = (rank, literal(name, lang))
+
+    def wiki_language(self, wiki: str) -> str | None:
+        if wiki not in WIKIS:
+            return None
+        if self.current_page and self.current_page[0] == wiki:
+            return page_language(self.pages.get(self.current_page))
+        if wiki not in self.wiki_languages:
+            found = {page_language(page) for (name, _), page in self.pages.items() if name == wiki}
+            self.wiki_languages[wiki] = found.pop() if len(found) == 1 else None
+        return self.wiki_languages[wiki]
 
     def derive(self, subject: str, source: str) -> None:
         self.typ(subject, PROV + "Entity")
@@ -1475,7 +1743,7 @@ class Builder:
             iri = local("name", wiki, type_iri.rsplit("/", 1)[-1], iri_token(name))
             self.named[key] = iri
             self.typ(iri, type_iri)
-            self.label(iri, display_text(name))
+            self.source_label(iri, display_text(name), self.wiki_language(wiki))
             source = self.wiki_base(wiki) if wiki in WIKIS else "https://musicbrainz.org/"
             self.typ(source, PROV + "Entity")
             self.derive(iri, source)
@@ -1806,6 +2074,11 @@ class Builder:
             self.matches = [json.loads(line) for line in handle]
         with (RAW / "musicbrainz" / "artists.jsonl").open(encoding="utf-8") as handle:
             self.artists = [json.loads(line) for line in handle]
+        primary = json.loads(PRIMARY_ALIASES.read_text(encoding="utf-8"))
+        self.primary_aliases = {
+            mbid: {(item["name"], item["locale"], item.get("type")) for item in items}
+            for mbid, items in primary["artists"].items()
+        }
         with (RAW / "musicbrainz" / "release_groups.jsonl").open(encoding="utf-8") as handle:
             self.groups = [json.loads(line) for line in handle]
         with (RAW / "musicbrainz" / "releases.jsonl").open(encoding="utf-8") as handle:
@@ -1886,6 +2159,7 @@ class Builder:
             self.page_text = page.get("wikitext") or ""
             self.current_page = (wiki, page["pageid"])
             self.emit_fields(wiki, page, nodes, params)
+            self.emit_intro_names(page, nodes)
             expanded = page.get("expanded_infobox")
             expanded_nodes = expanded if isinstance(expanded, list) else ([expanded] if expanded else [])
             self.emit_secondary(wiki, page, kind, nodes, params, secondary, expanded_nodes[1:])
@@ -2031,7 +2305,7 @@ class Builder:
             if album not in self.albums:
                 self.typ(album, SCHEMA + "MusicAlbum")
                 self.derive(album, page["url"])
-                self.label(album, match.get("title") or page["title"])
+                self.source_label(album, match.get("title") or page["title"], page_language(page))
                 self.albums.add(album)
 
     def make_nodes(self, wiki: str, pageid: int, kind: str, identifier: str | None = None) -> dict[str, str]:
@@ -2059,7 +2333,7 @@ class Builder:
             self.version_recordings[slot] = iri
             self.typ(iri, SCHEMA + "MusicRecording")
             self.derive(iri, page["url"])
-            self.label(iri, page["title"])
+            self.source_label(iri, page["title"], page_language(page))
             self.add(iri, SCHEMA + "disambiguatingDescription", literal(plain(note or key)))
             self.add(iri, SCHEMA + "recordingOf", nodes["work"])
             self.recordings.add(iri)
@@ -2091,13 +2365,13 @@ class Builder:
         self.typ(release, SCHEMA + "MusicRelease")
         self.typ(release, MO + "Release")
         self.derive(release, page["url"])
-        self.label(release, page["title"])
+        self.source_label(release, page["title"], page_language(page))
         return release
 
     def emit_webpage(self, wiki: str, page: dict) -> None:
         page_iri = page["url"]
         self.typ(page_iri, SCHEMA + "WebPage")
-        self.label(page_iri, page["title"])
+        self.source_label(page_iri, page["title"], page_language(page))
         self.add(page_iri, SCHEMA + "inLanguage", literal(page.get("pagelanguage") or "en"))
         self.typ(page_iri, PROV + "Entity")
         description = page_description(page)
@@ -2126,7 +2400,7 @@ class Builder:
         page_iri = page["url"]
         self.add(page_iri, SCHEMA + "mainEntity", nodes["primary"])
         for iri in dict.fromkeys(nodes.values()):
-            self.label(iri, page["title"])
+            self.source_label(iri, page["title"], page_language(page))
             self.derive(iri, page_iri)
         if kind == "song":
             self.add(nodes["recording"], SCHEMA + "recordingOf", nodes["work"])
@@ -2134,6 +2408,16 @@ class Builder:
         description = page_description(page)
         if description:
             self.add(nodes["primary"], SCHEMA + "description", literal(description))
+
+    def emit_intro_names(self, page: dict, nodes: dict[str, str]) -> None:
+        lead, names = intro_names(page.get("wikitext") or "")
+        if not names or not lead_matches(lead, page["title"]):
+            return
+        holder = nodes["primary"]
+        for name, lang in names:
+            self.add(holder, SCHEMA + "alternateName", literal(name, lang))
+            if covers_title(page["title"], lang):
+                self.offer_label(holder, name, lang, 3)
 
     def emit_fields(self, wiki: str, page: dict, nodes: dict[str, str], params: dict[str, list[str]]) -> None:
         source = page["url"]
@@ -2175,7 +2459,10 @@ class Builder:
             "name", "title", "title1", "original title", "alternate title", "other names",
             "nickname(s)", "korean", "stage name", "name full en", "name full ko",
             "name hangul", "title hangul", "hangul", "name thai", "japanese",
+            "thai", "name english", "name katakana", "name hanja", "hanja", "hiragana", "katakana", "kanji",
         )
+        source_lang = page_language(page)
+        infobox = next((name for name in template_names if kind_of(name) is not None), "")
         for key in name_keys:
             hint = FIELD_LANG.get(key)
             for value in values(key):
@@ -2186,8 +2473,26 @@ class Builder:
                         self.add_name(person, CP + "personalLegalName", name, tagged)
                     elif person and name_kind == "birth":
                         self.add_name(person, CP + "birthName", name, tagged)
+                    elif predicate == SCHEMA + "name" and not tagged:
+                        full_name = key == "name" and (wiki, infobox) in FULL_NAME_TEMPLATES
+                        if full_name and display_text(name) != page["title"]:
+                            self.add_name(holder, predicate, name)
+                        else:
+                            for part, part_lang in source_literals(name, source_lang):
+                                self.add(holder, predicate, literal(part, part_lang))
                     else:
                         self.add_name(holder, predicate, name, tagged)
+                        if name_kind or predicate != SCHEMA + "alternateName":
+                            continue
+                        display = key in DISPLAY_NAME_FIELDS or (key in SCRIPT_NAME_FIELDS and not nodes.get("person"))
+                        if display and tagged:
+                            for part, part_lang in name_literals(name, tagged):
+                                if script_matches(part, part_lang):
+                                    self.offer_label(holder, part, part_lang, 2)
+                        elif key == "original title":
+                            for part, part_lang in name_literals(name):
+                                if part_lang != "und" and covers_title(page["title"], part_lang):
+                                    self.offer_label(holder, part, part_lang, 4)
         for key in ("birth name", "birth_name"):
             for value in values(key):
                 for name, lang, _ in marked_names(value):
@@ -2766,7 +3071,7 @@ class Builder:
         recording = local("recording-version", wiki, page["pageid"], slot)
         self.typ(recording, SCHEMA + "MusicRecording")
         self.derive(recording, source)
-        self.label(recording, title)
+        self.source_label(recording, title, page_language(page))
         self.add(recording, SCHEMA + "recordingOf", work)
         self.recordings.add(recording)
         self.recording_work[recording] = work
@@ -2847,7 +3152,7 @@ class Builder:
             versions[label.casefold()] = iri
             self.typ(iri, SCHEMA + "Product")
             self.derive(iri, source)
-            self.label(iri, label)
+            self.source_label(iri, label, page_language(page))
             self.add(iri, SCHEMA + "releaseDate", literal(parsed[0], datatype=parsed[1]))
             self.add(iri, SCHEMA + "isVariantOf", product)
         for values in secondary:
@@ -3013,6 +3318,8 @@ class Builder:
             tagged = language_tag(lang)
             if translated and tagged:
                 self.add_name(source, SCHEMA + "name", translated, tagged)
+                for part, part_lang in name_literals(translated, tagged):
+                    self.offer_label(source, part, part_lang, 1)
         for item in page.get("extlinks") or []:
             url = item if isinstance(item, str) else item.get("url") if isinstance(item, dict) else ""
             if isinstance(url, str) and url.startswith("http"):
@@ -3039,7 +3346,7 @@ class Builder:
         self.derive(listing, page["url"])
         self.add(listing, SCHEMA + "itemListOrder", SCHEMA + "ItemListOrderAscending")
         if name:
-            self.add(listing, SCHEMA + "name", literal(name))
+            self.source_label(listing, name, page_language(page))
         for host in hosts:
             self.add(host, SCHEMA + "track", listing)
         for position, track in enumerate(tracks, start=1):
@@ -3075,7 +3382,7 @@ class Builder:
                 recording = local("listed-recording", wiki, page["pageid"], index, position)
                 self.typ(recording, SCHEMA + "MusicRecording")
                 self.derive(recording, page["url"])
-                self.label(recording, title)
+                self.source_label(recording, title, page_language(page))
                 self.recordings.add(recording)
                 self.add(recording, SCHEMA + "recordingOf", work)
             if seconds is not None and (fresh or not self.page_states_length(recording)):
@@ -3094,7 +3401,7 @@ class Builder:
         if group not in self.albums:
             self.typ(group, SCHEMA + "MusicAlbum")
             self.derive(group, page["url"])
-            self.label(group, page["title"])
+            self.source_label(group, page["title"], page_language(page))
             self.albums.add(group)
         return group
 
@@ -3138,7 +3445,7 @@ class Builder:
                 self.typ(edition, SCHEMA + "MusicRelease")
                 self.typ(edition, MO + "Release")
                 self.derive(edition, page["url"])
-                self.label(edition, name)
+                self.source_label(edition, name, page_language(page))
                 self.add(group, SCHEMA + "albumRelease", edition)
                 self.linked_releases.add(edition)
                 self.add_tracklist(wiki, page, [edition], tracks, name, index, nodes)
@@ -3177,9 +3484,64 @@ class Builder:
                 if album not in self.albums:
                     self.typ(album, SCHEMA + "MusicAlbum")
                     self.derive(album, self.pages[key]["url"])
-                    self.label(album, match.get("title") or "")
+                    self.source_label(album, match.get("title") or "", page_language(self.pages[key]))
                     self.albums.add(album)
                 self.add(album, OWL_SAME, mb("release-group", match["mbid"]))
+
+    def emit_display_labels(self) -> None:
+        artists = {artist["id"]: artist for artist in self.artists}
+        personal: dict[str, set[str]] = {}
+        for subject, predicate, obj in self.graph.triples:
+            if predicate in {CP + "birthName", CP + "personalLegalName"} and obj.startswith('"'):
+                personal.setdefault(subject, set()).add(fold_name(lexical(obj)[0]))
+        for match in self.matches:
+            if match.get("status") != "matched" or match.get("entity_type") != "artist":
+                continue
+            key = (match["wiki"], match["pageid"])
+            nodes = self.nodes.get(key)
+            artist = artists.get(match.get("mbid"))
+            if not nodes or not artist:
+                continue
+            holder = nodes["primary"]
+            source_lang = page_language(self.pages.get(key)) or ""
+            excluded = set(personal.get(holder, set()))
+            excluded |= {
+                fold_name(alias.get("name") or "")
+                for alias in artist.get("aliases") or []
+                if (alias.get("type") or "").casefold() == "legal name"
+            }
+            verified = self.primary_aliases.get(artist["id"], set())
+            candidates: dict[str, list[tuple[str, str]]] = {}
+            for alias in artist.get("aliases") or []:
+                tag = language_tag(alias.get("locale"))
+                name = (alias.get("name") or "").strip()
+                if (alias.get("type") or "").casefold() != "artist name" or not tag or not name:
+                    continue
+                if (alias.get("name"), alias.get("locale"), alias.get("type")) not in verified:
+                    continue
+                if tag.split("-")[0].casefold() == source_lang.split("-")[0].casefold():
+                    continue
+                if fold_name(name) in excluded or not script_matches(name, tag):
+                    continue
+                candidates.setdefault(tag.casefold(), []).append((name, tag))
+            used = False
+            slots = self.display_labels.setdefault(holder, {})
+            wiki_languages = {slot.split("-")[0] for slot in slots}
+            for locale, found in candidates.items():
+                found = list(dict.fromkeys(found))
+                if locale.split("-")[0] in wiki_languages or len(found) != 1:
+                    continue
+                name, tag = found[0]
+                slots[locale] = (5, literal(name, tag))
+                used = True
+            if used:
+                self.add(holder, PROV + "wasDerivedFrom", f"https://musicbrainz.org/ws/2/artist/{artist['id']}")
+        for subject, slots in self.display_labels.items():
+            identified = [slot for slot, (rank, _obj) in slots.items() if slot != "und" and rank == 0]
+            for slot, (_rank, obj) in slots.items():
+                if slot == "und" and identified:
+                    continue
+                self.add(subject, RDFS_LABEL, obj)
 
     def stub_related_artist(self, artist: dict) -> None:
         identifier = artist.get("id")
@@ -3812,6 +4174,7 @@ def main() -> None:
     builder.build_pages()
     builder.emit_matches()
     builder.emit_musicbrainz()
+    builder.emit_display_labels()
     report = check(builder)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     builder.graph.write(str(args.output))

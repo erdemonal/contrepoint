@@ -14,6 +14,13 @@ shape:Name a sh:PropertyShape ;
     sh:nodeKind sh:Literal ;
     sh:minLength 1 .
 
+shape:DisplayLabel a sh:PropertyShape ;
+    sh:targetSubjectsOf <http://www.w3.org/2000/01/rdf-schema#label> ;
+    sh:path <http://www.w3.org/2000/01/rdf-schema#label> ;
+    sh:datatype rdf:langString ;
+    sh:uniqueLang true ;
+    sh:minLength 1 .
+
 shape:PageEntityPresence a sh:PropertyShape ;
     sh:path schema:mainEntity ;
     sh:minCount 1 ;
