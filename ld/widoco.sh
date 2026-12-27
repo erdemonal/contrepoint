@@ -220,7 +220,7 @@ explore = {
         '<a href="https://w3id.org/contrepoint/id/person/shaniapedia/161">Shania Twain</a> · '
         '<a href="https://w3id.org/contrepoint/id/group/blackpink/96">BLACKPINK</a> · '
         '<a href="https://w3id.org/contrepoint/id/person/aya_nakamura/145">Aya Nakamura</a> · '
-        '<a href="https://erdemonal.github.io/contrepoint/explorer/">SPARQL Explorer</a>'
+        '<a href="https://w3id.org/contrepoint/explorer">SPARQL Explorer</a>'
         "</p>\n"
     ),
     "fr": (
@@ -229,7 +229,7 @@ explore = {
         '<a href="https://w3id.org/contrepoint/id/person/shaniapedia/161">Shania Twain</a> · '
         '<a href="https://w3id.org/contrepoint/id/group/blackpink/96">BLACKPINK</a> · '
         '<a href="https://w3id.org/contrepoint/id/person/aya_nakamura/145">Aya Nakamura</a> · '
-        '<a href="https://erdemonal.github.io/contrepoint/explorer/">explorateur SPARQL</a>'
+        '<a href="https://w3id.org/contrepoint/explorer">explorateur SPARQL</a>'
         "</p>\n"
     ),
 }
@@ -309,6 +309,16 @@ for name in (
     path = docs / "sections" / name
     if path.exists():
         path.unlink()
+
+for name in ("index-en.html", "index-fr.html"):
+    page = docs / name
+    text = page.read_text(encoding="utf-8")
+    for extension in ("ttl", "jsonld", "owl", "nt"):
+        relative = f'href="ontology.{extension}"'
+        if relative not in text:
+            raise SystemExit(f"Documentation page {page} has no ontology.{extension} link")
+        text = text.replace(relative, f'href="https://w3id.org/contrepoint/ontology.{extension}"')
+    page.write_text(text, encoding="utf-8")
 
 (docs / "ontology.html").write_text(
     (docs / "index-en.html").read_text(encoding="utf-8"),
