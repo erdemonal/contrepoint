@@ -188,7 +188,8 @@ diagrams = {
         '<figure class="ontology-diagram">\n'
         '<a class="ontology-diagram-image" href="diagram.svg" target="_blank" rel="noopener">'
         '<img src="diagram.svg" alt="Contrepoint ontology diagram"/></a>\n'
-        '<figcaption>Overview of the Contrepoint ontology.</figcaption>\n'
+        '<figcaption>The diagram shows the relationships between artists, compositions, '
+        'recordings and releases, as well as the four classes defined in Contrepoint.</figcaption>\n'
         '<p><a href="diagram.svg" target="_blank" rel="noopener">Open full size</a></p>\n'
         "</figure>\n"
     ),
@@ -196,7 +197,9 @@ diagrams = {
         '<figure class="ontology-diagram">\n'
         '<a class="ontology-diagram-image" href="diagram.svg" target="_blank" rel="noopener">'
         '<img src="diagram.svg" alt="Diagramme de l\'ontologie Contrepoint"/></a>\n'
-        '<figcaption>Vue d’ensemble de l’ontologie Contrepoint.</figcaption>\n'
+        '<figcaption>Le diagramme présente les relations entre les artistes, les compositions, '
+        'les enregistrements et les éditions musicales, ainsi que les quatre classes définies '
+        'dans Contrepoint.</figcaption>\n'
         '<p><a href="diagram.svg" target="_blank" rel="noopener">Ouvrir en taille r&eacute;elle</a></p>\n'
         "</figure>\n"
     ),
@@ -239,6 +242,28 @@ for lang, block in explore.items():
             raise SystemExit(f"Overview section {overview} has no diagram")
         overview.write_text(text.replace(marker, block + marker, 1), encoding="utf-8")
 
+introductions = {
+    "en": (
+        "This ontology has the following classes and properties.",
+        "Contrepoint reuses Schema.org classes for artists, compositions, "
+        "recordings and releases. The classes and properties listed below "
+        "are defined in the Contrepoint namespace.",
+    ),
+    "fr": (
+        "Cette ontologie a les classes et propri&eacute;t&eacute;s suivantes.",
+        "Contrepoint réutilise les classes de Schema.org pour les artistes, "
+        "les compositions, les enregistrements et les éditions musicales. "
+        "Les classes et propriétés présentées ci-dessous sont définies "
+        "dans l’espace de noms de Contrepoint.",
+    ),
+}
+for lang, (default, introduction) in introductions.items():
+    overview = docs / "sections" / f"overview-{lang}.html"
+    text = overview.read_text(encoding="utf-8")
+    if default not in text:
+        raise SystemExit(f"Overview section {overview} has no default introduction")
+    overview.write_text(text.replace(default, introduction, 1), encoding="utf-8")
+
 if abstracts["en"]:
     (docs / "sections" / "abstract-en.html").write_text(
         f'<h2>Abstract</h2><span class="markdown">\n{abstracts["en"]}</span>\n',
@@ -250,31 +275,31 @@ if abstracts["fr"]:
         encoding="utf-8",
     )
 
-reuse = {
+descriptions = {
     "en": (
-        "Contrepoint reuses Schema.org for artists, musical works, "
-        "recordings and releases. The knowledge graph also uses "
-        "the Music Ontology for artist origins and release metadata, "
-        "and PROV-O to identify data sources."
+        "Contrepoint reuses Schema.org to describe artists, musical compositions, "
+        "recordings, albums and releases. It defines additional classes and properties "
+        "for lyrics, fan pairings, fandom names and recording periods.",
+        "The knowledge graph uses the Music Ontology for artist origins and release "
+        "metadata, and PROV-O to identify data sources.",
     ),
     "fr": (
-        "Contrepoint réutilise Schema.org pour les artistes, les œuvres musicales, "
-        "les enregistrements et les publications. Le graphe de connaissances utilise "
-        "également Music Ontology pour l’origine des artistes et les métadonnées "
-        "de publication, ainsi que PROV-O pour identifier les sources des données."
+        "Contrepoint réutilise Schema.org pour décrire les artistes, les compositions "
+        "musicales, les enregistrements, les albums et les éditions musicales. Elle définit "
+        "des classes et des propriétés supplémentaires pour les paroles, les appariements "
+        "de fans, les noms de fandom et les périodes d’enregistrement.",
+        "Le graphe de connaissances utilise Music Ontology pour l’origine des artistes "
+        "et les métadonnées des éditions musicales, ainsi que PROV-O pour identifier "
+        "les sources des données.",
     ),
 }
-for lang, paragraph in reuse.items():
+for lang, paragraphs in descriptions.items():
     description = docs / "sections" / f"description-{lang}.html"
-    text = description.read_text(encoding="utf-8")
-    marker = f"<p>{paragraph}</p>"
-    if marker not in text:
-        if "</h2>" not in text:
-            raise SystemExit(f"Description section {description} has no insertion point")
-        description.write_text(
-            text.replace("</h2>", f"</h2>\n\n{marker}", 1),
-            encoding="utf-8",
-        )
+    heading, end, _ = description.read_text(encoding="utf-8").partition("</h2>")
+    if not end:
+        raise SystemExit(f"Description section {description} has no heading")
+    body = "\n".join(f"<p>{paragraph}</p>" for paragraph in paragraphs)
+    description.write_text(f"{heading}{end}\n\n{body}\n", encoding="utf-8")
 for name in (
     "introduction-en.html",
     "introduction-fr.html",
