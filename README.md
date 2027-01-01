@@ -4,11 +4,11 @@
 
 Contrepoint is a music knowledge graph built from [Shaniapedia](https://shania-twain.fandom.com/), the [BLACKPINK Wiki](https://blackpink.fandom.com/), and the [Aya Nakamura Wiki](https://ayanakamura.fandom.com/). It links artists, albums, and recordings to [MusicBrainz](https://musicbrainz.org/) and preserves the track order of individual releases. Its name refers to counterpoint, a musical technique combining independent melodic lines into a coherent whole.
 
-[Ontology](https://w3id.org/contrepoint/ontology) · [SPARQL Explorer](https://erdemonal.github.io/contrepoint/explorer/) · [Knowledge graph in Turtle](https://erdemonal.github.io/contrepoint/data/contrepoint.ttl)
+[Ontology](https://w3id.org/contrepoint/ontology) · [SPARQL Explorer](https://w3id.org/contrepoint/explorer) · [Knowledge graph in Turtle](https://w3id.org/contrepoint/data/contrepoint.ttl)
 
 Browse the entries for [Shania Twain](https://w3id.org/contrepoint/id/person/shaniapedia/161), [BLACKPINK](https://w3id.org/contrepoint/id/group/blackpink/96), and [Aya Nakamura](https://w3id.org/contrepoint/id/person/aya_nakamura/145).
 
-The ontology is available in Turtle, RDF/XML, JSON-LD, and N-Triples.
+The ontology is available in [Turtle](https://w3id.org/contrepoint/ontology.ttl), [RDF/XML](https://w3id.org/contrepoint/ontology.owl), [JSON-LD](https://w3id.org/contrepoint/ontology.jsonld), and [N-Triples](https://w3id.org/contrepoint/ontology.nt).
 
 ## Architecture
 
